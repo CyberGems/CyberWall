@@ -85,6 +85,11 @@ Every program on your PC can reach the internet the moment it runs, and most fir
 </p>
 <p align="center"><em>Connections Log tab auditing allowed and blocked network events with direction badges, destination countries, endpoints, and quick log filters.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/tray-menu-en.png" alt="CyberWall system tray menu with protection switch, timed Pause floating alerts submenu, floating widget toggle, and logs" />
+</p>
+<p align="center"><em>Custom system tray menu featuring the protection switch, timed alert pause flyout, floating traffic widget toggle, and audit logs.</em></p>
+
 ---
 
 ## 🛡️ Why CyberWall?
