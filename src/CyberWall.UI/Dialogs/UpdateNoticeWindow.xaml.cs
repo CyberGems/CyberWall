@@ -100,9 +100,17 @@ public partial class UpdateNoticeWindow : Window
             UpdatePhase.Ready => "UpdateReady",
             _ => "UpdateAvailableTitle"
         });
-        VersionLabel.Text = $"{Strings.T("InstalledVersion")} {UpdateService.GetCurrentVersionLabel()} · " +
-            $"{Strings.T("AvailableVersion")} {release.LatestVersionLabel}" + (release.PublishedAt is { } published
-            ? $" · {published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}" : "");
+        var installed = UpdateService.GetCurrentVersionLabel();
+        InstalledVersionText.Text = installed;
+        var installedLabel = Strings.T("InstalledVersion", installed);
+        AutomationProperties.SetName(InstalledVersionText, installedLabel);
+        InstalledBadge.ToolTip = installedLabel;
+        LatestVersionText.Text = release.LatestVersionLabel;
+        var availableLabel = Strings.T("AvailableVersion", release.LatestVersionLabel);
+        AutomationProperties.SetName(LatestVersionText, availableLabel);
+        LatestBadge.ToolTip = availableLabel;
+        VersionDateText.Text = release.PublishedAt is { } published
+            ? $"· {published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}" : "";
 
         NotesTitle.Text = Strings.T("UpdateHighlights");
         var notes = ReleaseNotes.Peek(release.ReleaseNotes, Strings.Current);

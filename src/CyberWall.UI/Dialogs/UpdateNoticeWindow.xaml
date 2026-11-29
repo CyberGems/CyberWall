@@ -57,7 +57,22 @@
                     <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
-                        <TextBlock x:Name="VersionLabel" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SubTextBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border x:Name="InstalledBadge" Padding="6,2" CornerRadius="4" BorderThickness="1"
+                                    Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}">
+                                <TextBlock x:Name="InstalledVersionText" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                            <TextBlock Text="→" FontSize="11" Margin="6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SubTextBrush}" AutomationProperties.Name=""/>
+                            <Border x:Name="LatestBadge" Padding="6,2" CornerRadius="4" BorderThickness="1"
+                                    Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBrush}">
+                                <TextBlock x:Name="LatestVersionText" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                            <TextBlock x:Name="VersionDateText" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                     </StackPanel>
                     <Button x:Name="DismissButton" Grid.Column="2" Width="32" Padding="0" VerticalAlignment="Top"
                             Style="{StaticResource NoticeButton}" Click="Dismiss_Click">

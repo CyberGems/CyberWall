@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
@@ -253,6 +254,12 @@ public class ViewsSmokeTests
                     {
                         Strings.Current = language;
                         notice.Render(release, UpdatePhase.Available, default, false, false, null);
+                        Assert.Equal(UpdateService.GetCurrentVersionLabel(), notice.InstalledVersionText.Text);
+                        Assert.Equal(release.LatestVersionLabel, notice.LatestVersionText.Text);
+                        Assert.Equal(Strings.T("InstalledVersion", UpdateService.GetCurrentVersionLabel()),
+                            AutomationProperties.GetName(notice.InstalledVersionText));
+                        Assert.Equal(Strings.T("AvailableVersion", release.LatestVersionLabel),
+                            AutomationProperties.GetName(notice.LatestVersionText));
                         Assert.Equal(Strings.T("UpdateViewGitHub"), notice.GitHubButton.Content);
                         Assert.Equal(Strings.T("UpdateSkipVersion"), notice.SkipButton.Content);
                         Assert.Equal(Strings.T("Later"), notice.LaterButton.Content);
