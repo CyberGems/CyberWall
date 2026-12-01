@@ -80,15 +80,7 @@ Cualquier programa de tu PC puede salir a internet en cuanto se ejecuta, y la ma
 </p>
 <p align="center"><em>Pestaña Tráfico con velocidades en vivo de bajada y subida, totales transferidos de la sesión y las aplicaciones con mayor consumo de ancho de banda.</em></p>
 
-<p align="center">
-  <img src="./docs/screenshots/connections-es.png" alt="Pestaña Conexiones de CyberWall mostrando eventos permitidos y bloqueados de salida y entrada con banderas por país, destinos y PID" />
-</p>
-<p align="center"><em>Registro de Conexiones para auditar eventos permitidos y bloqueados con indicadores de dirección, país de destino, endpoint y filtros rápidos.</em></p>
-
-<p align="center">
-  <img src="./docs/screenshots/tray-menu-es.png" alt="Menú en la bandeja del sistema de CyberWall con interruptor de protección, submenú de pausa temporal de avisos, widget flotante y registro" />
-</p>
-<p align="center"><em>Menú en la bandeja del sistema con interruptor de protección, submenú para pausar avisos temporalmente, widget flotante y acceso a los registros.</em></p>
+Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberwall#capturas).
 
 ---
 
