@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberWall a Star](#-give-cyberwall-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -268,6 +269,18 @@ CyberWall is driven by connection prompts and the tray menu. The global shortcut
 | `Alt+F4` | Close the app, even when the X is set to minimize to the tray |
 
 Full reference: [Settings](https://github.com/CyberGems/CyberWall/wiki/Settings) and [Keyboard Shortcuts](https://github.com/CyberGems/CyberWall/wiki/Keyboard-Shortcuts).
+
+---
+
+## ⭐ Give CyberWall a Star
+
+Enjoying **CyberWall**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberWall">
+    <img src="https://cybergems.org/media/star/cyberwall-star-en.gif" alt="Give CyberWall a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

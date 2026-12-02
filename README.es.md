@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberWall](#-dale-una-estrella-a-cyberwall)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -268,6 +269,18 @@ CyberWall se maneja con avisos de conexión y el menú de la bandeja. Los atajos
 | `Alt+F4` | Cierra la app, incluso si la X está configurada para minimizar a la bandeja |
 
 Referencia completa: [Settings](https://github.com/CyberGems/CyberWall/wiki/Settings-es) y [Atajos de teclado](https://github.com/CyberGems/CyberWall/wiki/Keyboard-Shortcuts-es).
+
+---
+
+## ⭐ Dale una estrella a CyberWall
+
+¿Te sirve **CyberWall**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberWall">
+    <img src="https://cybergems.org/media/star/cyberwall-star-es.gif" alt="Dale una estrella a CyberWall en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
