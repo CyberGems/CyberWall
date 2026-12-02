@@ -169,6 +169,8 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, string> _lastRemoteByApp = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<string>> _recentCountriesByApp = new(StringComparer.OrdinalIgnoreCase);
     private TrayService? _tray;
+    private Dialogs.TrayPinTipWindow? _trayPinTipWindow;
+    private DispatcherTimer? _trayPinTipTimer;
     private Dialogs.FloatingTrafficWidget? _trafficWidget;
     private readonly GlobalHotkeyService _hotkeys = new();
     private IntPtr _windowHandle;
@@ -279,6 +281,7 @@ public partial class MainWindow : Window
             WindowLayoutPersistence.Save(this, App.Settings);
         };
         _tray = new TrayService(this, _svc);
+        ScheduleTrayPinTip();
         _backupCoordinator = new BackupCoordinator(_svc, App.Settings);
         _backupCoordinator.BackupCompleted += _ => SettingsTabContent?.NotifyBackupStatusChanged();
         GeoCountry.Updated += OnGeoUpdated;
@@ -307,6 +310,8 @@ public partial class MainWindow : Window
             FloatingAlertsController.PauseStateChanged -= OnFloatingAlertsPauseStateChanged;
             TopBandwidthFlyout.Close();
             CloseUpdateFlow();
+            _trayPinTipTimer?.Stop();
+            try { _trayPinTipWindow?.Close(); } catch { }
             PathToIconConverter.IconChanged -= OnAppIconChanged;
             AppInfoMonitorService.Instance.Stop();
             ConnectivityService.Instance.Stop();
@@ -573,6 +578,7 @@ public partial class MainWindow : Window
         _trafficWidget?.RefreshLanguage();
         _tray?.RefreshLanguage();
         _updateNotice?.RefreshLocalization();
+        _trayPinTipWindow?.RefreshLocalization();
         UpdateAvailableButtonState();
         if (RulesLoadingTitle != null) RulesLoadingTitle.Text = Strings.T("RulesLoadingTitle");
         if (RulesLoadingSub != null) RulesLoadingSub.Text = Strings.T("RulesLoadingSub");
@@ -729,6 +735,40 @@ public partial class MainWindow : Window
     public void ExitApplication()
     {
         _tray?.RequestExit();
+    }
+
+    private void ScheduleTrayPinTip()
+    {
+        if (App.Settings.HasSeenTrayPinTip) return;
+        _trayPinTipTimer?.Stop();
+        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        _trayPinTipTimer.Tick += (_, _) =>
+        {
+            _trayPinTipTimer?.Stop();
+            _trayPinTipTimer = null;
+            if (!App.Settings.HasSeenTrayPinTip)
+                ShowTrayPinTip(automatic: true);
+        };
+        _trayPinTipTimer.Start();
+    }
+
+    internal void ShowTrayPinTip(bool automatic)
+    {
+        if (_trayPinTipWindow != null && _trayPinTipWindow.IsVisible)
+        {
+            _trayPinTipWindow.Present(activate: !automatic);
+            return;
+        }
+
+        try { _trayPinTipWindow?.Close(); } catch { }
+        var tip = new Dialogs.TrayPinTipWindow(automatic);
+        tip.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_trayPinTipWindow, tip))
+                _trayPinTipWindow = null;
+        };
+        _trayPinTipWindow = tip;
+        tip.Present(activate: !automatic);
     }
 
     private bool _isBrandingPressed;

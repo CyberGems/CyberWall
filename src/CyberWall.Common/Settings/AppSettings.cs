@@ -161,6 +161,7 @@ public sealed class AppSettings
     public bool TrafficWidgetCompactMode { get; set; } = false;
     public bool TrafficWidgetShowGraph { get; set; } = true;
     public bool TrafficWidgetShowSession { get; set; } = true;
+    public bool HasSeenTrayPinTip { get; set; } = false;
     public bool TrafficWidgetBoundsSaved { get; set; } = false;
     public double TrafficWidgetLeft { get; set; }
     public double TrafficWidgetTop { get; set; }

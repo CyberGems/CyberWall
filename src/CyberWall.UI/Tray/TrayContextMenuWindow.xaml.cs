@@ -353,6 +353,7 @@ public partial class TrayContextMenuWindow : Window
         SubDonateText.Text = Strings.T("Donate");
         SubAboutText.Text = $"{Strings.T("About")}...";
         SubCheckUpdateText.Text = Strings.T("CheckForUpdates");
+        SubTrayPinText.Text = Strings.T("TrayMenuPinTip");
         SuiteMoreText.Text = Strings.T("TraySuiteMoreDetails");
         PopulateSuiteApps();
         ExitText.Text = Strings.T("ExitApp");
@@ -940,6 +941,12 @@ public partial class TrayContextMenuWindow : Window
     {
         CloseMenu();
         _mainWindow.Dispatcher.Invoke(() => _mainWindow.OpenAbout(checkUpdatesNow: true));
+    }
+
+    private void SubTrayPin_Click(object sender, RoutedEventArgs e)
+    {
+        CloseMenu();
+        _mainWindow.Dispatcher.Invoke(() => _mainWindow.ShowTrayPinTip(automatic: false));
     }
 
     private static void OpenUrl(string url)

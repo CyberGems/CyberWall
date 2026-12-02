@@ -1,0 +1,108 @@
+<Window x:Class="CyberWall.UI.Dialogs.TrayPinTipWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CyberWall.UI.Controls"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="390"
+        Foreground="{DynamicResource TextBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="TipButton" TargetType="Button">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TipPrimaryButton" TargetType="Button" BasedOn="{StaticResource TipButton}">
+            <Setter Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="8" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
+            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="16" ShadowDepth="4"/>
+        </Border.Effect>
+        <Grid Margin="14,13,14,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="28" Height="28" Margin="0,0,9,0" CornerRadius="7" VerticalAlignment="Center"
+                        Background="{DynamicResource AccentGlowBrush}">
+                    <Image x:Name="HeaderIcon" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <TextBlock x:Name="TitleText" Grid.Column="1" FontSize="13.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="DismissButton" Grid.Column="2" Width="26" MinHeight="26" Padding="0"
+                        VerticalAlignment="Top" Style="{StaticResource TipButton}" Click="GotIt_Click">
+                    <Path Data="M 2 2 L 10 10 M 2 10 L 10 2" Stroke="{DynamicResource SubTextBrush}"
+                          StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="10" Height="10" Stretch="Uniform"/>
+                </Button>
+            </Grid>
+
+            <!-- Description -->
+            <TextBlock x:Name="BodyText" Grid.Row="1" Margin="0,0,0,10" FontSize="12" LineHeight="17.5"
+                       Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap">
+                <Run x:Name="BodyPrefixRun"/>
+                <InlineUIContainer BaselineAlignment="Center">
+                    <Border Width="17" Height="17" Margin="3,0,2,0" CornerRadius="4"
+                            Background="{DynamicResource CardBrush}"
+                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
+                        <Path Data="M 1,5.5 L 5,1.5 L 9,5.5" Width="8" Height="5" Stretch="Uniform"
+                              Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </InlineUIContainer>
+                <Run x:Name="BodySuffixRun"/>
+            </TextBlock>
+
+            <!-- Animation -->
+            <controls:TrayPinAnimationControl x:Name="PinAnim" Grid.Row="2" Margin="0,0,0,10"/>
+
+            <!-- Optional do-not-show checkbox -->
+            <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Margin="0,0,0,10" IsChecked="True"
+                      Foreground="{DynamicResource SubTextBrush}" FontSize="11.5" VerticalContentAlignment="Center"/>
+
+            <!-- Actions -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="GotItButton" Margin="0,0,8,0" Style="{StaticResource TipButton}" Click="GotIt_Click"/>
+                <Button x:Name="OpenSettingsButton" Style="{StaticResource TipPrimaryButton}" Click="OpenSettings_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -566,6 +566,13 @@ public static class Strings
         ["BackupErrReadFailed"] = ("Failed to read backup file.", "Error al leer el archivo de respaldo."),
         ["BackupBrowseTitle"] = ("Select CyberWall backup file", "Seleccionar archivo de respaldo de CyberWall"),
         ["BackupBrowseFolderTitle"] = ("Select backup destination folder", "Seleccionar carpeta de destino para respaldos"),
+        ["TrayPinTitle"] = ("Keep CyberWall visible in the tray", "Mantén CyberWall visible en la bandeja"),
+        ["TrayPinBodyPrefix"] = ("Windows hides new icons behind the", "Windows oculta los iconos nuevos detrás de la flecha"),
+        ["TrayPinBodySuffix"] = (" arrow. Drag CyberWall onto the taskbar, or pin it in Windows Settings.", ". Arrastra CyberWall a la barra de tareas, o fíjalo en Configuración de Windows."),
+        ["TrayPinDontShow"] = ("Don't show again", "No mostrar más"),
+        ["TrayPinGotIt"] = ("Got it", "Entendido"),
+        ["TrayPinOpenSettings"] = ("Open Windows Settings", "Abrir Configuración de Windows"),
+        ["TrayMenuPinTip"] = ("Keep visible in tray…", "Mantener visible en la bandeja…"),
     };
 
     public static string T(string key, params object[] args)
