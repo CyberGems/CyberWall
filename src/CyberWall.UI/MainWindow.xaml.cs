@@ -171,6 +171,7 @@ public partial class MainWindow : Window
     private TrayService? _tray;
     private Dialogs.TrayPinTipWindow? _trayPinTipWindow;
     private DispatcherTimer? _trayPinTipTimer;
+    private Dialogs.OnboardingWindow? _onboardingWindow;
     private Dialogs.FloatingTrafficWidget? _trafficWidget;
     private readonly GlobalHotkeyService _hotkeys = new();
     private IntPtr _windowHandle;
@@ -312,6 +313,7 @@ public partial class MainWindow : Window
             CloseUpdateFlow();
             _trayPinTipTimer?.Stop();
             try { _trayPinTipWindow?.Close(); } catch { }
+            try { _onboardingWindow?.Close(); } catch { }
             PathToIconConverter.IconChanged -= OnAppIconChanged;
             AppInfoMonitorService.Instance.Stop();
             ConnectivityService.Instance.Stop();
@@ -385,6 +387,15 @@ public partial class MainWindow : Window
             WarnAboutFailedPolicyRestore();
             if (App.Settings.TrafficWidgetVisible) SetTrafficWidgetVisible(true);
             else UpdateWidgetButtonState(false);
+
+            if (!App.Settings.OnboardingCompleted)
+            {
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+                {
+                    if (!App.Settings.OnboardingCompleted)
+                        ShowOnboarding(isReplay: false);
+                }));
+            }
         };
         PreviewMouseDown += (_, _) => NotifyActiveModalAttention();
         _loading = false;
@@ -737,19 +748,89 @@ public partial class MainWindow : Window
         _tray?.RequestExit();
     }
 
-    private void ScheduleTrayPinTip()
+    private void ScheduleTrayPinTip(double delaySeconds = 1.8)
     {
-        if (App.Settings.HasSeenTrayPinTip) return;
+        if (!App.Settings.OnboardingCompleted || App.Settings.HasSeenTrayPinTip) return;
         _trayPinTipTimer?.Stop();
-        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(delaySeconds) };
         _trayPinTipTimer.Tick += (_, _) =>
         {
             _trayPinTipTimer?.Stop();
             _trayPinTipTimer = null;
-            if (!App.Settings.HasSeenTrayPinTip)
+            if (App.Settings.OnboardingCompleted && !App.Settings.HasSeenTrayPinTip)
                 ShowTrayPinTip(automatic: true);
         };
         _trayPinTipTimer.Start();
+    }
+
+    internal void ShowOnboarding(bool isReplay)
+    {
+        if (_onboardingWindow != null && _onboardingWindow.IsVisible)
+        {
+            _onboardingWindow.Activate();
+            return;
+        }
+
+        if (!IsVisible)
+        {
+            Show();
+        }
+
+        var dlg = new Dialogs.OnboardingWindow(languageChanged =>
+        {
+            if (languageChanged)
+            {
+                RefreshLanguage();
+                SettingsTabContent?.RefreshLanguage();
+            }
+            UpdateStatus();
+            SettingsTabContent?.LoadCurrentSettings();
+        });
+        if (IsLoaded && IsVisible)
+            dlg.Owner = this;
+
+        _onboardingWindow = dlg;
+        dlg.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_onboardingWindow, dlg))
+                _onboardingWindow = null;
+
+            StartupHelper.SetStartupEnabled(App.Settings.RunAtStartup, App.Settings.StartMinimized);
+
+            if (!_svc.OwnedByAnotherHost)
+            {
+                if (App.Settings.FirewallEnabled)
+                {
+                    if (!_svc.IsMasterOn)
+                        _svc.Enable(App.Settings.FirewallMode);
+                    else if (_svc.Mode != App.Settings.FirewallMode)
+                        _svc.SetMode(App.Settings.FirewallMode);
+                }
+                else if (_svc.IsMasterOn)
+                {
+                    _svc.Disable();
+                }
+            }
+
+            if (!isReplay && !App.Settings.OnboardingCompleted)
+            {
+                App.Settings.OnboardingCompleted = true;
+                App.Settings.Save();
+                ScheduleTrayPinTip(1.5);
+            }
+            else
+            {
+                App.Settings.Save();
+            }
+
+            RefreshLanguage();
+            UpdateStatus();
+            UpdateCloseButtonTooltip();
+            SettingsTabContent?.LoadCurrentSettings();
+        };
+
+        dlg.Show();
+        dlg.Activate();
     }
 
     internal void ShowTrayPinTip(bool automatic)

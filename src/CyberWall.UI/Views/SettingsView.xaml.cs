@@ -403,6 +403,9 @@ public partial class SettingsView : UserControl
         LightCard.RefreshCaption(es ? "Claro" : "Light");
 
         InstantChangeLbl.Text = es ? "Se aplica al instante sin necesidad de reiniciar la aplicación." : "Applied instantly without needing to restart the app.";
+        WelcomeGuideTitleLbl.Text = Strings.T("ShowWelcomeGuideTitle");
+        WelcomeGuideDescLbl.Text = Strings.T("ShowWelcomeGuideDesc");
+        WelcomeGuideBtn.Content = Strings.T("ShowWelcomeGuide");
         SecLocationLbl.Text = es ? "Ubicación y Alertas" : "Location & Alerts";
         LocationSharedHdrLbl.Text = Strings.T("SettingsLocationSharedHdr");
         PermPromptsHdrLbl.Text = Strings.T("SettingsPermissionPromptsHdr");
@@ -1025,6 +1028,14 @@ public partial class SettingsView : UserControl
             BackupFeedbackLbl.Foreground = (WpfBrush)FindResource("BadgeAllowFgBrush");
             BackupFeedbackLbl.Text = Strings.T("BackupRestoredSuccess");
             BackupFeedbackLbl.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void WelcomeGuideBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is MainWindow mw)
+        {
+            mw.ShowOnboarding(isReplay: true);
         }
     }
 }

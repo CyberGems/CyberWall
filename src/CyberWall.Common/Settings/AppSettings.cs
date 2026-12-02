@@ -206,6 +206,12 @@ public sealed class AppSettings
     public NotificationSortBy NotificationsSortBy { get; set; } = NotificationSortBy.Date;
     public bool ShowAppRecommendations { get; set; } = true;
 
+    /// <summary>
+    /// Set true once the first-run welcome guide finishes or is skipped. Existing
+    /// installations upgrade with this defaulted to true so they are not interrupted.
+    /// </summary>
+    public bool OnboardingCompleted { get; set; } = false;
+
     public static event Action? Saved;
 
     private static string Path => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall", "settings.json");
@@ -271,8 +277,11 @@ public sealed class AppSettings
         {
             if (File.Exists(Path))
             {
-                var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(Path)) ?? new AppSettings();
-                if (ApplyManualBlockDefault(loaded))
+                var rawJson = File.ReadAllText(Path);
+                var loaded = JsonSerializer.Deserialize<AppSettings>(rawJson) ?? new AppSettings();
+                var changed = ApplyManualBlockDefault(loaded);
+                changed |= ApplyOnboardingDefault(loaded, rawJson);
+                if (changed)
                     loaded.Save();
                 return loaded;
             }
@@ -284,6 +293,27 @@ public sealed class AppSettings
         var sys = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? Lang.Es : Lang.En;
         s.Language = sys;
         return s;
+    }
+
+    /// <summary>
+    /// Existing installations created before first-run onboarding existed do not contain
+    /// the marker in settings.json; default them to completed once so upgrades stay quiet.
+    /// </summary>
+    internal static bool ApplyOnboardingDefault(AppSettings settings, string rawJson)
+    {
+        if (settings.OnboardingCompleted) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(rawJson);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                !doc.RootElement.TryGetProperty(nameof(OnboardingCompleted), out _))
+            {
+                settings.OnboardingCompleted = true;
+                return true;
+            }
+        }
+        catch { }
+        return false;
     }
 
     /// <summary>

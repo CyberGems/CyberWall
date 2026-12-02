@@ -202,4 +202,11 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
+const onboardingDialog = fs.readFileSync(path.resolve('src/CyberWall.UI/Dialogs/OnboardingWindow.xaml.cs'), 'utf8');
+const mainWindow = fs.readFileSync(path.resolve('src/CyberWall.UI/MainWindow.xaml.cs'), 'utf8');
+if (!onboardingDialog.includes('OnboardingWindow') || !mainWindow.includes('OnboardingCompleted')) {
+  console.error('SMOKE FAIL CyberWall onboarding integration missing');
+  process.exit(1);
+}
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

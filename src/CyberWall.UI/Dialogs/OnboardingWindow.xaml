@@ -1,0 +1,340 @@
+<Window x:Class="CyberWall.UI.Dialogs.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CyberWall.UI.Controls"
+        Title="CyberWall"
+        Width="560"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Foreground="{DynamicResource TextBrush}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="OnbPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OnbSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OnbGhostButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OptionCardRadio" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CardBorder" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CheckOptionStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="11,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Box" Width="17" Height="17" CornerRadius="4" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1.2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path x:Name="CheckMark" Data="M 2.5 7 L 5.8 10.2 L 11.5 3.5" Stroke="{DynamicResource AccentFgBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="11" Height="11" Visibility="Collapsed"/>
+                                </Border>
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="8" CornerRadius="14" ClipToBounds="True" BorderThickness="1"
+            BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource CardBrush}">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="18" ShadowDepth="4"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Header with Brand + Step Indicators + Close -->
+            <Border Grid.Row="0" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="16,12" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image x:Name="BrandIcon" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,8,0"/>
+                        <TextBlock Text="CyberWall" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <Border x:Name="Dot0" Width="18" Height="7" CornerRadius="3.5" Background="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Dot0Label" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <Border x:Name="Dot1" Width="7" Height="7" CornerRadius="3.5" Background="{DynamicResource BorderLightBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Dot1Label" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Dot2" Width="7" Height="7" CornerRadius="3.5" Background="{DynamicResource BorderLightBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Dot2Label" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button x:Name="CloseBtn" Grid.Column="2" Width="26" MinHeight="26" Padding="0" Style="{StaticResource OnbGhostButton}" Click="SkipOrFinish_Click">
+                        <Path Data="M 2 2 L 10 10 M 2 10 L 10 2" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="10" Height="10" Stretch="Uniform"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Body -->
+            <Grid Grid.Row="1" Margin="22,18,22,18">
+                <!-- STEP 1: Welcome (Language + Theme) -->
+                <StackPanel x:Name="Step0Panel">
+                    <Border Width="48" Height="48" CornerRadius="13" HorizontalAlignment="Center"
+                            Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,0,10">
+                        <Image x:Name="HeroIcon" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <TextBlock x:Name="Step1TitleText" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock x:Name="Step1SubText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="430" Margin="0,4,0,14"/>
+
+                    <TextBlock x:Name="LangHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,7"/>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <RadioButton x:Name="LangEnCard" Grid.Column="0" GroupName="OnbLangGroup" Style="{StaticResource OptionCardRadio}" Checked="LangEnCard_Checked">
+                            <TextBlock Text="English" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                        </RadioButton>
+                        <RadioButton x:Name="LangEsCard" Grid.Column="2" GroupName="OnbLangGroup" Style="{StaticResource OptionCardRadio}" Checked="LangEsCard_Checked">
+                            <TextBlock Text="Español" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                        </RadioButton>
+                    </Grid>
+
+                    <TextBlock x:Name="ThemeHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,8"/>
+                    <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="12,12">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <controls:ThemeCard x:Name="CyberWallCard" ThemeMode="CyberWall" Caption="CyberWall" CardWidth="136" Margin="6,0" Checked="ThemeCard_Checked"/>
+                            <controls:ThemeCard x:Name="GrayCard" ThemeMode="Gray" Caption="Gray" CardWidth="136" Margin="6,0" Checked="ThemeCard_Checked"/>
+                            <controls:ThemeCard x:Name="LightCard" ThemeMode="Light" Caption="Light" CardWidth="136" Margin="6,0" Checked="ThemeCard_Checked"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- STEP 2: Protection & Startup -->
+                <StackPanel x:Name="Step1Panel" Visibility="Collapsed">
+                    <TextBlock x:Name="Step2TitleText" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock x:Name="Step2SubText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440" Margin="0,4,0,12"/>
+
+                    <TextBlock x:Name="ModeHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,7"/>
+                    <StackPanel Margin="0,0,0,12">
+                        <RadioButton x:Name="ModeAskCard" GroupName="OnbModeGroup" Style="{StaticResource OptionCardRadio}" Margin="0,0,0,7" Checked="ModeCard_Checked">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ModeAskTitleText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                    <Border Margin="8,0,0,0" CornerRadius="5" Padding="6,1.5" Background="{DynamicResource AccentGlowBrush}" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ModeAskBadgeText" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock x:Name="ModeAskDescText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="ModeBlockAllCard" GroupName="OnbModeGroup" Style="{StaticResource OptionCardRadio}" Margin="0,0,0,7" Checked="ModeCard_Checked">
+                            <StackPanel>
+                                <TextBlock x:Name="ModeBlockAllTitleText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ModeBlockAllDescText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="ModeDisabledCard" GroupName="OnbModeGroup" Style="{StaticResource OptionCardRadio}" Checked="ModeCard_Checked">
+                            <StackPanel>
+                                <TextBlock x:Name="ModeDisabledTitleText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ModeDisabledDescText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <TextBlock x:Name="StartupHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,7"/>
+                    <StackPanel>
+                        <CheckBox x:Name="StartupCheck" Style="{StaticResource CheckOptionStyle}" Margin="0,0,0,6" Click="OptionCheck_Changed">
+                            <TextBlock x:Name="StartupCheckText" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox x:Name="TrayCloseCheck" Style="{StaticResource CheckOptionStyle}" Margin="0,0,0,6" Click="OptionCheck_Changed">
+                            <TextBlock x:Name="TrayCloseCheckText" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox x:Name="SoundPromptCheck" Style="{StaticResource CheckOptionStyle}" Click="OptionCheck_Changed">
+                            <TextBlock x:Name="SoundPromptCheckText" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- STEP 3: Ready -->
+                <StackPanel x:Name="Step2Panel" Visibility="Collapsed">
+                    <Border Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Center"
+                            Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,4,0,12">
+                        <Path Data="M 18 6 L 8.5 16 L 4 11.5" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.4"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="24" Height="24" Stretch="Uniform"/>
+                    </Border>
+                    <TextBlock x:Name="Step3TitleText" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock x:Name="Step3SubText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="430" Margin="0,4,0,16"/>
+
+                    <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                        <TextBlock x:Name="TipModeText" FontSize="12.5" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                        <TextBlock x:Name="TipHotkeyText" FontSize="12.5" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,12">
+                        <TextBlock x:Name="TipTrayText" FontSize="12.5" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock x:Name="Step3HintText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+                    Padding="16,12">
+                <Grid>
+                    <Button x:Name="SkipBtn" HorizontalAlignment="Left" Style="{StaticResource OnbGhostButton}" Click="SkipOrFinish_Click"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="BackBtn" Margin="0,0,8,0" Style="{StaticResource OnbSecondaryButton}" Visibility="Collapsed" Click="BackBtn_Click"/>
+                        <Button x:Name="NextBtn" Style="{StaticResource OnbPrimaryButton}" Click="NextBtn_Click"/>
+                        <Button x:Name="FinishBtn" Style="{StaticResource OnbPrimaryButton}" Visibility="Collapsed" Click="SkipOrFinish_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

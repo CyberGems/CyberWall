@@ -100,4 +100,20 @@ public class AppSettingsTests
         live.ApplyRestoredPreferences(snapshot);
         Assert.False(live.ShowAppRecommendations);
     }
+
+    [Fact]
+    public void FreshSettingsRequireOnboardingWhileLegacyJsonSkipsIt()
+    {
+        Assert.False(new AppSettings().OnboardingCompleted);
+
+        const string legacyJson = """{"Language":0,"FirewallEnabled":true}""";
+        var legacy = JsonSerializer.Deserialize<AppSettings>(legacyJson)!;
+        Assert.True(AppSettings.ApplyOnboardingDefault(legacy, legacyJson));
+        Assert.True(legacy.OnboardingCompleted);
+
+        const string pendingJson = """{"OnboardingCompleted":false}""";
+        var pending = JsonSerializer.Deserialize<AppSettings>(pendingJson)!;
+        Assert.False(AppSettings.ApplyOnboardingDefault(pending, pendingJson));
+        Assert.False(pending.OnboardingCompleted);
+    }
 }

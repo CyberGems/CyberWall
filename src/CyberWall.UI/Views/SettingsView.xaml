@@ -203,6 +203,21 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+
+                        <!-- Welcome Guide Replay -->
+                        <Grid MinHeight="40">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock x:Name="WelcomeGuideTitleLbl" Text="Guía de bienvenida" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="WelcomeGuideDescLbl" Text="Vuelve a abrir el asistente inicial para revisar idioma, tema y modo del firewall." FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="WelcomeGuideBtn" Grid.Column="1" Content="Mostrar guía de bienvenida" Height="34" Padding="16,6" Style="{StaticResource SecondaryButtonStyle}" Click="WelcomeGuideBtn_Click"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

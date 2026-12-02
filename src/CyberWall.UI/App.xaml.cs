@@ -96,6 +96,12 @@ public partial class App : System.Windows.Application
             isStartingMinimized = true;
         }
 
+        // Always open visible on first run so the onboarding guide is presented immediately.
+        if (!Settings.OnboardingCompleted)
+        {
+            isStartingMinimized = false;
+        }
+
         _singleInstanceMutex = new Mutex(true, MutexName, out bool createdNew);
 
         if (!createdNew)

@@ -467,5 +467,43 @@ public class ViewsSmokeTests
             }
         });
     }
+
+    [Fact]
+    public void OnboardingWindow_RendersAllThemesAndLanguagesOnSta()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var previousLanguage = Strings.Current;
+            var settings = new AppSettings { Language = Lang.En, Theme = AppTheme.CyberWall };
+            var win = new OnboardingWindow(settings: settings, persist: false);
+            try
+            {
+                foreach (var theme in Enum.GetValues<AppTheme>())
+                {
+                    ThemeManager.Apply(theme);
+                    foreach (var lang in new[] { Lang.En, Lang.Es })
+                    {
+                        settings.Language = lang;
+                        Strings.Current = lang;
+                        win.RefreshLocalization();
+                        Assert.Equal(Strings.T("OnboardingStep1Title"), win.Step1TitleText.Text);
+                        win.SetStep(0);
+                        Assert.Equal(Visibility.Visible, win.Step0Panel.Visibility);
+                        win.SetStep(1);
+                        Assert.Equal(Visibility.Visible, win.Step1Panel.Visibility);
+                        win.SetStep(2);
+                        Assert.Equal(Visibility.Visible, win.Step2Panel.Visibility);
+                        Assert.Equal(Visibility.Visible, win.FinishBtn.Visibility);
+                    }
+                }
+            }
+            finally
+            {
+                win.Close();
+                Strings.Current = previousLanguage;
+                ThemeManager.Apply(AppTheme.CyberWall);
+            }
+        });
+    }
 }
 
