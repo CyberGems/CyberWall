@@ -280,7 +280,12 @@ public partial class AboutView : UserControl
         _gitHubStarStatusKey = "GitHubStarBusy";
         AboutFooterStarBtn.ToolTip = Strings.T(_gitHubStarStatusKey);
         var result = await GitHubStarService.StarAsync();
-        _gitHubStarStatusKey = $"GitHubStar{result}";
+        _gitHubStarStatusKey = result switch
+        {
+            GitHubStarResult.Starred => "GitHubStarStarred",
+            GitHubStarResult.Opened => "GitHubStarOpened",
+            _ => "GitHubStarFailed",
+        };
         var label = Strings.T(_gitHubStarStatusKey);
         AboutFooterStarBtn.ToolTip = label;
         System.Windows.Automation.AutomationProperties.SetName(AboutFooterStarBtn, label);
