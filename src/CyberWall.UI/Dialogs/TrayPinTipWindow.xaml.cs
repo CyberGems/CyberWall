@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
@@ -90,11 +89,7 @@ public partial class TrayPinTipWindow : Window
     private void OpenSettings_Click(object sender, RoutedEventArgs e)
     {
         PersistChoiceIfRequested();
-        try
-        {
-            Process.Start(new ProcessStartInfo("ms-settings:taskbar") { UseShellExecute = true });
-        }
-        catch { }
+        WindowsNotificationArea.OpenIconSettings();
         Close();
     }
 
