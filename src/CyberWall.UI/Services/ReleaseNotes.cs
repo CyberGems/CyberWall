@@ -13,11 +13,13 @@ internal static class ReleaseNotes
 
         const RegexOptions html = RegexOptions.IgnoreCase | RegexOptions.Singleline;
         const string details = @"<details\b[^>]*>\s*<summary\b[^>]*>(?<title>.*?)</summary>(?<notes>.*?)</details>";
-        var spanish = language == Lang.Es
-            ? Regex.Matches(body, details, html).FirstOrDefault(block =>
-                Regex.IsMatch(block.Groups["title"].Value, "español|spanish", RegexOptions.IgnoreCase))
-            : null;
-        var content = spanish?.Groups["notes"].Value ?? Regex.Replace(body, details, "", html);
+        // Release notes ship one <details> block per language. The registry owns
+        // the title pattern, so a new language only needs its own pattern there.
+        // A language without its own block falls back to the English one instead
+        // of to the raw body, which would mix every language together.
+        var localized = FindBlock(body, details, html, language.ReleaseNotesDetailsPattern)
+            ?? FindBlock(body, details, html, Languages.English.ReleaseNotesDetailsPattern);
+        var content = localized?.Groups["notes"].Value ?? Regex.Replace(body, details, "", html);
         content = Regex.Replace(content, @"<!--.*?-->|<p\b[^>]*>.*?</p>|```.*?```", "", html);
         content = Regex.Replace(content,
             @"^#{2,6}[^\S\r\n]+[^\r\n]*?(?:Before you install|Antes de instalar|Downloads|Descargas|VirusTotal|Checksums)[^\r\n]*(?:\r?\n|\z).*?(?=^#{1,6}[^\S\r\n]|\z)",
@@ -43,6 +45,13 @@ internal static class ReleaseNotes
             else nested.Add(text);
         }
         return (topLevel.Count > 0 ? topLevel : nested.Count > 0 ? nested : paragraphs).Distinct().Take(4).ToArray();
+    }
+
+    private static Match? FindBlock(string body, string details, RegexOptions html, string? titlePattern)
+    {
+        if (titlePattern is null) return null;
+        return Regex.Matches(body, details, html).FirstOrDefault(block =>
+            Regex.IsMatch(block.Groups["title"].Value, titlePattern, RegexOptions.IgnoreCase));
     }
 
     private static string Clean(string line)
