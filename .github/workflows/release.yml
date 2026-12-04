@@ -52,6 +52,12 @@ jobs:
       - name: Build Solution
         run: dotnet build CyberWall.slnx --configuration Release --no-restore
 
+      # Fails before the installer is built, so a release cannot ship a wizard
+      # that offers a language the app or its catalogs do not have.
+      - name: Check Localization
+        shell: pwsh
+        run: ./scripts/check-i18n.ps1
+
       - name: Run Tests
         run: dotnet test CyberWall.slnx --configuration Release --no-build
 

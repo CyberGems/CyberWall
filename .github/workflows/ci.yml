@@ -33,5 +33,12 @@ jobs:
       - name: Build Solution
         run: dotnet build CyberWall.slnx --configuration Release --no-restore
 
+      # StringsTests covers the catalogs from xUnit, but the installer lives
+      # outside the test project, so the script is the only check that notices
+      # CyberWall.iss drifting from the language registry.
+      - name: Check Localization
+        shell: pwsh
+        run: ./scripts/check-i18n.ps1
+
       - name: Run Tests
         run: dotnet test CyberWall.slnx --configuration Release --no-build
