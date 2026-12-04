@@ -328,7 +328,6 @@ public partial class TrayContextMenuWindow : Window
         NotifMenuText.Text = Strings.T("Notifications");
         PauseAlertsText.Text = Strings.T("PauseFloatingAlerts");
         ResumeAlertsText.Text = Strings.T("ResumeFloatingAlerts");
-        PauseSubTitleText.Text = Strings.T("PauseFloatingAlerts");
         Pause1hText.Text = Strings.T("PauseAlerts1h");
         Pause6hText.Text = Strings.T("PauseAlerts6h");
         Pause12hText.Text = Strings.T("PauseAlerts12h");
@@ -344,7 +343,6 @@ public partial class TrayContextMenuWindow : Window
         HelpText.Text = Strings.T("Help");
         SuiteMenuText.Text = Strings.T("MoreFromCyberGems");
         SuiteBtn.Visibility = App.Settings.ShowAppRecommendations ? Visibility.Visible : Visibility.Collapsed;
-        HelpSubTitleText.Text = Strings.T("Help");
         SubStarText.Text = Strings.T("GitHubStar");
         SubHelpText.Text = Strings.T("Help");
         SubFaqText.Text = Strings.T("Faq");
