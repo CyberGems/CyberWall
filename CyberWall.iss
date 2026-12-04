@@ -36,8 +36,14 @@ CloseApplications=yes
 RestartApplications=no
 
 [Languages]
+; The six languages the application ships. scripts/check-i18n.ps1 fails when this
+; list and src/CyberWall.Common/I18n/Languages.cs disagree.
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [CustomMessages]
 english.CreateShortcutGroup=Create shortcuts:
@@ -55,6 +61,39 @@ spanish.RunAtStartup=Ejecutar CyberWall al iniciar Windows
 spanish.CloseBeforeUninstall=CyberWall sigue abierto. Elige Salir en el menú del icono de CyberWall en la bandeja del sistema y haz clic en Reintentar.
 spanish.StopServiceBeforeUninstall=El servicio CyberWall Firewall sigue en ejecución. Detenlo en la aplicación Servicios de Windows y haz clic en Reintentar.
 spanish.ServiceStatusUnknownBeforeUninstall=El desinstalador no pudo comprobar que el servicio CyberWall Firewall se haya detenido. Revisa su estado en la aplicación Servicios de Windows y haz clic en Reintentar.
+
+german.CreateShortcutGroup=Verknüpfungen erstellen:
+german.CyberWallShortcut=CyberWall (Firewall)
+german.OptionsGroup=Optionen:
+german.RunAtStartup=CyberWall beim Windows-Start ausführen
+german.CloseBeforeUninstall=CyberWall läuft noch. Wähle Beenden im Menü des CyberWall-Symbols im Infobereich und klicke dann auf Wiederholen.
+german.StopServiceBeforeUninstall=Der Dienst CyberWall Firewall läuft noch. Beende ihn in der Windows-App „Dienste“ und klicke dann auf Wiederholen.
+german.ServiceStatusUnknownBeforeUninstall=Das Deinstallationsprogramm konnte nicht prüfen, ob der Dienst CyberWall Firewall beendet ist. Prüfe den Status in der Windows-App „Dienste“ und klicke dann auf Wiederholen.
+
+french.CreateShortcutGroup=Créer les raccourcis :
+french.CyberWallShortcut=CyberWall (pare-feu)
+french.OptionsGroup=Options :
+french.RunAtStartup=Lancer CyberWall au démarrage de Windows
+french.CloseBeforeUninstall=CyberWall est toujours en cours d'exécution. Choisis Quitter dans le menu de l'icône CyberWall de la zone de notification, puis clique sur Réessayer.
+french.StopServiceBeforeUninstall=Le service CyberWall Firewall est toujours en cours d'exécution. Arrête-le dans l'application Services de Windows, puis clique sur Réessayer.
+french.ServiceStatusUnknownBeforeUninstall=Le programme de désinstallation n'a pas pu vérifier que le service CyberWall Firewall est arrêté. Vérifie son état dans l'application Services de Windows, puis clique sur Réessayer.
+
+italian.CreateShortcutGroup=Crea collegamenti:
+italian.CyberWallShortcut=CyberWall (firewall)
+italian.OptionsGroup=Opzioni:
+italian.RunAtStartup=Avvia CyberWall all'avvio di Windows
+italian.CloseBeforeUninstall=CyberWall è ancora in esecuzione. Scegli Esci dal menu dell'icona CyberWall nell'area di notifica, poi fai clic su Riprova.
+italian.StopServiceBeforeUninstall=Il servizio CyberWall Firewall è ancora in esecuzione. Arrestalo nell'app Servizi di Windows, poi fai clic su Riprova.
+italian.ServiceStatusUnknownBeforeUninstall=Il programma di disinstallazione non ha potuto verificare che il servizio CyberWall Firewall sia arrestato. Controlla lo stato nell'app Servizi di Windows, poi fai clic su Riprova.
+
+brazilianportuguese.CreateShortcutGroup=Criar atalhos:
+brazilianportuguese.CyberWallShortcut=CyberWall (firewall)
+brazilianportuguese.OptionsGroup=Opções:
+brazilianportuguese.RunAtStartup=Executar o CyberWall ao iniciar o Windows
+brazilianportuguese.CloseBeforeUninstall=O CyberWall ainda está em execução. Escolha Sair no menu do ícone do CyberWall na área de notificação e clique em Tentar novamente.
+brazilianportuguese.StopServiceBeforeUninstall=O serviço CyberWall Firewall ainda está em execução. Pare-o no aplicativo Serviços do Windows e clique em Tentar novamente.
+brazilianportuguese.ServiceStatusUnknownBeforeUninstall=O desinstalador não conseguiu verificar se o serviço CyberWall Firewall foi interrompido. Verifique o status no aplicativo Serviços do Windows e clique em Tentar novamente.
+
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CyberWallShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"
