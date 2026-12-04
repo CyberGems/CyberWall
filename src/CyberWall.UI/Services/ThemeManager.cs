@@ -84,18 +84,18 @@ public static class ThemeManager
             SwitchActive: "#6366F1",
             SwitchTrack: "#2E2E38"),
 
-        // Light Theme: Crisp Slate, Pure White & Royal Blue
+        // Light Theme: Crisp Slate, Pure White & Cyan
         [AppTheme.Light] = new(
             Bg: "#F8FAFC",
             Card: "#FFFFFF",
             CardSecondary: "#F1F5F9",
-            SelectionBg: "#DBEAFE",
+            SelectionBg: "#D7ECEF",
             Border: "#E2E8F0",
             BorderLight: "#CBD5E1",
             Text: "#0F172A",
             SubText: "#64748B",
-            Accent: "#2563EB",
-            AccentGlow: "#222563EB",
+            Accent: "#0D6B7B",
+            AccentGlow: "#220D6B7B",
             AccentFg: "#FFFFFF",
             GridAlt: "#F8FAFC",
             HeaderBg: "#F1F5F9",
@@ -107,7 +107,7 @@ public static class ThemeManager
             BadgeWarnFg: "#C2410C",
             SearchBg: "#FFFFFF",
             InputBg: "#FFFFFF",
-            SwitchActive: "#2563EB",
+            SwitchActive: "#0D6B7B",
             SwitchTrack: "#CBD5E1"),
     };
 

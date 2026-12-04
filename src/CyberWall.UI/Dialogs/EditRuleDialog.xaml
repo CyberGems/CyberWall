@@ -218,7 +218,7 @@
                 </TransformGroup>
             </Border.RenderTransform>
             <Border.Effect>
-                <DropShadowEffect x:Name="WindowGlow" Color="#2563EB" Opacity="0" BlurRadius="20" ShadowDepth="0"/>
+                <DropShadowEffect x:Name="WindowGlow" Color="#0D6B7B" Opacity="0" BlurRadius="20" ShadowDepth="0"/>
             </Border.Effect>
 
             <Grid>
