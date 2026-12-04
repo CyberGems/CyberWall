@@ -202,7 +202,7 @@ public sealed class BackupServiceTests : IDisposable
     {
         var live = new AppSettings
         {
-            Language = Lang.En,
+            Language = Languages.English,
             Theme = AppTheme.CyberWall,
             MainWindowWidth = 1333,
             MainWindowHeight = 888
@@ -210,7 +210,7 @@ public sealed class BackupServiceTests : IDisposable
 
         var snapshot = new AppSettings
         {
-            Language = Lang.Es,
+            Language = Languages.Spanish,
             Theme = AppTheme.Light,
             FirewallEnabled = true,
             FirewallMode = FirewallMode.BlockAll,
@@ -226,7 +226,7 @@ public sealed class BackupServiceTests : IDisposable
 
         live.ApplyRestoredPreferences(deserialized);
 
-        Assert.Equal(Lang.Es, live.Language);
+        Assert.Equal(Languages.Spanish, live.Language);
         Assert.Equal(AppTheme.Light, live.Theme);
         Assert.Equal(FirewallMode.BlockAll, live.FirewallMode);
         Assert.Equal(BackupFrequency.Weekly, live.AutoBackupFrequency);

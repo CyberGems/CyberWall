@@ -50,7 +50,7 @@ public class ViewsSmokeTests
     {
         RunOnSta(() =>
         {
-            Strings.Current = Lang.En;
+            Strings.Current = Languages.English;
             var view = new AboutView();
             view.RefreshLanguage();
             Assert.False(string.IsNullOrWhiteSpace(view.AboutTitleText.Text));
@@ -58,7 +58,7 @@ public class ViewsSmokeTests
             var enDiagTip = Assert.IsType<string>(view.AboutFooterDiagBtn.ToolTip);
             Assert.False(string.IsNullOrWhiteSpace(enDiagTip));
 
-            Strings.Current = Lang.Es;
+            Strings.Current = Languages.Spanish;
             view.RefreshLanguage();
             Assert.NotEqual(enTitle, view.AboutTitleText.Text);
             Assert.NotEqual(enDiagTip, Assert.IsType<string>(view.AboutFooterDiagBtn.ToolTip));
@@ -89,7 +89,7 @@ public class ViewsSmokeTests
                     isProtectionOn: () => false,
                     isOnline: () => true);
 
-                Strings.Current = Lang.En;
+                Strings.Current = Languages.English;
                 view.Activate();
                 Assert.Null(view.FindName("SettingsBtn"));
                 Assert.False(string.IsNullOrWhiteSpace(view.SortBtnText.Text));
@@ -104,7 +104,7 @@ public class ViewsSmokeTests
                 });
 
                 var enTooltip = items[0].DismissToolTip;
-                Strings.Current = Lang.Es;
+                Strings.Current = Languages.Spanish;
                 view.RefreshLanguage();
                 Assert.NotEqual(enSortLabel, view.SortBtnText.Text);
                 var esItems = Assert.IsAssignableFrom<IReadOnlyList<NotificationItemVm>>(view.NotifList.ItemsSource);
@@ -175,7 +175,7 @@ public class ViewsSmokeTests
         RunOnSta(() =>
         {
             var settings = new AppSettings();
-            Strings.Current = Lang.En;
+            Strings.Current = Languages.English;
             var view = new AboutView(settings);
             view.Activate();
 
@@ -214,7 +214,7 @@ public class ViewsSmokeTests
             Assert.Null(view.FindName("UpdateOpenReleaseBtn"));
             var enAvail = view.UpdateStatusTitle.Text;
 
-            Strings.Current = Lang.Es;
+            Strings.Current = Languages.Spanish;
             view.RefreshLanguage();
             Assert.NotEqual(enAvail, view.UpdateStatusTitle.Text);
 
@@ -250,7 +250,7 @@ public class ViewsSmokeTests
                 foreach (var theme in Enum.GetValues<AppTheme>())
                 {
                     ThemeManager.Apply(theme);
-                    foreach (var language in new[] { Lang.En, Lang.Es })
+                    foreach (var language in new[] { Languages.English, Languages.Spanish })
                     {
                         Strings.Current = language;
                         notice.Render(release, UpdatePhase.Available, default, false, false, null);
@@ -266,7 +266,7 @@ public class ViewsSmokeTests
                         Assert.Equal(Strings.T("UpdateNow"), notice.PrimaryButton.Content);
                         Assert.True(notice.PrimaryButton.IsEnabled);
                         Assert.Equal(Visibility.Collapsed, notice.DownloadPanel.Visibility);
-                        Assert.Equal(language == Lang.En ? "Faster searches" : "Búsquedas más rápidas",
+                        Assert.Equal(language == Languages.English ? "Faster searches" : "Búsquedas más rápidas",
                             Assert.Single(notice.NotesList.Items.Cast<string>()));
 
                         notice.Render(release, UpdatePhase.Downloading, new(4_000_000, 8_000_000), false, false, null);
@@ -313,7 +313,7 @@ public class ViewsSmokeTests
     {
         RunOnSta(() =>
         {
-            Strings.Current = Lang.En;
+            Strings.Current = Languages.English;
             var settings = new AppSettings();
             var view = new TrafficMonitorView(settings);
 
@@ -324,7 +324,7 @@ public class ViewsSmokeTests
             var pinnedEn = view.AdapterModeBadgeText.Text;
             Assert.Equal(Strings.T("NetworkAdapterPinnedShort"), pinnedEn);
 
-            Strings.Current = Lang.Es;
+            Strings.Current = Languages.Spanish;
             view.RefreshLanguage();
             Assert.Equal(Strings.T("NetworkAdapterPinnedShort"), view.AdapterModeBadgeText.Text);
             Assert.NotEqual(pinnedEn, view.AdapterModeBadgeText.Text);
@@ -400,7 +400,7 @@ public class ViewsSmokeTests
     {
         RunOnSta(() =>
         {
-            Strings.Current = Lang.En;
+            Strings.Current = Languages.English;
             var host = new System.Windows.Controls.Grid();
             var menu = new System.Windows.Controls.ContextMenu();
             var settings = new AppSettings
@@ -474,14 +474,14 @@ public class ViewsSmokeTests
         PromptStackWindowTests.RunInSta(() =>
         {
             var previousLanguage = Strings.Current;
-            var settings = new AppSettings { Language = Lang.En, Theme = AppTheme.CyberWall };
+            var settings = new AppSettings { Language = Languages.English, Theme = AppTheme.CyberWall };
             var win = new OnboardingWindow(settings: settings, persist: false);
             try
             {
                 foreach (var theme in Enum.GetValues<AppTheme>())
                 {
                     ThemeManager.Apply(theme);
-                    foreach (var lang in new[] { Lang.En, Lang.Es })
+                    foreach (var lang in new[] { Languages.English, Languages.Spanish })
                     {
                         settings.Language = lang;
                         Strings.Current = lang;

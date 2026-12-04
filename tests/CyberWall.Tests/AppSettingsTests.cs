@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
 
@@ -6,6 +7,37 @@ namespace CyberWall.Tests;
 
 public class AppSettingsTests
 {
+    /// <summary>
+    /// Settings written before the six-language migration stored the language as
+    /// the numeric value of the old enum (0 = Spanish, 1 = English). An existing
+    /// installation must keep its language after the update.
+    /// </summary>
+    [Theory]
+    [InlineData(0, "es")]
+    [InlineData(1, "en")]
+    public void LegacyNumericLanguageIsStillRead(int stored, string expectedCode)
+    {
+        var settings = JsonSerializer.Deserialize<AppSettings>($"{{\"Language\":{stored}}}")!;
+        Assert.Equal(expectedCode, settings.Language.Code);
+    }
+
+    [Fact]
+    public void TheLanguageIsStoredByItsCode()
+    {
+        var json = JsonSerializer.Serialize(new AppSettings { Language = Languages.PortugueseBrazil });
+        Assert.Contains("\"Language\":\"pt-BR\"", json);
+
+        var restored = JsonSerializer.Deserialize<AppSettings>(json)!;
+        Assert.Equal("pt-BR", restored.Language.Code);
+    }
+
+    [Fact]
+    public void AMissingLanguageFallsBackToTheReferenceLocale()
+    {
+        var settings = JsonSerializer.Deserialize<AppSettings>("""{"FirewallEnabled":true}""")!;
+        Assert.Equal(Languages.Default, settings.Language);
+    }
+
     [Fact]
     public void TheFirewallModeIsStoredByName()
     {

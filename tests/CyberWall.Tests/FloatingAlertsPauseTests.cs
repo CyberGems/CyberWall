@@ -92,32 +92,33 @@ public class FloatingAlertsPauseTests
         Assert.False(AppSettings.ShouldSuppressRegularFloatingAlert(settings, bypassPause: true));
     }
 
-    [Theory]
-    [InlineData(Lang.En)]
-    [InlineData(Lang.Es)]
-    public void StatusAndBannerCopyRenderForTimedAndPermanentPauses(Lang lang)
+    [Fact]
+    public void StatusAndBannerCopyRenderForTimedAndPermanentPauses()
     {
-        var prev = Strings.Current;
-        Strings.Current = lang;
-        try
+        // Every shipped language must produce a label that is also part of the banner.
+        foreach (var lang in Languages.All)
         {
-            var now = new DateTime(2026, 11, 12, 16, 0, 0, DateTimeKind.Utc);
-            var settings = new AppSettings();
-            settings.SetFloatingAlertsPause(TimeSpan.FromHours(1), now);
+            var prev = Strings.Current;
+            Strings.Current = lang;
+            try
+            {
+                var now = new DateTime(2026, 11, 12, 16, 0, 0, DateTimeKind.Utc);
+                var settings = new AppSettings();
+                settings.SetFloatingAlertsPause(TimeSpan.FromHours(1), now);
 
-            var timedLabel = FloatingAlertsController.GetPausedStatusLabel(settings, now);
-            var timedBanner = FloatingAlertsController.GetPausedBannerDescription(settings, now);
-            Assert.False(string.IsNullOrWhiteSpace(timedLabel));
-            Assert.Contains(timedLabel!, timedBanner!);
+                var timedLabel = FloatingAlertsController.GetPausedStatusLabel(settings, now);
+                var timedBanner = FloatingAlertsController.GetPausedBannerDescription(settings, now);
+                Assert.False(string.IsNullOrWhiteSpace(timedLabel));
+                Assert.Contains(timedLabel!, timedBanner!);
 
-            settings.SetFloatingAlertsPause(null, now);
-            var permLabel = FloatingAlertsController.GetPausedStatusLabel(settings, now);
-            Assert.Equal(Strings.T("FloatingAlertsPausedPermanently"), permLabel);
-        }
-        finally
-        {
-            Strings.Current = prev;
+                settings.SetFloatingAlertsPause(null, now);
+                var permLabel = FloatingAlertsController.GetPausedStatusLabel(settings, now);
+                Assert.Equal(Strings.T("FloatingAlertsPausedPermanently"), permLabel);
+            }
+            finally
+            {
+                Strings.Current = prev;
+            }
         }
     }
 }
-

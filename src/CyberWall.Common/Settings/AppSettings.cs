@@ -27,7 +27,8 @@ public enum NotificationSortBy { Date, Type, Apps }
 
 public sealed class AppSettings
 {
-    public Lang Language { get; set; } = Lang.Es;
+    [JsonConverter(typeof(LanguageJsonConverter))]
+    public Lang Language { get; set; } = Languages.Default;
     public AppTheme Theme { get; set; } = AppTheme.CyberWall;
     public bool FirewallEnabled { get; set; } = true;
 
@@ -290,8 +291,7 @@ public sealed class AppSettings
 
         var s = new AppSettings();
         s.ManualBlockDefaultApplied = true;
-        var sys = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? Lang.Es : Lang.En;
-        s.Language = sys;
+        s.Language = Languages.FromCulture(System.Globalization.CultureInfo.CurrentUICulture);
         return s;
     }
 

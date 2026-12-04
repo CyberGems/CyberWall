@@ -11,4 +11,10 @@
     <InternalsVisibleTo Include="CyberWall.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- One catalog per shipped language. The loader looks them up by the code
+         declared in I18n/Languages.cs, so the file name must match that code. -->
+    <EmbeddedResource Include="I18n\Locales\*.json" />
+  </ItemGroup>
+
 </Project>
