@@ -67,6 +67,8 @@ Cualquier programa de tu PC puede salir a internet en cuanto se ejecuta, y la ma
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberWall no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas

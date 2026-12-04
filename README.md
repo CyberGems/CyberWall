@@ -67,6 +67,8 @@ Every program on your PC can reach the internet the moment it runs, and most fir
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberWall does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
 
+> 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization) for the current list and how to switch.
+
 ---
 
 ## 🖼️ Screenshots
