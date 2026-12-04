@@ -125,7 +125,7 @@ Here is how CyberWall protects your computer against real-world threats in plain
 - **Network Adapter Selection**: Monitor **Automatic** active traffic or pin a specific network interface across Settings, the Firewall header graph, Traffic Monitor, and the Floating Traffic Widget.
 - **Native Windows 11 Chrome**: Pure DWM-rounded corners with subpixel anti-aliasing buffers, custom title bar, redesigned navigation icons, and multi-monitor positioning grid.
 - **Embedded Notifications & About Tabs**: Integrated Notification Center with Date/Type/App sorting, hover card dismiss, and timed alert pauses (`15m`, `1h`, or until restart), alongside an About tab that checks for updates, reports availability, and displays the CyberGems suite bar.
-- **Fully Bilingual (EN / ES)**: Complete UI localization in English and Spanish with instant language switching.
+- **Six UI Languages**: English, Spanish, German, French, Italian and Portuguese (Brazil), with one JSON catalog per language, automatic system-language detection on first run, and instant switching without restarting.
 - **Persistent Rule Store & Verified Backups**: Rules are stored atomically in `%ProgramData%\CyberWall\rules.json`. Built-in automatic and manual `.cwbackup` snapshots (with SHA-256 integrity checks) back up both rules and preferences on a Daily, Weekly, or On-change schedule, keep between 1 and 7 automatic copies (default 3) in a customizable folder, and create pre-clear / pre-restore safety copies before restoring.
 - **System Tray & Background Daemon**: System tray integration, minimize-to-tray, and optional support for running as a background Windows Service (SYSTEM). Only one host owns the firewall engine at a time: the open window takes precedence and the service resumes protection when it closes.
 
@@ -208,11 +208,21 @@ See [How Do You Use CyberWall?](https://github.com/CyberGems/CyberWall/wiki/How-
 
 ```
 CyberWall.slnx
-├── src/CyberWall.Common/   -> Core models (AppRule, ConnectionEvent), I18n strings, settings
+├── src/CyberWall.Common/   -> Core models (AppRule, ConnectionEvent), I18n catalogs and settings
 ├── src/CyberWall.Service/  -> WfpEngine, WfpBlockWatcher, RealFirewall, ConnectionMonitor, RuleStore
 ├── src/CyberWall.UI/       -> Frameless WPF UI, ThemeCard controls, ConnectionPopup, TrayService, Dialogs
 └── tests/CyberWall.Tests/  -> Unit tests for rules, packages, settings, translations and rule names
 ```
+
+#### Translations
+
+The interface ships in English, Spanish, German, French, Italian and Portuguese (Brazil). Each language is a JSON catalog in `src/CyberWall.Common/I18n/Locales/` holding the same key set, and the language list lives only in `src/CyberWall.Common/I18n/Languages.cs`; the runtime, the settings selector, the first-run wizard and the installer all read it from there. Before committing a text change, run:
+
+```powershell
+pwsh -File scripts/check-i18n.ps1
+```
+
+It fails on a missing key, an empty value, a mismatched `{0}` placeholder, a dead key, a hardcoded XAML literal or an installer language without its messages. English is the reference locale and the fallback. German, French, Italian and Portuguese have no native reviewer yet, so wording fixes there are especially welcome.
 
 ### Building from Source (Developers)
 

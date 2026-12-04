@@ -125,7 +125,7 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
 - **Selección de adaptador de red**: Monitorea el tráfico en modo **Automático** o fija un adaptador de red específico desde Configuración, el gráfico del encabezado, el Monitor de tráfico y el Widget flotante.
 - **Chrome nativo de Windows 11**: esquinas redondeadas DWM puras con buffers de suavizado de subpíxeles, barra de título personalizada, iconos de navegación renovados y cuadrícula de posicionamiento multi-monitor.
 - **Pestañas integradas de Notificaciones y Acerca de**: Centro de notificaciones integrado con ordenación por Fecha, Tipo o Aplicación, descarte individual de tarjetas al pasar el cursor y pausas temporizadas de alertas (`15 min`, `1 hora` o hasta reiniciar), junto con una pestaña Acerca de que busca actualizaciones, indica si hay una disponible y muestra la barra de la suite CyberGems.
-- **Totalmente bilingüe (EN / ES)**: localización completa de la interfaz en inglés y español con cambio de idioma instantáneo.
+- **Seis idiomas de interfaz**: inglés, español, alemán, francés, italiano y portugués (Brasil), con un catálogo JSON por idioma, detección automática del idioma del sistema en el primer arranque y cambio instantáneo sin reiniciar.
 - **Almacenamiento persistente de reglas y respaldos verificados**: las reglas se guardan de forma atómica en `%ProgramData%\CyberWall\rules.json`. Los respaldos automáticos y manuales en formato `.cwbackup` (con verificación de integridad SHA-256) guardan reglas y preferencias con frecuencia diaria, semanal o al detectar cambios, conservan entre 1 y 7 copias automáticas (3 por defecto) en una carpeta personalizable y crean copias de seguridad automáticas antes de limpiar reglas o restaurar.
 - **Bandeja del sistema y demonio en segundo plano**: integración con la bandeja, minimizar a la bandeja y soporte opcional para ejecutarse como Servicio de Windows en segundo plano (SYSTEM). Solo un host es propietario del motor de cortafuegos a la vez: la ventana abierta tiene prioridad y el servicio retoma la protección cuando se cierra.
 
@@ -208,11 +208,21 @@ Consulta [¿Cómo se usa CyberWall?](https://github.com/CyberGems/CyberWall/wiki
 
 ```
 CyberWall.slnx
-├── src/CyberWall.Common/   -> Modelos base (AppRule, ConnectionEvent), cadenas I18n, configuración
+├── src/CyberWall.Common/   -> Modelos base (AppRule, ConnectionEvent), catálogos I18n, configuración
 ├── src/CyberWall.Service/  -> WfpEngine, WfpBlockWatcher, RealFirewall, ConnectionMonitor, RuleStore
 ├── src/CyberWall.UI/       -> UI WPF sin marco, controles ThemeCard, ConnectionPopup, TrayService, Diálogos
 └── tests/CyberWall.Tests/  -> Pruebas unitarias de reglas, paquetes, configuración, traducciones y nombres de regla
 ```
+
+#### Traducciones
+
+La interfaz se distribuye en inglés, español, alemán, francés, italiano y portugués (Brasil). Cada idioma es un catálogo JSON en `src/CyberWall.Common/I18n/Locales/` con el mismo conjunto de claves, y la lista de idiomas vive solo en `src/CyberWall.Common/I18n/Languages.cs`; el runtime, el selector de Configuración, el asistente de primer arranque y el instalador la leen de ahí. Antes de confirmar un cambio de texto, ejecuta:
+
+```powershell
+pwsh -File scripts/check-i18n.ps1
+```
+
+Falla si falta una clave, si un valor está vacío, si un marcador `{0}` no coincide, si sobra una clave, si queda un literal en XAML o si un idioma del instalador no tiene sus mensajes. El inglés es el idioma de referencia y el de respaldo. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que las correcciones de redacción ahí son especialmente bienvenidas.
 
 ### Compilar desde el código fuente (desarrolladores)
 

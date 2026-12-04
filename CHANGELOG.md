@@ -2,6 +2,24 @@
 
 All notable changes to CyberWall are documented here.
 
+## [2.6.0] - 2026-12-03
+
+### 🇺🇸 English
+
+- Ship the interface in English, Spanish, German, French, Italian and Brazilian Portuguese. Each language is a JSON catalog under `src/CyberWall.Common/I18n/Locales/` with the same 648 keys, and `Languages.cs` is the only language list: the runtime, the settings selector, the first-run wizard, the country names and the installer all read it from there.
+- Replace every hardcoded `Text`, `Content`, `Header` and `ToolTip` value in XAML with a catalog binding, so changing the language refreshes open windows, dialogs and toasts without restarting; only numbers, glyphs and brand names stay literal.
+- Derive localized country names from `RegionInfo` under the target culture instead of a hand-written Spanish table, and remove every `Strings.Current == Lang.Es` branch in favour of catalog keys.
+- Ship the installer in the six languages, with the language dialog on every run and seven translated `[CustomMessages]` per language.
+- Add `scripts/check-i18n.ps1` and matching xUnit tests that fail on a missing key, an empty value, a mismatched `{0}` placeholder, a dead key, a hardcoded XAML literal or an installer language without its messages.
+
+### 🇪🇸 Español
+
+- Distribuye la interfaz en inglés, español, alemán, francés, italiano y portugués de Brasil. Cada idioma es un catálogo JSON en `src/CyberWall.Common/I18n/Locales/` con las mismas 648 claves, y `Languages.cs` es la única lista de idiomas: el runtime, el selector de Configuración, el asistente de primer arranque, los nombres de país y el instalador la leen de ahí.
+- Sustituye cada valor literal de `Text`, `Content`, `Header` y `ToolTip` en XAML por un enlace al catálogo, de modo que cambiar el idioma refresca ventanas, diálogos y avisos abiertos sin reiniciar; solo quedan literales los números, los glifos y los nombres de marca.
+- Deriva los nombres de país localizados de `RegionInfo` bajo la cultura de destino en lugar de una tabla escrita a mano en español, y elimina cada rama `Strings.Current == Lang.Es` en favor de claves del catálogo.
+- Distribuye el instalador en los seis idiomas, con el diálogo de idioma en cada ejecución y siete `[CustomMessages]` traducidos por idioma.
+- Añade `scripts/check-i18n.ps1` y pruebas xUnit equivalentes que fallan si falta una clave, si un valor está vacío, si un marcador `{0}` no coincide, si sobra una clave, si queda un literal en XAML o si un idioma del instalador no tiene sus mensajes.
+
 ## [2.5.5] - 2026-11-24
 
 ### 🇺🇸 English
