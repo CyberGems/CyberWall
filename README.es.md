@@ -222,7 +222,7 @@ La interfaz se distribuye en inglés, español, alemán, francés, italiano y po
 pwsh -File scripts/check-i18n.ps1
 ```
 
-Falla si falta una clave, si un valor está vacío, si un marcador `{0}` no coincide, si sobra una clave, si queda un literal en XAML o si un idioma del instalador no tiene sus mensajes. El inglés es el idioma de referencia y el de respaldo. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que las correcciones de redacción ahí son especialmente bienvenidas.
+Falla si falta una clave, si un valor está vacío, si un marcador `{0}` no coincide, si sobra una clave, si queda un literal en XAML o si un idioma del instalador no tiene sus mensajes. El inglés es el idioma de referencia y el de respaldo.
 
 ### Compilar desde el código fuente (desarrolladores)
 

@@ -222,7 +222,7 @@ The interface ships in English, Spanish, German, French, Italian and Portuguese 
 pwsh -File scripts/check-i18n.ps1
 ```
 
-It fails on a missing key, an empty value, a mismatched `{0}` placeholder, a dead key, a hardcoded XAML literal or an installer language without its messages. English is the reference locale and the fallback. German, French, Italian and Portuguese have no native reviewer yet, so wording fixes there are especially welcome.
+It fails on a missing key, an empty value, a mismatched `{0}` placeholder, a dead key, a hardcoded XAML literal or an installer language without its messages. English is the reference locale and the fallback.
 
 ### Building from Source (Developers)
 
