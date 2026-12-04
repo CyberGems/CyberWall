@@ -185,7 +185,7 @@ public partial class TrafficMonitorView : UserControl
         SessionTitleLbl.Text = sessionText;
 
         AdapterHeaderLbl.Text = Strings.T("TrafficActiveAdapter").Replace(":", "");
-        AppsActiveLbl.Text = Strings.T("ActiveTransmittingApps") + ": ";
+        AppsActiveLbl.Text = Strings.T("ActiveTransmittingAppsLabel");
         ConsumersTitle.Text = Strings.T("TopConsumersHeader");
         ConsumersSubTitle.Text = Strings.T("TopConsumersSubtitle");
         EmptyStateText.Text = Strings.T("BandwidthNoTraffic");

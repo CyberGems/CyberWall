@@ -78,10 +78,9 @@ public partial class AboutView : UserControl
 
     public void RefreshLanguage()
     {
-        var es = Strings.Current == Lang.Es;
         AboutTitleText.Text = Strings.T("AboutTitle");
         var currentVerLabel = UpdateService.GetCurrentVersionLabel();
-        AboutVersionText.Text = (es ? "Versión " : "Version ") + currentVerLabel;
+        AboutVersionText.Text = Strings.T("VersionLabel", currentVerLabel);
         AboutDescriptionText.Text = Strings.T("AboutDescription");
 
         BackBtnText.Text = Strings.T("Back");

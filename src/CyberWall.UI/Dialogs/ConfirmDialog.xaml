@@ -1,6 +1,7 @@
 <Window x:Class="CyberWall.UI.Dialogs.ConfirmDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
         xmlns:conv="clr-namespace:CyberWall.UI.Converters"
         Title="CyberWall" SizeToContent="Height" MinHeight="185" Width="500" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
@@ -106,15 +107,15 @@
                 <!-- Text Content -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock x:Name="AppTitleLbl" Text="App Name" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="MessageLbl" Text="Are you sure you want to remove this app from the firewall list? It will re-appear if it accesses the network again." Foreground="{DynamicResource SubTextBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="18"/>
+                    <TextBlock x:Name="MessageLbl" Text="{Binding [RemoveRuleConfirm], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="18"/>
                 </StackPanel>
             </Grid>
 
             <!-- Bottom Action Button Bar -->
             <Border Grid.Row="1" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,11,11" Padding="18,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="OkBtn" Content="Aceptar" MinWidth="100" Height="34" Padding="14,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ok_Click" IsDefault="True"/>
-                    <Button x:Name="CancelBtn" Content="Cancelar" MinWidth="100" Height="34" Padding="14,0" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True"/>
+                    <Button x:Name="OkBtn" Content="{Binding [Ok], Source={x:Static i18n:Loc.Instance}}" MinWidth="100" Height="34" Padding="14,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ok_Click" IsDefault="True"/>
+                    <Button x:Name="CancelBtn" Content="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" MinWidth="100" Height="34" Padding="14,0" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True"/>
                 </StackPanel>
             </Border>
         </Grid>

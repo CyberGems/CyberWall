@@ -746,9 +746,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         int m = secondsAgo / 60;
         int s = secondsAgo % 60;
         if (s == 0) return string.Format(Strings.T("TimeMinutesAgo"), m);
-        return Strings.Current == Lang.Es
-            ? $"hace {m}m {s}s"
-            : $"{m}m {s}s ago";
+        return Strings.T("StatsSecondsShort", m, s);
     }
 
     private static void OnPaintsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

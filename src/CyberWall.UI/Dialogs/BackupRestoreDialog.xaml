@@ -1,6 +1,7 @@
 <Window x:Class="CyberWall.UI.Dialogs.BackupRestoreDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
         Title="CyberWall"
         Width="660" Height="600" MinWidth="560" MinHeight="500"
         WindowStartupLocation="CenterOwner" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -212,8 +213,8 @@
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="TitleLbl" Text="Restore backup" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock x:Name="SubtitleLbl" Text="Select a saved backup or browse for a .cwbackup file" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+                        <TextBlock x:Name="TitleLbl" Text="{Binding [BackupRestoreTitle], Source={x:Static i18n:Loc.Instance}}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock x:Name="SubtitleLbl" Text="{Binding [BackupRestorePickHint], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,2,12,0"/>
                     </StackPanel>
 
                     <Button x:Name="CloseHeaderBtn" Grid.Column="2" Content="✕" Style="{StaticResource TitleCloseButton}" VerticalAlignment="Top" Click="CancelBtn_Click"/>
@@ -235,10 +236,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="AvailableListLbl" Grid.Column="0" Text="Available backups" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="AvailableListLbl" Grid.Column="0" Text="{Binding [BackupAvailableList], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button x:Name="BrowseFileBtn" Content="Browse file..." Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="BrowseFileBtn_Click"/>
-                        <Button x:Name="DeleteBtn" Content="Delete" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="DeleteBtn_Click"/>
+                        <Button x:Name="BrowseFileBtn" Content="{Binding [BackupBrowseFileBtn], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="BrowseFileBtn_Click"/>
+                        <Button x:Name="DeleteBtn" Content="{Binding [CtxDelete], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="DeleteBtn_Click"/>
                     </StackPanel>
                 </Grid>
 
@@ -278,7 +279,7 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
 
-                        <TextBlock x:Name="EmptyStateLbl" Text="No backups found in the selected folder yet."
+                        <TextBlock x:Name="EmptyStateLbl" Text="{Binding [BackupEmptyList], Source={x:Static i18n:Loc.Instance}}"
                                    FontSize="12.5" Foreground="{DynamicResource SubTextBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    TextAlignment="Center" TextWrapping="Wrap" Margin="24"
@@ -289,18 +290,18 @@
                 <!-- Restore options card -->
                 <Border Grid.Row="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock x:Name="WhatToRestoreLbl" Text="What to restore" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="WhatToRestoreLbl" Text="{Binding [BackupWhatToRestore], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <CheckBox x:Name="RestoreRulesChk" Style="{StaticResource DialogCheckBoxStyle}" Content="Firewall rules" IsChecked="True" Margin="0,0,22,0" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
-                            <CheckBox x:Name="RestoreSettingsChk" Style="{StaticResource DialogCheckBoxStyle}" Content="Preferences &amp; settings" IsChecked="True" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
+                            <CheckBox x:Name="RestoreRulesChk" Style="{StaticResource DialogCheckBoxStyle}" Content="{Binding [BackupRestoreRulesChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Margin="0,0,22,0" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
+                            <CheckBox x:Name="RestoreSettingsChk" Style="{StaticResource DialogCheckBoxStyle}" Content="{Binding [BackupRestoreSettingsChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
                         </StackPanel>
-                        <TextBlock x:Name="SafetyHintLbl" Text="A safety backup of your current state is created automatically before restoring." FontSize="11" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SafetyHintLbl" Text="{Binding [BackupRestoreSafetyHint], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Killswitch / BlockAll warning -->
                 <Border x:Name="KillswitchWarnBanner" Grid.Row="3" Background="{DynamicResource BadgeWarnBgBrush}" BorderBrush="{DynamicResource BadgeWarnFgBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
-                    <TextBlock x:Name="KillswitchWarnLbl" Text="This backup uses Block All mode. Traffic may be blocked until you switch modes." FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BadgeWarnFgBrush}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="KillswitchWarnLbl" Text="{Binding [BackupRestoreKillswitchWarn], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BadgeWarnFgBrush}" TextWrapping="Wrap"/>
                 </Border>
             </Grid>
 
@@ -312,8 +313,8 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="CancelBtn" Grid.Column="1" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" MinWidth="92" Margin="0,0,10,0" Click="CancelBtn_Click"/>
-                    <Button x:Name="RestoreBtn" Grid.Column="2" Content="Restore selected" Style="{StaticResource PrimaryButtonStyle}" MinWidth="136" IsEnabled="False" Click="RestoreBtn_Click"/>
+                    <Button x:Name="CancelBtn" Grid.Column="1" Content="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" MinWidth="92" Margin="0,0,10,0" Click="CancelBtn_Click"/>
+                    <Button x:Name="RestoreBtn" Grid.Column="2" Content="{Binding [BackupRestoreApplyBtn], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="136" IsEnabled="False" Click="RestoreBtn_Click"/>
                 </Grid>
             </Border>
         </Grid>

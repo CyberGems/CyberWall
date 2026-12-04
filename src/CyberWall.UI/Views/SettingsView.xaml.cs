@@ -10,6 +10,7 @@ using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
 using CyberWall.UI.Controls;
 using CyberWall.UI.Dialogs;
+using CyberWall.UI.Localization;
 using CyberWall.UI.Popup;
 using CyberWall.UI.Services;
 using WpfBrush = System.Windows.Media.Brush;
@@ -101,7 +102,7 @@ public partial class SettingsView : UserControl
     public void LoadCurrentSettings()
     {
         _loading = true;
-        LangBox.SelectedIndex = _s.Language == Lang.Es ? 0 : 1;
+        PopulateLanguages();
 
         switch (_s.Theme)
         {
@@ -226,6 +227,30 @@ public partial class SettingsView : UserControl
         _s.Save();
         SelectPositionUi(selected);
         TriggerPreviewPopup();
+    }
+
+    /// <summary>
+    /// Fills the language picker from the registry. The native name is shown so
+    /// each option is readable to the person looking for their own language.
+    /// </summary>
+    private void PopulateLanguages()
+    {
+        var selected = _s.Language;
+
+        LangBox.Items.Clear();
+        foreach (var language in Languages.All)
+        {
+            LangBox.Items.Add(new ComboBoxItem { Content = language.NativeName, Tag = language });
+        }
+
+        for (var i = 0; i < Languages.All.Count; i++)
+        {
+            if (Languages.All[i].Equals(selected))
+            {
+                LangBox.SelectedIndex = i;
+                break;
+            }
+        }
     }
 
     private void PopulateMonitors()
@@ -389,24 +414,23 @@ public partial class SettingsView : UserControl
 
     private void UpdateTexts()
     {
-        var es = _s.Language == Lang.Es;
         TitleLbl.Text = Strings.T("NavSettings");
         SubtitleLbl.Text = Strings.T("SettingsSubtitle");
-        SecGeneralLbl.Text = es ? "General y Apariencia" : "General & Appearance";
-        LangLbl.Text = es ? "Idioma de la interfaz" : "Interface Language";
-        LangDescLbl.Text = es ? "Idioma utilizado en ventanas, notificaciones, menús y métricas." : "Language used in windows, alerts, menus, and metrics.";
-        ThemeLbl.Text = es ? "Tema de la aplicación" : "Application Theme";
-        ThemeSubLbl.Text = es ? "Elige el aspecto visual característico de CyberWall." : "Choose the signature visual appearance of CyberWall.";
+        SecGeneralLbl.Text = Strings.T("SecGeneralAppearance");
+        LangLbl.Text = Strings.T("OnboardingLanguageLabel");
+        LangDescLbl.Text = Strings.T("LanguageDesc");
+        ThemeLbl.Text = Strings.T("AppThemeLabel");
+        ThemeSubLbl.Text = Strings.T("AppThemeDesc");
 
         CyberWallCard.RefreshCaption("CyberWall");
-        GrayCard.RefreshCaption(es ? "Gris" : "Gray");
-        LightCard.RefreshCaption(es ? "Claro" : "Light");
+        GrayCard.RefreshCaption(Strings.T("ThemeGray"));
+        LightCard.RefreshCaption(Strings.T("ThemeLight"));
 
-        InstantChangeLbl.Text = es ? "Se aplica al instante sin necesidad de reiniciar la aplicación." : "Applied instantly without needing to restart the app.";
+        InstantChangeLbl.Text = Strings.T("ThemeAppliesInstantly");
         WelcomeGuideTitleLbl.Text = Strings.T("ShowWelcomeGuideTitle");
         WelcomeGuideDescLbl.Text = Strings.T("ShowWelcomeGuideDesc");
         WelcomeGuideBtn.Content = Strings.T("ShowWelcomeGuide");
-        SecLocationLbl.Text = es ? "Ubicación y Alertas" : "Location & Alerts";
+        SecLocationLbl.Text = Strings.T("SecLocationAlerts");
         LocationSharedHdrLbl.Text = Strings.T("SettingsLocationSharedHdr");
         PermPromptsHdrLbl.Text = Strings.T("SettingsPermissionPromptsHdr");
         PermPromptsNoteLbl.Text = Strings.T("SettingsPermissionPromptsNote");
@@ -697,8 +721,10 @@ public partial class SettingsView : UserControl
     private void Lang_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
-        _s.Language = LangBox.SelectedIndex == 0 ? Lang.Es : Lang.En;
-        Strings.Current = _s.Language;
+        if (LangBox.SelectedItem is not ComboBoxItem { Tag: Lang language }) return;
+        _s.Language = language;
+        Strings.Current = language;
+        Loc.Instance.Refresh();
         _s.Save();
         UpdateTexts();
         if (Window.GetWindow(this) is MainWindow mw)

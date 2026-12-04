@@ -1,12 +1,15 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Input;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
+using CyberWall.UI.Localization;
 using CyberWall.UI.Services;
 using WpfBrush = System.Windows.Media.Brush;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using RadioButton = System.Windows.Controls.RadioButton;
 
 namespace CyberWall.UI.Dialogs;
 
@@ -20,6 +23,7 @@ public partial class OnboardingWindow : Window
     private readonly Action<bool>? _onSettingsPreviewChanged;
     private int _step;
     private bool _loading;
+    private readonly Dictionary<Lang, RadioButton> _languageCards = new();
 
     public bool CompletedNormally { get; private set; }
 
@@ -39,6 +43,7 @@ public partial class OnboardingWindow : Window
         BrandIcon.Source = shield;
         HeroIcon.Source = shield;
 
+        BuildLanguageCards();
         LoadState();
         RefreshLocalization();
         SetStep(0);
@@ -55,8 +60,10 @@ public partial class OnboardingWindow : Window
     private void LoadState()
     {
         _loading = true;
-        LangEnCard.IsChecked = _settings.Language == Lang.En;
-        LangEsCard.IsChecked = _settings.Language == Lang.Es;
+        foreach (var (language, card) in _languageCards)
+        {
+            card.IsChecked = _settings.Language.Equals(language);
+        }
 
         CyberWallCard.IsChecked = _settings.Theme == AppTheme.CyberWall;
         GrayCard.IsChecked = _settings.Theme == AppTheme.Gray;
@@ -83,7 +90,6 @@ public partial class OnboardingWindow : Window
 
     internal void RefreshLocalization()
     {
-        var es = _settings.Language == Lang.Es;
         Title = Strings.T("OnboardingWindowTitle");
         AutomationProperties.SetName(CloseBtn, Strings.T("OnboardingSkip"));
 
@@ -97,8 +103,8 @@ public partial class OnboardingWindow : Window
         ThemeHeaderText.Text = Strings.T("OnboardingThemeLabel").ToUpperInvariant();
 
         CyberWallCard.RefreshCaption("CyberWall");
-        GrayCard.RefreshCaption(es ? "Gris" : "Gray");
-        LightCard.RefreshCaption(es ? "Claro" : "Light");
+        GrayCard.RefreshCaption(Strings.T("ThemeGray"));
+        LightCard.RefreshCaption(Strings.T("ThemeLight"));
 
         Step2TitleText.Text = Strings.T("OnboardingStep2Title");
         Step2SubText.Text = Strings.T("OnboardingStep2Sub");
@@ -177,22 +183,48 @@ public partial class OnboardingWindow : Window
         }
     }
 
-    private void LangEnCard_Checked(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Creates one option card per language in the registry, so adding a
+    /// language never leaves this step showing a stale two-language choice.
+    /// </summary>
+    private void BuildLanguageCards()
     {
-        if (_loading) return;
-        ApplyLanguage(Lang.En);
-    }
+        var style = (Style)FindResource("OptionCardRadio");
+        var textBrush = (WpfBrush)FindResource("TextBrush");
 
-    private void LangEsCard_Checked(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        ApplyLanguage(Lang.Es);
+        foreach (var language in Languages.All)
+        {
+            var card = new RadioButton
+            {
+                GroupName = "OnbLangGroup",
+                Style = style,
+                Margin = new Thickness(0, 0, 8, 8),
+                Content = new TextBlock
+                {
+                    Text = language.NativeName,
+                    FontSize = 13,
+                    FontWeight = FontWeights.SemiBold,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                    Foreground = textBrush
+                }
+            };
+
+            var selected = language;
+            card.Checked += (_, _) =>
+            {
+                if (!_loading) ApplyLanguage(selected);
+            };
+
+            _languageCards[language] = card;
+            LangCardsPanel.Children.Add(card);
+        }
     }
 
     private void ApplyLanguage(Lang lang)
     {
         _settings.Language = lang;
         Strings.Current = lang;
+        Loc.Instance.Refresh();
         SaveIfAllowed();
         RefreshLocalization();
         _onSettingsPreviewChanged?.Invoke(true);

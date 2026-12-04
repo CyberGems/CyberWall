@@ -19,6 +19,7 @@ using CyberWall.UI.Controls;
 using CyberWall.UI.Converters;
 using CyberWall.UI.Dialogs;
 using CyberWall.UI.Popup;
+using CyberWall.UI.Localization;
 using CyberWall.UI.Services;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
@@ -270,7 +271,7 @@ public partial class MainWindow : Window
         }
         UpdateStatus();
         var isAdmin = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-        if (!isAdmin) StatusText.Text += "  ⚠️ " + (Strings.Current == Lang.Es ? "Ejecuta como Admin para filtrado real" : "Run as Admin for kernel filtering");
+        if (!isAdmin) StatusText.Text += "  ⚠️ " + Strings.T("RunAsAdminHint");
         Closing += (_, _) =>
         {
             if (AllowedExpander != null && BlockedExpander != null)
@@ -494,6 +495,8 @@ public partial class MainWindow : Window
     public void RefreshLanguage()
     {
         bool isLanguageSwitch = !_loading;
+        // Re-read every string bound in XAML before the code-set texts run.
+        Loc.Instance.Refresh();
         Title = "CyberWall";
         TitleText.Text = "CyberWall";
         WfpBadgeText.Text = Strings.T("WfpEngineBadge");
@@ -1533,9 +1536,9 @@ public partial class MainWindow : Window
     private void UpdateExpanderHeaders()
     {
         if (AllowedExpander != null)
-            AllowedExpander.Header = $"{Strings.T("Allowed")} ({_all.Count(r => r.Verdict == Verdict.Allow)})";
+            AllowedExpander.Header = Strings.T("AllowedHeader", _all.Count(r => r.Verdict == Verdict.Allow));
         if (BlockedExpander != null)
-            BlockedExpander.Header = $"{Strings.T("Blocked")} ({_all.Count(r => r.Verdict == Verdict.Block)})";
+            BlockedExpander.Header = Strings.T("BlockedHeader", _all.Count(r => r.Verdict == Verdict.Block));
     }
 
     private void RememberLastRemote(ConnectionEvent ev, bool isBlocked = false)
@@ -1884,7 +1887,7 @@ public partial class MainWindow : Window
             StatusDot.Fill = on ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x4A, 0xDE, 0x80)) : new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xEF, 0x44, 0x44));
             ModeBox.IsEnabled = on;
             _trafficWidget?.SetFirewallState(on, _svc.Mode);
-            var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : (Strings.Current == Lang.Es ? " (simulado)" : " (simulated)");
+            var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");
             if (!on) StatusText.Text = Strings.T("StatusDisabled") + simSuffix;
             else
             {

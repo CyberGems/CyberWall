@@ -1,6 +1,7 @@
 <UserControl x:Class="CyberWall.UI.Popup.PromptCardControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
              xmlns:conv="clr-namespace:CyberWall.UI.Converters"
              xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
              TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed"
@@ -357,9 +358,9 @@
                 <TextBlock x:Name="ScopeLbl" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 <TextBlock x:Name="FeedbackLbl" Grid.Row="1" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0" Visibility="Collapsed"/>
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-                    <Button x:Name="BlockBtn" Content="Bloquear" Style="{StaticResource PopupBlockButton}" Click="Block_Click"/>
-                    <Button x:Name="AllowOnceBtn" Content="Permitir una vez" Style="{StaticResource PopupSecondaryButton}" Click="AllowOnce_Click" Margin="6,0,0,0"/>
-                    <Button x:Name="AllowBtn" Content="Permitir siempre" Style="{StaticResource PopupPrimaryButton}" Click="Allow_Click" Margin="6,0,0,0"/>
+                    <Button x:Name="BlockBtn" Content="{Binding [Block], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource PopupBlockButton}" Click="Block_Click"/>
+                    <Button x:Name="AllowOnceBtn" Content="{Binding [AllowOnce], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource PopupSecondaryButton}" Click="AllowOnce_Click" Margin="6,0,0,0"/>
+                    <Button x:Name="AllowBtn" Content="{Binding [AllowAlways], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource PopupPrimaryButton}" Click="Allow_Click" Margin="6,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>

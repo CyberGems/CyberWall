@@ -55,11 +55,9 @@ public partial class TrafficHistoryDialog : Window
         LegendDownText.Text = Strings.T("LegendDownload");
         LegendUpText.Text = Strings.T("LegendUpload");
 
-        var peakText = Strings.T("PeakSpeed") + " (60s)";
+        var peakText = Strings.T("WidgetTipPeak");
         var avgText = Strings.T("AvgSpeed");
-        var sessionText = Strings.T("TrafficSessionIn").Replace(":", "");
-        if (sessionText.Contains("recibido", StringComparison.OrdinalIgnoreCase) || sessionText.Contains("received", StringComparison.OrdinalIgnoreCase))
-            sessionText = Strings.Current == Lang.Es ? "Sesión" : "Session";
+        var sessionText = Strings.T("Session");
 
         DownPeakLbl.Text = peakText;
         UpPeakLbl.Text = peakText;

@@ -559,19 +559,19 @@ public partial class AppInfoToast : Window
                 badgeBorder.SetResourceReference(Border.BackgroundProperty, "BadgeAllowBgBrush");
                 badgeBorder.SetResourceReference(Border.BorderBrushProperty, "BadgeAllowFgBrush");
                 badgeLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAllowFgBrush");
-                badgeLbl.Text = customBadge ?? (Strings.Current == Lang.Es ? "ACTIVO" : "ONLINE");
+                badgeLbl.Text = customBadge ?? Strings.T("BadgeOnline");
                 break;
             case ToastBadgeType.Danger:
                 badgeBorder.SetResourceReference(Border.BackgroundProperty, "BadgeBlockBgBrush");
                 badgeBorder.SetResourceReference(Border.BorderBrushProperty, "BadgeBlockFgBrush");
                 badgeLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeBlockFgBrush");
-                badgeLbl.Text = customBadge ?? (Strings.Current == Lang.Es ? "ALERTA" : "OFFLINE");
+                badgeLbl.Text = customBadge ?? Strings.T("BadgeOffline");
                 break;
             case ToastBadgeType.Warning:
                 badgeBorder.SetResourceReference(Border.BackgroundProperty, "BadgeWarnBgBrush");
                 badgeBorder.SetResourceReference(Border.BorderBrushProperty, "BadgeWarnFgBrush");
                 badgeLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeWarnFgBrush");
-                badgeLbl.Text = customBadge ?? (Strings.Current == Lang.Es ? "AVISO" : "WARN");
+                badgeLbl.Text = customBadge ?? Strings.T("BadgeWarn");
                 break;
             case ToastBadgeType.Info:
             default:

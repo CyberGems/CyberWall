@@ -1,6 +1,7 @@
 <Window x:Class="CyberWall.UI.Dialogs.FloatingTrafficWidget"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
         xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
         Title="CyberWall"
         Width="330"
@@ -80,7 +81,7 @@
 
     <Window.ContextMenu>
         <ContextMenu x:Name="WidgetMenu" Style="{StaticResource ModernContextMenu}" Opened="WidgetMenu_Opened">
-            <MenuItem x:Name="WidgetPinItem" Header="Always on top" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetPinItem_Click">
+            <MenuItem x:Name="WidgetPinItem" Header="{Binding [WidgetAlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetPinItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 9 3 H 15 L 14 9 L 18 12 V 14 H 6 V 12 L 10 9 Z M 12 14 V 21"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -88,7 +89,7 @@
                 </MenuItem.Icon>
             </MenuItem>
 
-            <MenuItem x:Name="WidgetCompactItem" Header="Compact mode" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetCompactItem_Click">
+            <MenuItem x:Name="WidgetCompactItem" Header="{Binding [WidgetCompactMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetCompactItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 4 8 L 8 4 M 8 4 H 4 M 8 4 V 8 M 16 12 L 12 16 M 12 16 H 16 M 12 16 V 12"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -96,7 +97,7 @@
                 </MenuItem.Icon>
             </MenuItem>
 
-            <MenuItem x:Name="WidgetShowItem" Header="Show CyberWall" Style="{StaticResource ModernMenuItem}" Click="WidgetShowItem_Click">
+            <MenuItem x:Name="WidgetShowItem" Header="{Binding [WidgetShowMainWindow], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="WidgetShowItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 2 4 H 22 V 18 H 2 Z M 2 8 H 22"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -104,7 +105,7 @@
                 </MenuItem.Icon>
             </MenuItem>
 
-            <MenuItem x:Name="WidgetTrafficItem" Header="Traffic Monitor..." Style="{StaticResource ModernMenuItem}" Click="WidgetTrafficItem_Click">
+            <MenuItem x:Name="WidgetTrafficItem" Header="{Binding [TrafficMonitorMenu], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="WidgetTrafficItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 2 15 L 6 9 L 10 12 L 15 5 L 20 8 M 15 5 L 20 5 L 20 10"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -114,7 +115,7 @@
 
             <Separator Style="{StaticResource ModernMenuSeparator}"/>
 
-            <MenuItem x:Name="WidgetGraphItem" Header="Show live graph" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetGraphItem_Click">
+            <MenuItem x:Name="WidgetGraphItem" Header="{Binding [WidgetShowGraph], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetGraphItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 3 13 L 7 13 L 7 3 L 3 3 Z M 9 13 L 13 13 L 13 7 L 9 7 Z M 15 13 L 19 13 L 19 10 L 15 10 Z M 2 15 L 20 15"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -122,7 +123,7 @@
                 </MenuItem.Icon>
             </MenuItem>
 
-            <MenuItem x:Name="WidgetSessionItem" Header="Show session totals" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetSessionItem_Click">
+            <MenuItem x:Name="WidgetSessionItem" Header="{Binding [WidgetShowSession], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetSessionItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 3 20 H 21 M 18 20 V 10 M 12 20 V 4 M 6 20 V 14"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -132,7 +133,7 @@
 
             <Separator Style="{StaticResource ModernMenuSeparator}"/>
 
-            <MenuItem x:Name="WidgetAdapterMenu" Header="Network adapter" Style="{StaticResource ModernMenuItem}">
+            <MenuItem x:Name="WidgetAdapterMenu" Header="{Binding [NetworkAdapterMenu], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}">
                 <MenuItem.Icon>
                     <Path Data="M 15 20 L 18 17 H 20 C 21.1 17 22 16.1 22 15 V 6 C 22 4.9 21.1 4 20 4 H 4 C 2.9 4 2 4.9 2 6 V 15 C 2 16.1 2.9 17 4 17 H 6 L 9 20 Z M 6 8 V 10 M 10 8 V 10 M 14 8 V 10 M 18 8 V 10"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -214,7 +215,7 @@
                         <Path Data="M 5 1.5 L 5 11 M 5 11 L 1.6 6.7 M 5 11 L 8.4 6.7"
                               Stroke="#00E5FF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Width="8" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="DownLabel" Text="Descarga" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="DownLabel" Text="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock x:Name="DownValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="#00E5FF" Margin="0,3,0,0"/>
                 </StackPanel>
@@ -250,7 +251,7 @@
                         <Path Data="M 5 11 L 5 1.5 M 5 1.5 L 1.6 5.8 M 5 1.5 L 8.4 5.8"
                               Stroke="#22C55E" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Width="8" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="UpLabel" Text="Subida" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="UpLabel" Text="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock x:Name="UpValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="#22C55E" Margin="0,3,0,0"/>
                 </StackPanel>
@@ -284,12 +285,12 @@
                           ToolTipService.BetweenShowDelay="0"
                           ToolTipService.ShowDuration="20000"
                           ToolTipOpening="GraphSection_ToolTipOpening">
-                        <TextBlock x:Name="GraphTitleText" Text="Telemetría en vivo" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="GraphTitleText" Text="{Binding [LiveTelemetry], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Ellipse Width="7" Height="7" Fill="#00E5FF" Margin="0,0,3,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="GraphLegendDownText" Text="Descarga" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="GraphLegendDownText" Text="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <Ellipse Width="7" Height="7" Fill="#22C55E" Margin="0,0,3,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="GraphLegendUpText" Text="Subida" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="GraphLegendUpText" Text="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Grid>
 
