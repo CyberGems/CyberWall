@@ -262,6 +262,10 @@ dotnet test
 4. **Rule Enforcement**: CyberWall applies the selected decision to the pending process as a Windows Firewall rule. **Allow always** and **Block** save a persistent rule to `rules.json` and update the firewall engine, while **Allow once** keeps the decision for the current session only.
 5. **Policy Recovery**: While protection is on, a scheduled task watches a heartbeat file. If CyberWall dies, the task restores the original firewall policy and removes the rules it left behind, so the machine never stays locked down.
 
+### 🌍 Help translate
+
+Found a wording issue or a better translation? Open a pull request against one language catalog in this repository. Change only the translated value, keep one language per pull request, and run the localization check before submitting. See the [translation guide](https://cybergems.org/translations/) or the [catalog path and check command](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization).
+
 ---
 
 ## ⌨️ Keyboard Shortcuts

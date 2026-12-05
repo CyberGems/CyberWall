@@ -262,6 +262,10 @@ dotnet test
 4. **Aplicación de reglas**: CyberWall aplica la decisión seleccionada al proceso pendiente como una regla del Cortafuegos de Windows. **Permitir siempre** y **Bloquear** guardan una regla persistente en `rules.json` y actualizan el motor del cortafuegos, mientras que **Permitir una vez** mantiene la decisión solo para la sesión actual.
 5. **Recuperación de la política**: mientras la protección está activa, una tarea programada vigila un archivo de latido. Si CyberWall se detiene, la tarea restaura la política original del cortafuegos y elimina las reglas que dejó atrás, de modo que el equipo nunca queda bloqueado.
 
+### 🌍 Ayuda a traducir
+
+¿Encontraste una redacción mejor o un error en una traducción? Abre un pull request contra el catálogo de un idioma en este repositorio. Cambia solo el valor traducido, usa un pull request por idioma y ejecuta la verificación de localización antes de enviarlo. Consulta la [guía de traducciones](https://cybergems.org/es/translations/) o la [ruta del catálogo y el comando](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization-es).
+
 ---
 
 ## ⌨️ Atajos de teclado
