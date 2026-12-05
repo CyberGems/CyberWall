@@ -61,10 +61,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="28" Height="28" Margin="0,0,9,0" CornerRadius="7" VerticalAlignment="Center"
-                        Background="{DynamicResource AccentGlowBrush}">
-                    <Image x:Name="HeaderIcon" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
-                </Border>
+                <Image x:Name="HeaderIcon" Width="28" Height="28" Margin="0,0,9,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock x:Name="TitleText" Grid.Column="1" FontSize="13.5" FontWeight="SemiBold"
                            VerticalAlignment="Center" TextWrapping="Wrap"/>
                 <Button x:Name="DismissButton" Grid.Column="2" Width="26" MinHeight="26" Padding="0"
