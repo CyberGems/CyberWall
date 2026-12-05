@@ -43,7 +43,7 @@ public partial class TrayPinTipWindow : Window
         DontShowAgainCheck.Content = Strings.T("TrayPinDontShow");
         GotItButton.Content = Strings.T("TrayPinGotIt");
         OpenSettingsButton.Content = Strings.T("TrayPinOpenSettings");
-        AutomationProperties.SetName(DismissButton, Strings.T("TrayPinGotIt"));
+        AutomationProperties.SetName(DismissButton, Strings.T("TrayPinClose"));
     }
 
     internal void Present(bool activate)
