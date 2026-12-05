@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Localization guard for CyberWall.
 
