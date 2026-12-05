@@ -86,4 +86,31 @@ public class LightAccentTests
         Assert.Equal(light.Accent, light.SwitchActive);
         Assert.Contains(light.Accent.TrimStart('#'), light.AccentGlow);
     }
+
+    /// <summary>
+    /// The allow, block and warn badges paint their foreground on their own
+    /// tinted pill, not on the card, so the pill is the surface that decides.
+    /// Measured now, every badge clears 4.5:1 on every face; this keeps it so
+    /// while the pills are the dark or pale wash each face defines.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void TheBadgesReadOnTheirOwnPill(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+        var badges = new[]
+        {
+            ("allow", palette.BadgeAllowFg, palette.BadgeAllowBg),
+            ("block", palette.BadgeBlockFg, palette.BadgeBlockBg),
+            ("warn", palette.BadgeWarnFg, palette.BadgeWarnBg),
+        };
+
+        foreach (var (name, fg, bg) in badges)
+        {
+            var ratio = Contrast(Parse(fg), Parse(bg));
+            Assert.True(ratio >= 4.5, $"the {name} badge on {theme} is {ratio:F2}:1");
+        }
+    }
 }
