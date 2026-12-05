@@ -1,0 +1,15 @@
+name: Translation PR guidance
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  translation-guidance:
+    uses: CyberGems/.github/.github/workflows/translation-pr-comment.yml@main
+    with:
+      check-command: 'powershell -File scripts/check-i18n.ps1'
