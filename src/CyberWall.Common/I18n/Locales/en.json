@@ -646,5 +646,14 @@
   "VersionLabel": "Version {0}",
   "LogOpenFile": "File",
   "ThemeGray": "Gray",
-  "ThemeLight": "Light"
+  "ThemeLight": "Light",
+  "AccentTintLabel": "Accent tint",
+  "AccentTintDesc": "Pick the colour the app uses for highlights and accents.",
+  "cyan": "Cyan",
+  "teal": "Teal",
+  "blue": "Blue",
+  "violet": "Violet",
+  "green": "Green",
+  "amber": "Amber",
+  "rose": "Rose"
 }

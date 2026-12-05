@@ -240,7 +240,7 @@ public partial class MainWindow : Window
         Icon = AppIconHelper.CreateShieldImageSource(64);
         _loading = true;
         Strings.Current = App.Settings.Language;
-        ThemeManager.Apply(App.Settings.Theme);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
         PromptManager.Instance.Initialize(_svc, this);
         _svc.OnAskConnection += OnAskConnection;
         _svc.OnUnknownBlocked += OnUnknownBlocked;
@@ -711,7 +711,7 @@ public partial class MainWindow : Window
             _hotkeys.RegisterBoth(this, App.Settings.GlobalHotkey, App.Settings.WidgetHotkey);
 
             Strings.Current = App.Settings.Language;
-            ThemeManager.Apply(App.Settings.Theme);
+            ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
             StartupHelper.SetStartupEnabled(App.Settings.RunAtStartup, App.Settings.StartMinimized);
             AllowedExpander.IsExpanded = App.Settings.AllowedRulesExpanded;
             BlockedExpander.IsExpanded = App.Settings.BlockedRulesExpanded;

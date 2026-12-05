@@ -79,7 +79,29 @@ public sealed class ThemeCard : RadioButton
         Unchecked += (_, _) => UpdateSelectionVisual();
         MouseEnter += (_, _) => UpdateSelectionVisual();
         MouseLeave += (_, _) => UpdateSelectionVisual();
+
+        // The preview dot and the selection glow carry the accent. Without this
+        // the card kept the colour it was built with while the rest of the panel
+        // moved to the new tint.
+        Loaded += (_, _) =>
+        {
+            if (_themeHooked) return;
+            _themeHooked = true;
+            ThemeManager.TintChanged += OnTintChanged;
+        };
+        Unloaded += (_, _) =>
+        {
+            ThemeManager.TintChanged -= OnTintChanged;
+            _themeHooked = false;
+        };
     }
+
+    private bool _themeHooked;
+
+    private void OnTintChanged() => Dispatcher.BeginInvoke(() => Rebuild());
+
+    /// <summary>The brush painted around the selected card, for the guard to read.</summary>
+    internal System.Windows.Media.Brush? HighlightBrush => _card?.BorderBrush;
 
     private static void OnVisualChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {

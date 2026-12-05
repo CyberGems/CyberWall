@@ -646,5 +646,14 @@
   "VersionLabel": "Version {0}",
   "LogOpenFile": "Fichier",
   "ThemeGray": "Gris",
-  "ThemeLight": "Clair"
+  "ThemeLight": "Clair",
+  "AccentTintLabel": "Teinte d'accent",
+  "AccentTintDesc": "Choisit la couleur utilisée pour les surbrillances et les accents.",
+  "cyan": "Cyan",
+  "teal": "Bleu-vert",
+  "blue": "Bleu",
+  "violet": "Violet",
+  "green": "Vert",
+  "amber": "Ambre",
+  "rose": "Rose"
 }

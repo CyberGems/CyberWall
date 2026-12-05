@@ -201,6 +201,13 @@
                                     <TextBlock x:Name="InstantChangeLbl" Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Text="{Binding [ThemeAppliesInstantly], Source={x:Static i18n:Loc.Instance}}"/>
                                 </StackPanel>
                             </Border>
+
+                            <!-- Accent tint: dimmed on Gray, which is monochrome by design. -->
+                            <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                            <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                            <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
+                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                            </Border>
                         </StackPanel>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>

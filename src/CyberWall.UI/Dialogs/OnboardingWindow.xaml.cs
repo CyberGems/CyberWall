@@ -234,7 +234,7 @@ public partial class OnboardingWindow : Window
     {
         if (_loading || sender is not Controls.ThemeCard card) return;
         _settings.Theme = card.ThemeMode;
-        ThemeManager.Apply(card.ThemeMode);
+        ThemeManager.Apply(card.ThemeMode, _settings.AccentTint);
         SaveIfAllowed();
         SetStep(_step);
         _onSettingsPreviewChanged?.Invoke(false);

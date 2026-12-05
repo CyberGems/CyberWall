@@ -111,8 +111,26 @@ public static class ThemeManager
             SwitchTrack: "#CBD5E1"),
     };
 
-    public static void Apply(AppTheme theme)
+    /// <summary>The theme currently painted.</summary>
+    public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberWall;
+
+    /// <summary>The accent tint currently painted.</summary>
+    public static string AccentTint { get; private set; } = AccentTints.DefaultId;
+
+    /// <summary>Raised after the accent tint changes, so painted controls can repaint.</summary>
+    public static event Action? TintChanged;
+
+    /// <summary>
+    /// Applies a theme and an accent tint. The tint overrides the accent
+    /// positions of the palette; every other colour stays as the face defines it.
+    /// </summary>
+    public static void Apply(AppTheme theme, string? accentTint = null)
     {
+        var themeChanged = CurrentTheme != theme;
+        CurrentTheme = theme;
+        var resolvedTint = AccentTints.Resolve(accentTint ?? AccentTint);
+        var tintChanged = !string.Equals(AccentTint, resolvedTint.Id, StringComparison.OrdinalIgnoreCase);
+        AccentTint = resolvedTint.Id;
         var p = Palettes[theme];
         var res = WApp.Current.Resources;
         void Set(string k, string hex)
@@ -150,7 +168,22 @@ public static class ThemeManager
         Set("InputBgBrush", p.InputBg);
         Set("SwitchActiveBrush", p.SwitchActive);
         Set("SwitchTrackBrush", p.SwitchTrack);
+
+        // The tint owns the accent positions on every face.
+        var (accent, accentInk) = AccentTints.For(theme, AccentTint);
+        Set("AccentBrush", accent);
+        Set("AccentFgBrush", accentInk);
+        Set("SwitchActiveBrush", accent);
+        var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
+        res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
+
         if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
+
+        // Raised last, once every resource above is the new one, so a repainting
+        // control reads a consistent palette. It also fires on a theme change:
+        // the tint id may be the same while the face paints a different value.
+        if (tintChanged || themeChanged) TintChanged?.Invoke();
     }
 
     public static Palette Get(AppTheme t) => Palettes[t];

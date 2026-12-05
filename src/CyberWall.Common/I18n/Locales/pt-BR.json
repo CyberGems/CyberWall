@@ -646,5 +646,14 @@
   "VersionLabel": "Versão {0}",
   "LogOpenFile": "Arquivo",
   "ThemeGray": "Cinza",
-  "ThemeLight": "Claro"
+  "ThemeLight": "Claro",
+  "AccentTintLabel": "Tom de destaque",
+  "AccentTintDesc": "Escolhe a cor usada para realces e destaques.",
+  "cyan": "Ciano",
+  "teal": "Verde-azulado",
+  "blue": "Azul",
+  "violet": "Violeta",
+  "green": "Verde",
+  "amber": "Âmbar",
+  "rose": "Rosa"
 }

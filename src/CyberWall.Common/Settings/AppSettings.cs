@@ -30,6 +30,12 @@ public sealed class AppSettings
     [JsonConverter(typeof(LanguageJsonConverter))]
     public Lang Language { get; set; } = Languages.Default;
     public AppTheme Theme { get; set; } = AppTheme.CyberWall;
+    /// <summary>
+    /// Accent tint id (see <c>AccentTints</c>). Stored as a string so a profile
+    /// from a newer or older build still loads; an unknown id falls back to the
+    /// signature cyan instead of failing the whole deserialization.
+    /// </summary>
+    public string AccentTint { get; set; } = "cyan";
     public bool FirewallEnabled { get; set; } = true;
 
     [JsonConverter(typeof(FirewallModeConverter))]

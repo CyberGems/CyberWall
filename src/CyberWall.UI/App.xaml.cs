@@ -117,7 +117,7 @@ public partial class App : System.Windows.Application
 
 
         Strings.Current = Settings.Language;
-        ThemeManager.Apply(Settings.Theme);
+        ThemeManager.Apply(Settings.Theme, Settings.AccentTint);
         RenderStabilityManager.Instance.Attach(this);
 
         base.OnStartup(e);

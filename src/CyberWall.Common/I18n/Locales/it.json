@@ -646,5 +646,14 @@
   "VersionLabel": "Versione {0}",
   "LogOpenFile": "File",
   "ThemeGray": "Grigio",
-  "ThemeLight": "Chiaro"
+  "ThemeLight": "Chiaro",
+  "AccentTintLabel": "Tinta d'accento",
+  "AccentTintDesc": "Sceglie il colore usato per evidenziazioni e accenti.",
+  "cyan": "Ciano",
+  "teal": "Verde acqua",
+  "blue": "Blu",
+  "violet": "Viola",
+  "green": "Verde",
+  "amber": "Ambra",
+  "rose": "Rosa"
 }

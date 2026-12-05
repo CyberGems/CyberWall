@@ -646,5 +646,14 @@
   "VersionLabel": "Version {0}",
   "LogOpenFile": "Datei",
   "ThemeGray": "Grau",
-  "ThemeLight": "Hell"
+  "ThemeLight": "Hell",
+  "AccentTintLabel": "Akzentfarbe",
+  "AccentTintDesc": "Wählt die Farbe, die die App für Hervorhebungen und Akzente verwendet.",
+  "cyan": "Türkis",
+  "teal": "Blaugrün",
+  "blue": "Blau",
+  "violet": "Violett",
+  "green": "Grün",
+  "amber": "Bernstein",
+  "rose": "Rosé"
 }

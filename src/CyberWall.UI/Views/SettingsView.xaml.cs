@@ -117,6 +117,7 @@ public partial class SettingsView : UserControl
                 break;
         }
 
+        BuildTintSwatches();
         SelectPositionUi(_s.NotificationPosition);
         PopulateMonitors();
         SoundToggle.IsChecked = _s.PlaySoundOnPrompt;
@@ -739,9 +740,63 @@ public partial class SettingsView : UserControl
         if (sender is ThemeCard card)
         {
             _s.Theme = card.ThemeMode;
-            ThemeManager.Apply(_s.Theme);
+            ThemeManager.Apply(_s.Theme, _s.AccentTint);
             _s.Save();
             SelectPositionUi(_s.NotificationPosition);
+            UpdateTintAvailability();
+        }
+    }
+
+    private bool _tintSwatchesBuilt;
+
+    /// <summary>
+    /// Builds one radio swatch per tint. GroupName keeps them exclusive and the
+    /// Checked handler saves the pick, the same pattern the theme cards use.
+    /// </summary>
+    private void BuildTintSwatches()
+    {
+        if (_tintSwatchesBuilt) return;
+        _tintSwatchesBuilt = true;
+
+        foreach (var tint in AccentTints.All)
+        {
+            var swatch = new TintSwatchControl
+            {
+                Tag = tint.Id,
+                GroupName = "AccentTintGroup",
+                IsChecked = string.Equals(tint.Id, _s.AccentTint, StringComparison.OrdinalIgnoreCase),
+                Margin = new Thickness(0, 0, 10, 0),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(swatch, Strings.T(tint.Id));
+            swatch.Checked += TintSwatch_Checked;
+            TintSwatchHost.Children.Add(swatch);
+        }
+        UpdateTintAvailability();
+    }
+
+    private void TintSwatch_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (sender is not TintSwatchControl { Tag: string id }) return;
+        if (string.Equals(id, _s.AccentTint, StringComparison.OrdinalIgnoreCase)) return;
+
+        _s.AccentTint = id;
+        ThemeManager.Apply(_s.Theme, id);
+        _s.Save();
+        UpdateTintAvailability();
+    }
+
+    /// <summary>Gray is monochrome; the row stays visible but is dimmed.</summary>
+    private void UpdateTintAvailability()
+    {
+        var available = _s.Theme != AppTheme.Gray;
+        foreach (var child in TintSwatchHost.Children)
+        {
+            if (child is TintSwatchControl swatch)
+            {
+                swatch.IsEnabled = available;
+                swatch.Opacity = available ? 1.0 : 0.45;
+            }
         }
     }
 
