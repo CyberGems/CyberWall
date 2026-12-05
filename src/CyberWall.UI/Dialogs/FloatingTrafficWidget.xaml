@@ -163,7 +163,7 @@
             <!-- Header: connectivity dot + brand + more/pin/close -->
             <Grid Grid.Row="0" Margin="0,0,0,8">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#4ADE80" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                     <TextBlock x:Name="HeaderText" Text="CyberWall" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -213,16 +213,16 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="M 5 1.5 L 5 11 M 5 11 L 1.6 6.7 M 5 11 L 8.4 6.7"
-                              Stroke="#00E5FF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{DynamicResource TrafficDownBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Width="8" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="DownLabel" Text="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock x:Name="DownValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="#00E5FF" Margin="0,3,0,0"/>
+                    <TextBlock x:Name="DownValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Border Grid.Column="1" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" Height="38">
                     <ctrl:TrafficGraphControl x:Name="DownGraph"
+                                              ThemePaintColors="True"
                                               Height="38"
-                                              DownloadColor="#00E5FF"
                                               ShowUpload="False"
                                               ShowGrid="False"
                                               ShowTimeLabels="False"
@@ -249,16 +249,16 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="M 5 11 L 5 1.5 M 5 1.5 L 1.6 5.8 M 5 1.5 L 8.4 5.8"
-                              Stroke="#22C55E" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{DynamicResource TrafficUploadBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Width="8" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="UpLabel" Text="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock x:Name="UpValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="#22C55E" Margin="0,3,0,0"/>
+                    <TextBlock x:Name="UpValueText" Text="0.0 B/s" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TrafficUploadBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Border Grid.Column="1" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" Height="38">
                     <ctrl:TrafficGraphControl x:Name="UpGraph"
+                                              ThemePaintColors="True"
                                               Height="38"
-                                              UploadColor="#22C55E"
                                               ShowDownload="False"
                                               ShowGrid="False"
                                               ShowTimeLabels="False"
@@ -287,14 +287,15 @@
                           ToolTipOpening="GraphSection_ToolTipOpening">
                         <TextBlock x:Name="GraphTitleText" Text="{Binding [LiveTelemetry], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <Ellipse Width="7" Height="7" Fill="#00E5FF" Margin="0,0,3,0" VerticalAlignment="Center"/>
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource TrafficDownBrush}" Margin="0,0,3,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="GraphLegendDownText" Text="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <Ellipse Width="7" Height="7" Fill="#22C55E" Margin="0,0,3,0" VerticalAlignment="Center"/>
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource TrafficUploadBrush}" Margin="0,0,3,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="GraphLegendUpText" Text="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Grid>
 
                     <ctrl:TrafficGraphControl x:Name="WidgetTrafficGraph" Grid.Row="1"
+                                              ThemePaintColors="True"
                                               Height="62"
                                               MaxSamples="60"
                                               CompactMode="False"
@@ -304,9 +305,7 @@
                                               ShowHoverInspection="True"
                                               ShowPlotBorder="False"
                                               PlotBackground="Transparent"
-                                              CornerRadius="6"
-                                              DownloadColor="#00E5FF"
-                                              UploadColor="#22C55E"/>
+                                              CornerRadius="6"/>
                 </Grid>
             </Border>
 
@@ -327,9 +326,9 @@
                     <TextBlock x:Name="AdapterVal" Text="-" FontSize="10" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="↓ " Foreground="#00E5FF" FontWeight="Bold" FontSize="10"/>
+                    <TextBlock Text="↓ " Foreground="{DynamicResource TrafficDownBrush}" FontWeight="Bold" FontSize="10"/>
                     <TextBlock x:Name="SessionDownVal" Text="0 B" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0"/>
-                    <TextBlock Text="↑ " Foreground="#22C55E" FontWeight="Bold" FontSize="10"/>
+                    <TextBlock Text="↑ " Foreground="{DynamicResource TrafficUploadBrush}" FontWeight="Bold" FontSize="10"/>
                     <TextBlock x:Name="SessionUpVal" Text="0 B" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}"/>
                 </StackPanel>
             </Grid>

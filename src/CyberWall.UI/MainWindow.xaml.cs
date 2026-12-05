@@ -177,10 +177,8 @@ public partial class MainWindow : Window
     private readonly GlobalHotkeyService _hotkeys = new();
     private IntPtr _windowHandle;
 
-    private static readonly SolidColorBrush UpdateNormalBgBrush = new(System.Windows.Media.Color.FromRgb(0x1D, 0x26, 0x36));
-    private static readonly SolidColorBrush UpdateNormalBorderBrush = new(System.Windows.Media.Color.FromRgb(0x2D, 0x3A, 0x4E));
-    private static readonly SolidColorBrush UpdateHoverBgBrush = new(System.Windows.Media.Color.FromRgb(0x25, 0x32, 0x46));
-    private static readonly SolidColorBrush UpdateHoverBorderBrush = new(System.Windows.Media.Color.FromRgb(0x3B, 0x4E, 0x6E));
+    // The update pill follows the theme instead of freezing the CyberWall navy:
+    // the XAML sets the resting look and the hover handlers swap resource brushes.
     private static readonly Geometry PauseGeometry = Geometry.Parse("M 6 4 H 8 V 16 H 6 Z M 12 4 H 14 V 16 H 12 Z");
     private static readonly Geometry PlayGeometry = Geometry.Parse("M 7 4 L 17 10 L 7 16 Z");
 
@@ -192,10 +190,6 @@ public partial class MainWindow : Window
 
     static MainWindow()
     {
-        UpdateNormalBgBrush.Freeze();
-        UpdateNormalBorderBrush.Freeze();
-        UpdateHoverBgBrush.Freeze();
-        UpdateHoverBorderBrush.Freeze();
         PauseGeometry.Freeze();
         PlayGeometry.Freeze();
     }
@@ -1185,8 +1179,8 @@ public partial class MainWindow : Window
     {
         if (UpdateBtnBorder == null || UpdateTextWrapper == null || UpdateBtnText == null) return;
 
-        UpdateBtnBorder.Background = UpdateHoverBgBrush;
-        UpdateBtnBorder.BorderBrush = UpdateHoverBorderBrush;
+        UpdateBtnBorder.Background = (Brush)FindResource("SelectionBgBrush");
+        UpdateBtnBorder.BorderBrush = (Brush)FindResource("BorderLightBrush");
 
         UpdateBtnText.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
         double targetWidth = Math.Ceiling(UpdateBtnText.DesiredSize.Width) + 17;
@@ -1208,8 +1202,8 @@ public partial class MainWindow : Window
     {
         if (UpdateBtnBorder == null || UpdateTextWrapper == null) return;
 
-        UpdateBtnBorder.Background = UpdateNormalBgBrush;
-        UpdateBtnBorder.BorderBrush = UpdateNormalBorderBrush;
+        UpdateBtnBorder.Background = (Brush)FindResource("CardSecondaryBrush");
+        UpdateBtnBorder.BorderBrush = (Brush)FindResource("BorderBrush");
 
         var widthAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(180))
         {
@@ -1855,7 +1849,7 @@ public partial class MainWindow : Window
                 MasterToggle.IsChecked = true;
                 MasterToggle.IsEnabled = false;
                 MasterLabel.Text = Strings.T("ProtectionEnabling");
-                StatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x38, 0xBD, 0xF8));
+                StatusDot.Fill = (Brush)FindResource("AccentBrush");
                 ModeBox.IsEnabled = false;
                 _trafficWidget?.SetFirewallState(true, App.Settings.FirewallMode);
                 StatusText.Text = Strings.T("StatusEnabling");
@@ -1871,7 +1865,7 @@ public partial class MainWindow : Window
                 MasterToggle.IsChecked = false;
                 MasterToggle.IsEnabled = false;
                 MasterLabel.Text = Strings.T("ProtectionDisabled");
-                StatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x4A, 0xDE, 0x80));
+                StatusDot.Fill = (Brush)FindResource("BadgeAllowFgBrush");
                 ModeBox.IsEnabled = false;
                 // The service does enforce the policy, so the traffic surfaces must report
                 // protection as active: traffic keeps flowing and speeds are real.
@@ -1884,7 +1878,7 @@ public partial class MainWindow : Window
             var on = _svc.IsMasterOn;
             MasterToggle.IsChecked = on;
             MasterLabel.Text = on ? Strings.T("ProtectionActive") : Strings.T("ProtectionDisabled");
-            StatusDot.Fill = on ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x4A, 0xDE, 0x80)) : new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xEF, 0x44, 0x44));
+            StatusDot.Fill = (Brush)FindResource(on ? "BadgeAllowFgBrush" : "BadgeBlockFgBrush");
             ModeBox.IsEnabled = on;
             _trafficWidget?.SetFirewallState(on, _svc.Mode);
             var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");

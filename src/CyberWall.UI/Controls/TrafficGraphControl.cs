@@ -96,6 +96,66 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         set => SetValue(UploadColorProperty, value);
     }
 
+    /// <summary>
+    /// When true (the default), the paint colors come from the theme resources
+    /// (TrafficDownBrush / TrafficUploadBrush) and repaint on every theme or
+    /// accent change. An explicit DownloadColor/UploadColor set in XAML keeps
+    /// the old fixed behavior for callers that need a constant.
+    /// </summary>
+    public bool ThemePaintColors
+    {
+        get => (bool)GetValue(ThemePaintColorsProperty);
+        set => SetValue(ThemePaintColorsProperty, value);
+    }
+
+    public static readonly DependencyProperty ThemePaintColorsProperty =
+        DependencyProperty.Register(
+            nameof(ThemePaintColors), typeof(bool), typeof(TrafficGraphControl),
+            new PropertyMetadata(false, OnThemePaintColorsChanged));
+
+    private static void OnThemePaintColorsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is TrafficGraphControl c)
+        {
+            c._cachedDownColor = null;
+            c._cachedUpColor = null;
+            c.InvalidateVisual();
+        }
+    }
+
+    private static Color ThemeColor(string resourceKey, Color fallback)
+    {
+        if (System.Windows.Application.Current?.Resources[resourceKey] is SolidColorBrush brush)
+            return brush.Color;
+        return fallback;
+    }
+
+    private Color ResolvedDownloadColor =>
+        ThemePaintColors ? ThemeColor("TrafficDownBrush", Color.FromRgb(0, 229, 255)) : DownloadColor;
+
+    private Color ResolvedUploadColor =>
+        ThemePaintColors ? ThemeColor("TrafficUploadBrush", Color.FromRgb(34, 197, 94)) : UploadColor;
+
+    private void SyncThemePaintColors()
+    {
+        if (!ThemePaintColors) return;
+        var down = ResolvedDownloadColor;
+        var up = ResolvedUploadColor;
+        if (DownloadColor != down) SetValue(DownloadColorProperty, down);
+        if (UploadColor != up) SetValue(UploadColorProperty, up);
+    }
+
+    protected override void OnInitialized(EventArgs e)
+    {
+        base.OnInitialized(e);
+        if (ThemePaintColors)
+        {
+            ThemeManager.TintChanged += SyncThemePaintColors;
+            SyncThemePaintColors();
+            Loaded += (_, _) => { SyncThemePaintColors(); InvalidateVisual(); };
+        }
+    }
+
     public int MaxSamples
     {
         get => (int)GetValue(MaxSamplesProperty);

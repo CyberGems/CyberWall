@@ -174,7 +174,7 @@
 
                     <Button x:Name="ClearStatsBtn" Style="{StaticResource StatsToolbarBtnStyle}" Height="30" Padding="10,4" Click="ClearStats_Click">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Data="M 3 6 H 21 M 8 6 V 4 A 2 2 0 0 1 10 2 H 14 A 2 2 0 0 1 16 4 V 6 M 19 6 V 20 A 2 2 0 0 1 17 22 H 7 A 2 2 0 0 1 5 20 V 6" Stroke="#EF4444" StrokeThickness="1.3" Width="11" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <Path Data="M 3 6 H 21 M 8 6 V 4 A 2 2 0 0 1 10 2 H 14 A 2 2 0 0 1 16 4 V 6 M 19 6 V 20 A 2 2 0 0 1 17 22 H 7 A 2 2 0 0 1 5 20 V 6" Stroke="{DynamicResource BadgeBlockFgBrush}" StrokeThickness="1.3" Width="11" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="ClearStatsBtnText" Text="{Binding [ResetSound], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center" FontSize="11"/>
                         </StackPanel>
                     </Button>
@@ -214,12 +214,12 @@
                         <Border Grid.Column="2" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 4.93 4.93 L 19.07 19.07" Stroke="#FF4D6D" StrokeThickness="1.4" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" Fill="Transparent"/>
+                                    <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 4.93 4.93 L 19.07 19.07" Stroke="{DynamicResource BadgeBlockFgBrush}" StrokeThickness="1.4" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" Fill="Transparent"/>
                                     <TextBlock x:Name="CardBlockedTitle" Text="{Binding [StatsBlocked], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                    <TextBlock x:Name="BlockedEventsVal" Text="0" FontSize="18" FontWeight="Bold" Foreground="#FF4D6D"/>
-                                    <TextBlock x:Name="BlockedPctVal" Text=" (0%)" FontSize="11" FontWeight="SemiBold" Foreground="#FF4D6D" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
+                                    <TextBlock x:Name="BlockedEventsVal" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BadgeBlockFgBrush}"/>
+                                    <TextBlock x:Name="BlockedPctVal" Text=" (0%)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BadgeBlockFgBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
                                 </StackPanel>
                                 <TextBlock x:Name="CardBlockedDesc" Text="{Binding [StatsBlockedDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}"/>
                             </StackPanel>
@@ -229,12 +229,12 @@
                         <Border Grid.Column="4" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 7.5 12 L 10.5 15 L 16.5 9" Stroke="#00F5A0" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" Fill="Transparent"/>
+                                    <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 7.5 12 L 10.5 15 L 16.5 9" Stroke="{DynamicResource BadgeAllowFgBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" Fill="Transparent"/>
                                     <TextBlock x:Name="CardAllowedTitle" Text="{Binding [StatsAllowed], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                    <TextBlock x:Name="AllowedEventsVal" Text="0" FontSize="18" FontWeight="Bold" Foreground="#00F5A0"/>
-                                    <TextBlock x:Name="AllowedPctVal" Text=" (0%)" FontSize="11" FontWeight="SemiBold" Foreground="#00F5A0" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
+                                    <TextBlock x:Name="AllowedEventsVal" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BadgeAllowFgBrush}"/>
+                                    <TextBlock x:Name="AllowedPctVal" Text=" (0%)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
                                 </StackPanel>
                                 <TextBlock x:Name="CardAllowedDesc" Text="{Binding [StatsAllowedDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}"/>
                             </StackPanel>
@@ -354,7 +354,7 @@
                                             <TextBlock x:Name="InboundLbl" Text="{Binding [StatsInboundLabel], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Right"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
                                                 <TextBlock x:Name="InboundCountVal" Text="0" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
-                                                <TextBlock x:Name="InboundPctVal" Text=" (0%)" FontSize="11" Foreground="#00F5A0" VerticalAlignment="Bottom" Margin="2,0,0,1"/>
+                                                <TextBlock x:Name="InboundPctVal" Text=" (0%)" FontSize="11" Foreground="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Bottom" Margin="2,0,0,1"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Grid>
@@ -367,7 +367,7 @@
                                                 <ColumnDefinition x:Name="ColInboundBar" Width="50*"/>
                                             </Grid.ColumnDefinitions>
                                             <Border Grid.Column="0" Background="{DynamicResource AccentBrush}"/>
-                                            <Border Grid.Column="1" Background="#00F5A0"/>
+                                            <Border Grid.Column="1" Background="{DynamicResource BadgeAllowFgBrush}"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>

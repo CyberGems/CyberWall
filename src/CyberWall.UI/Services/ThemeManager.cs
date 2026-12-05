@@ -28,7 +28,9 @@ public static class ThemeManager
         string SearchBg,
         string InputBg,
         string SwitchActive,
-        string SwitchTrack);
+        string SwitchTrack,
+        string TrafficDown,
+        string TrafficUpload);
 
     private static readonly Dictionary<AppTheme, Palette> Palettes = new()
     {
@@ -56,7 +58,9 @@ public static class ThemeManager
             SearchBg: "#101520",
             InputBg: "#101520",
             SwitchActive: "#00E5FF",
-            SwitchTrack: "#242F41"),
+            SwitchTrack: "#242F41",
+            TrafficDown: "#00E5FF",
+            TrafficUpload: "#22C55E"),
 
         // Gray Theme: Refined Neutral Charcoal, Slate & Electric Indigo
         [AppTheme.Gray] = new(
@@ -82,7 +86,9 @@ public static class ThemeManager
             SearchBg: "#16161A",
             InputBg: "#16161A",
             SwitchActive: "#6366F1",
-            SwitchTrack: "#2E2E38"),
+            SwitchTrack: "#2E2E38",
+            TrafficDown: "#38BDF8",
+            TrafficUpload: "#4ADE80"),
 
         // Light Theme: Crisp Slate, Pure White & Cyan
         [AppTheme.Light] = new(
@@ -108,7 +114,9 @@ public static class ThemeManager
             SearchBg: "#FFFFFF",
             InputBg: "#FFFFFF",
             SwitchActive: "#0D6B7B",
-            SwitchTrack: "#CBD5E1"),
+            SwitchTrack: "#CBD5E1",
+            TrafficDown: "#0E7490",
+            TrafficUpload: "#15803D"),
     };
 
     /// <summary>The theme currently painted.</summary>
@@ -168,6 +176,8 @@ public static class ThemeManager
         Set("InputBgBrush", p.InputBg);
         Set("SwitchActiveBrush", p.SwitchActive);
         Set("SwitchTrackBrush", p.SwitchTrack);
+        Set("TrafficDownBrush", p.TrafficDown);
+        Set("TrafficUploadBrush", p.TrafficUpload);
 
         // The tint owns the accent positions on every face.
         var (accent, accentInk) = AccentTints.For(theme, AccentTint);

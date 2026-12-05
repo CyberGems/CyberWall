@@ -126,7 +126,7 @@
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal">
                         <Path Data="M 5 11 L 5 1.5 M 5 1.5 L 1.6 5.8 M 5 1.5 L 8.4 5.8"
-                              Stroke="#22C55E" StrokeThickness="1.5"
+                              Stroke="{DynamicResource TrafficUploadBrush}" StrokeThickness="1.5"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Width="9" Height="11" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="UpTitleLbl" Text="{Binding [CurrentUpload], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
@@ -216,7 +216,7 @@
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,2" VerticalAlignment="Center">
                         <Path Data="M 3.5 0 H 6.5 V 5.5 H 9.5 L 5 10 L 0.5 5.5 H 3.5 Z" Fill="{DynamicResource AccentBrush}" Width="9" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBlock x:Name="DownTotalVal" Text="0 B" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <Path Data="M 5 0 L 9.5 4.5 H 6.5 V 10 H 3.5 V 4.5 H 0.5 Z" Fill="#22C55E" Width="9" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <Path Data="M 5 0 L 9.5 4.5 H 6.5 V 10 H 3.5 V 4.5 H 0.5 Z" Fill="{DynamicResource TrafficUploadBrush}" Width="9" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBlock x:Name="UpTotalVal" Text="0 B" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,2,0,0">
@@ -271,15 +271,14 @@
                         <TextBlock x:Name="LegendDownText" Text="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
 
                         <!-- Legend Upload -->
-                        <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource TrafficUploadBrush}" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBlock x:Name="LegendUpText" Text="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
 
                 <!-- Reusable Animated Spline Telemetry Graph Control -->
                 <ctrl:TrafficGraphControl x:Name="LiveTrafficGraph" Grid.Row="1"
-                                         DownloadColor="#00E5FF"
-                                         UploadColor="#22C55E"
+                                         ThemePaintColors="True"
                                          MaxSamples="60"
                                          ShowGrid="True"
                                          ShowTimeLabels="True"
@@ -363,14 +362,14 @@
                                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,14,0">
                                                 <Path Data="M 3.5 0 H 6.5 V 5.5 H 9.5 L 5 10 L 0.5 5.5 H 3.5 Z" Fill="{DynamicResource AccentBrush}" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                 <TextBlock Text="{Binding FormattedDownload}" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" Width="68" VerticalAlignment="Center"/>
-                                                <Path Data="M 5 0 L 9.5 4.5 H 6.5 V 10 H 3.5 V 4.5 H 0.5 Z" Fill="#22C55E" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Path Data="M 5 0 L 9.5 4.5 H 6.5 V 10 H 3.5 V 4.5 H 0.5 Z" Fill="{DynamicResource TrafficUploadBrush}" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                 <TextBlock Text="{Binding FormattedUpload}" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" Width="68" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <!-- Quick Block Button -->
                                             <Button Grid.Column="5" Content="{Binding QuickBlockText}" Tag="{Binding AppPath}"
                                                     Click="QuickBlock_Click"
-                                                    Background="#2D1518" BorderBrush="#E81123" Foreground="#FF6B6B"
+                                                    Background="{DynamicResource BadgeBlockBgBrush}" BorderBrush="{DynamicResource BadgeBlockFgBrush}" Foreground="{DynamicResource BadgeBlockFgBrush}"
                                                     FontSize="11" FontWeight="SemiBold" Padding="10,4"
                                                     Cursor="Hand" VerticalAlignment="Center" HorizontalAlignment="Right">
                                                 <Button.Template>

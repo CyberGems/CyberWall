@@ -36,9 +36,21 @@ public partial class FloatingTrafficWidget : Window
     private static readonly MediaColor WarningColor = MediaColor.FromRgb(0xFB, 0x92, 0x3C);
     private static readonly MediaColor OfflineColor = MediaColor.FromRgb(0xEF, 0x44, 0x44);
 
-    private static readonly SolidColorBrush OnlineDotBrush = FreezeDotBrush(OnlineColor);
-    private static readonly SolidColorBrush WarningDotBrush = FreezeDotBrush(WarningColor);
-    private static readonly SolidColorBrush OfflineDotBrush = FreezeDotBrush(OfflineColor);
+    // Status colors come from the theme palette so the dot stays legible on the
+    // Light face too. The static frozen brushes are only used before the window
+    // is initialized; UpdateStatusDot re-resolves the live brushes each paint.
+    private static SolidColorBrush ResolveStatusBrush(string resourceKey, MediaColor fallback)
+    {
+        if (System.Windows.Application.Current?.Resources[resourceKey] is SolidColorBrush resolved)
+            return resolved;
+        var brush = new SolidColorBrush(fallback);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static SolidColorBrush OnlineDotBrush => ResolveStatusBrush("BadgeAllowFgBrush", OnlineColor);
+    private static SolidColorBrush WarningDotBrush => ResolveStatusBrush("BadgeWarnFgBrush", WarningColor);
+    private static SolidColorBrush OfflineDotBrush => ResolveStatusBrush("BadgeBlockFgBrush", OfflineColor);
 
     private readonly DispatcherTimer _timer;
     private IntPtr _windowHandle;
@@ -95,6 +107,7 @@ public partial class FloatingTrafficWidget : Window
         Loaded += (_, _) => ApplyInitialPosition();
         IsVisibleChanged += Widget_IsVisibleChanged;
         Closing += Widget_Closing;
+        AttachThemeStatusDot();
 
         PreviewKeyDown += (_, e) =>
         {
@@ -267,7 +280,7 @@ public partial class FloatingTrafficWidget : Window
         AdapterVal.Text = string.IsNullOrWhiteSpace(_snapshot.AdapterName) ? "-" : _snapshot.AdapterName;
         // Red while readings are muted, amber while protection is off (traffic is real but
         // unfiltered) and green while protection is active, mirroring the main indicator.
-        StatusDot.Fill = IsMuted ? OfflineDotBrush : !_firewallActive ? WarningDotBrush : OnlineDotBrush;
+        UpdateStatusDotBrush();
     }
 
     private static SolidColorBrush FreezeDotBrush(MediaColor color)
@@ -275,6 +288,26 @@ public partial class FloatingTrafficWidget : Window
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         return brush;
+    }
+
+    private void UpdateStatusDotBrush()
+    {
+        // Re-resolve on theme change so the dot follows the palette (Light face).
+        StatusDot.Fill = IsMuted ? OfflineDotBrush : !_firewallActive ? WarningDotBrush : OnlineDotBrush;
+    }
+
+    private void OnThemeChangedForStatusDot() => UpdateStatusDotBrush();
+
+    /// <summary>Subscribes the status dot to theme changes so it follows the palette.</summary>
+    private void AttachThemeStatusDot()
+    {
+        ThemeManager.TintChanged += OnThemeChangedForStatusDot;
+    }
+
+    /// <summary>Unsubscribes the status dot from theme changes on window close.</summary>
+    private void DetachThemeStatusDot()
+    {
+        ThemeManager.TintChanged -= OnThemeChangedForStatusDot;
     }
 
     #endregion
@@ -428,6 +461,7 @@ public partial class FloatingTrafficWidget : Window
         ConnectivityService.Instance.ConnectivityChanged -= OnConnectivityChanged;
         RenderStabilityManager.Instance.RenderPausedChanged -= OnRenderPausedChanged;
         NetworkSpeedService.Instance.PreferredAdapterChanged -= OnPreferredAdapterChanged;
+        DetachThemeStatusDot();
         RenderStabilityManager.Instance.UnregisterWindow(_windowHandle);
         _windowHandle = IntPtr.Zero;
         if (!_positionApplied) return;

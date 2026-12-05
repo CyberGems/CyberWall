@@ -434,7 +434,7 @@
 
                                     <StackPanel VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse x:Name="StatusDot" Width="7.5" Height="7.5" Fill="#4ADE80" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <Ellipse x:Name="StatusDot" Width="7.5" Height="7.5" Fill="{DynamicResource BadgeAllowFgBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="ProtectionStatusText" Text="{Binding [ProtectionActive], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock x:Name="ProtectionModeText" Text="{Binding [ModeAsk], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" Margin="14,2,0,0"/>
@@ -604,7 +604,7 @@
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
                                         <Viewbox Width="13" Height="13" Stretch="Uniform">
                                             <Canvas Width="24" Height="24">
-                                                <Path Data="M 12 2.5 V 11 M 17.6 5.6 A 8.5 8.5 0 1 1 6.4 5.6" Stroke="#EF4444" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+                                                <Path Data="M 12 2.5 V 11 M 17.6 5.6 A 8.5 8.5 0 1 1 6.4 5.6" Stroke="{DynamicResource BadgeBlockFgBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
                                             </Canvas>
                                         </Viewbox>
                                     </ContentControl>
