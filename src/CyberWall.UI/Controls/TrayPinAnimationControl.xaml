@@ -312,15 +312,8 @@
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="0,1,0,0">
                 <Grid>
-                    <!-- Left taskbar placeholders -->
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                        <Border Width="17" Height="17" CornerRadius="4"
-                                Background="{DynamicResource CardSecondaryBrush}"
-                                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"/>
-                        <Border Width="17" Height="17" CornerRadius="4" Margin="5,0,0,0"
-                                Background="{DynamicResource CardSecondaryBrush}"
-                                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"/>
-                    </StackPanel>
+                    <!-- Left taskbar strip stays empty: placeholders read as
+                         extra checkboxes next to the real one. -->
 
                     <!-- Right notification area -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Height="22">
