@@ -49,7 +49,10 @@ public sealed class TintSwatchControl : RadioButton
         template.VisualTree = new FrameworkElementFactory(typeof(ContentPresenter));
         Template = template;
 
+        // Both directions: without Unchecked the previous swatch keeps its ring
+        // after another one is picked, so every swatch ends up looking selected.
         Checked += (_, _) => Refresh();
+        Unchecked += (_, _) => Refresh();
         Loaded += (_, _) => Refresh();
         ThemeManager.TintChanged += Refresh;
         Unloaded += (_, _) => ThemeManager.TintChanged -= Refresh;
