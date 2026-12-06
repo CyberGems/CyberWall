@@ -119,6 +119,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         {
             c._cachedDownColor = null;
             c._cachedUpColor = null;
+            c._chromeStale = true;
             if (c.IsLoaded)
             {
                 if (c.ThemePaintColors) c.SubscribeThemePaint();
@@ -152,6 +153,46 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         var up = ResolvedUploadColor;
         if (DownloadColor != down) SetValue(DownloadColorProperty, down);
         if (UploadColor != up) SetValue(UploadColorProperty, up);
+        _chromeStale = true;
+        ApplyThemeChrome();
+    }
+
+    /// <summary>
+    /// Rebuilds the painted chrome from the active theme, so the plot surface, the grid,
+    /// the axis text and the hover tooltip sit on whatever background the app is using.
+    /// Frozen brushes are cached and only rebuilt when the theme changes.
+    /// </summary>
+    private void ApplyThemeChrome()
+    {
+        _chromeStale = false;
+        if (!ThemePaintColors) return;
+
+        var res = System.Windows.Application.Current?.Resources;
+        if (res == null) return;
+
+        Color Read(string key, Color fallback) => res[key] is SolidColorBrush b ? b.Color : fallback;
+
+        var surface = Read("HeaderBgBrush", Color.FromRgb(24, 30, 43));
+        var border = Read("BorderBrush", Color.FromRgb(42, 67, 106));
+        var subText = Read("SubTextBrush", Color.FromRgb(139, 162, 196));
+        var text = Read("TextBrush", Color.FromRgb(238, 242, 246));
+        var accent = Read("AccentBrush", Color.FromRgb(0, 229, 255));
+        var panel = Read("CardSecondaryBrush", Color.FromRgb(26, 32, 45));
+        var warn = Read("BadgeWarnFgBrush", Color.FromRgb(251, 146, 60));
+
+        _plotBg = CreateBrush(surface);
+        _plotBorderPen = CreatePen(CreateBrush(border), 1.0);
+        // A whisper of the text color: visible on a light surface, never a hard line
+        // on a dark one.
+        _gridPen = CreatePen(CreateBrush(Color.FromArgb(30, text.R, text.G, text.B)), 1.0);
+        _axisText = CreateBrush(subText);
+        _axisAccent = CreateBrush(accent);
+        _clockPen = CreatePen(_axisText, 1.1);
+        _tooltipBg = CreateBrush(Color.FromArgb(244, panel.R, panel.G, panel.B));
+        _tooltipBorderPen = CreatePen(CreateBrush(border), 1.0);
+        _pausedBg = CreateBrush(Color.FromArgb(240, panel.R, panel.G, panel.B));
+        _pausedBorderPen = CreatePen(CreateBrush(warn), 1.0);
+        _pausedText = CreateBrush(warn);
     }
 
     private void SubscribeThemePaint()
@@ -314,23 +355,39 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         FontWeights.SemiBold,
         FontStretches.Normal);
 
-    private static readonly SolidColorBrush DefaultBackgroundBrush = CreateBrush(Color.FromRgb(17, 28, 46));
-    private static readonly SolidColorBrush DefaultBorderBrush = CreateBrush(Color.FromArgb(50, 42, 67, 106));
-    private static readonly Pen DefaultBorderPen = CreatePen(DefaultBorderBrush, 1.0);
-    private static readonly SolidColorBrush GridBrush = CreateBrush(Color.FromArgb(20, 255, 255, 255));
-    private static readonly Pen GridPen = CreatePen(GridBrush, 1.0);
-    private static readonly SolidColorBrush AxisTextBrush = CreateBrush(Color.FromRgb(139, 162, 196));
-    private static readonly Pen ClockPen = CreatePen(AxisTextBrush, 1.1);
-    private static readonly SolidColorBrush AxisAccentBrush = CreateBrush(Color.FromRgb(0, 229, 255));
-    private static readonly SolidColorBrush TooltipBgBrush = CreateBrush(Color.FromArgb(235, 12, 20, 36));
-    private static readonly SolidColorBrush TooltipBorderBrush = CreateBrush(Color.FromArgb(120, 42, 67, 106));
-    private static readonly Pen TooltipBorderPen = CreatePen(TooltipBorderBrush, 1.0);
+    // Fallbacks for callers that pin their own colors (ThemePaintColors = false).
+    private static readonly SolidColorBrush LegacyPlotBgBrush = CreateBrush(Color.FromRgb(17, 28, 46));
+    private static readonly SolidColorBrush LegacyBorderBrush = CreateBrush(Color.FromArgb(50, 42, 67, 106));
+    private static readonly Pen LegacyPlotBorderPen = CreatePen(LegacyBorderBrush, 1.0);
+    private static readonly SolidColorBrush LegacyGridBrush = CreateBrush(Color.FromArgb(20, 255, 255, 255));
+    private static readonly Pen LegacyGridPen = CreatePen(LegacyGridBrush, 1.0);
+    private static readonly SolidColorBrush LegacyAxisTextBrush = CreateBrush(Color.FromRgb(139, 162, 196));
+    private static readonly Pen LegacyClockPen = CreatePen(LegacyAxisTextBrush, 1.1);
+    private static readonly SolidColorBrush LegacyAxisAccentBrush = CreateBrush(Color.FromRgb(0, 229, 255));
+    private static readonly SolidColorBrush LegacyTooltipBgBrush = CreateBrush(Color.FromArgb(235, 12, 20, 36));
+    private static readonly SolidColorBrush LegacyTooltipBorderBrush = CreateBrush(Color.FromArgb(120, 42, 67, 106));
+    private static readonly Pen LegacyTooltipBorderPen = CreatePen(LegacyTooltipBorderBrush, 1.0);
     private static readonly SolidColorBrush WhiteBrush = CreateBrush(Colors.White);
 
-    private static readonly SolidColorBrush PausedBgBrush = CreateBrush(Color.FromArgb(230, 45, 26, 12));
-    private static readonly SolidColorBrush PausedBorderBrush = CreateBrush(Color.FromRgb(245, 158, 11));
-    private static readonly Pen PausedBorderPen = CreatePen(PausedBorderBrush, 1.0);
-    private static readonly SolidColorBrush PausedTextBrush = CreateBrush(Color.FromRgb(251, 191, 36));
+    private static readonly SolidColorBrush LegacyPausedBgBrush = CreateBrush(Color.FromArgb(230, 45, 26, 12));
+    private static readonly SolidColorBrush LegacyPausedBorderBrush = CreateBrush(Color.FromRgb(245, 158, 11));
+    private static readonly Pen LegacyPausedBorderPen = CreatePen(LegacyPausedBorderBrush, 1.0);
+    private static readonly SolidColorBrush LegacyPausedTextBrush = CreateBrush(Color.FromRgb(251, 191, 36));
+
+    // Painted chrome. Seeded with the legacy values so a control that opts out of theme
+    // painting looks exactly as it did before, then replaced from the palette on load.
+    private Brush _plotBg = LegacyPlotBgBrush;
+    private Pen? _plotBorderPen = LegacyPlotBorderPen;
+    private Pen _gridPen = LegacyGridPen;
+    private Brush _axisText = LegacyAxisTextBrush;
+    private Brush _axisAccent = LegacyAxisAccentBrush;
+    private Brush _tooltipBg = LegacyTooltipBgBrush;
+    private Pen _tooltipBorderPen = LegacyTooltipBorderPen;
+    private Pen _clockPen = LegacyClockPen;
+    private Brush _pausedBg = LegacyPausedBgBrush;
+    private Pen _pausedBorderPen = LegacyPausedBorderPen;
+    private Brush _pausedText = LegacyPausedTextBrush;
+    private bool _chromeStale = true;
 
     public TrafficGraphControl()
     {
@@ -516,6 +573,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         if (w < 20 || h < 10) return;
 
         EnsurePaints();
+        if (ThemePaintColors && _chromeStale) ApplyThemeChrome();
 
         double timeAxisHeight = (ShowTimeLabels && !CompactMode) ? 19.0 : 0.0;
         double plotWidth = w;
@@ -523,9 +581,9 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         var plotRect = new Rect(0, 0, plotWidth, plotHeight);
 
         // 1. Draw Plot Card Background and subtle border
-        var bgBrush = PlotBackground ?? (CompactMode ? Brushes.Transparent : DefaultBackgroundBrush);
+        var bgBrush = PlotBackground ?? (CompactMode ? Brushes.Transparent : _plotBg);
         var borderPen = ShowPlotBorder
-            ? (PlotBorderBrush != null ? new Pen(PlotBorderBrush, 1.0) : DefaultBorderPen)
+            ? (PlotBorderBrush != null ? new Pen(PlotBorderBrush, 1.0) : _plotBorderPen)
             : null;
 
         if (bgBrush != Brushes.Transparent || borderPen != null)
@@ -543,7 +601,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
             for (int step = 1; step <= 3; step++)
             {
                 double gy = plotRect.Bottom - (step * 0.25 * plotHeight);
-                dc.DrawLine(GridPen, new Point(plotRect.Left + 1, gy), new Point(plotRect.Right - 1, gy));
+                dc.DrawLine(_gridPen, new Point(plotRect.Left + 1, gy), new Point(plotRect.Right - 1, gy));
 
                 // Scale value label on the 50% line if scale labels are enabled
                 if (ShowScaleLabels && !CompactMode && step == 2)
@@ -555,7 +613,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                         System.Windows.FlowDirection.LeftToRight,
                         AxisTypeface,
                         9.0,
-                        AxisTextBrush,
+                        _axisText,
                         dpi);
                     dc.DrawText(scaleFt, new Point(plotRect.Right - scaleFt.Width - 8, gy - scaleFt.Height - 2));
                 }
@@ -568,7 +626,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                 for (int step = 1; step < vSteps; step++)
                 {
                     double gx = plotRect.Left + ((double)step / vSteps * plotWidth);
-                    dc.DrawLine(GridPen, new Point(gx, plotRect.Top + 1), new Point(gx, plotRect.Bottom - 1));
+                    dc.DrawLine(_gridPen, new Point(gx, plotRect.Top + 1), new Point(gx, plotRect.Bottom - 1));
                 }
             }
         }
@@ -607,7 +665,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                 System.Windows.FlowDirection.LeftToRight,
                 AxisBoldTypeface,
                 9.5,
-                PausedTextBrush,
+                _pausedText,
                 dpi);
 
             double badgeWidth = pauseFt.Width + 14;
@@ -616,7 +674,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                 plotRect.Top + PausedBadgeTopOffset,
                 Math.Max(plotRect.Top + 2, plotRect.Bottom - badgeHeight - 4));
             var badgeRect = new Rect(plotRect.Left + 10, badgeTop, badgeWidth, badgeHeight);
-            dc.DrawRoundedRectangle(PausedBgBrush, PausedBorderPen, badgeRect, 5, 5);
+            dc.DrawRoundedRectangle(_pausedBg, _pausedBorderPen, badgeRect, 5, 5);
             dc.DrawText(pauseFt, new Point(badgeRect.Left + 7, badgeRect.Top + 2.5));
         }
 
@@ -628,16 +686,16 @@ public class TrafficGraphControl : AnimatedHistoryGraph
             if (MaxSamples <= 60)
             {
                 // 1-minute scale
-                var ft60 = new FormattedText("-60s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                var ft60 = new FormattedText("-60s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                 dc.DrawText(ft60, new Point(plotRect.Left + 4, textY));
 
-                var ft45 = new FormattedText("-45s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                var ft45 = new FormattedText("-45s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                 dc.DrawText(ft45, new Point(plotRect.Left + (plotWidth * 0.25) - (ft45.Width / 2.0), textY));
 
-                var ft30 = new FormattedText("-30s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                var ft30 = new FormattedText("-30s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                 dc.DrawText(ft30, new Point(plotRect.Left + (plotWidth * 0.50) - (ft30.Width / 2.0), textY));
 
-                var ft15 = new FormattedText("-15s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                var ft15 = new FormattedText("-15s", CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                 dc.DrawText(ft15, new Point(plotRect.Left + (plotWidth * 0.75) - (ft15.Width / 2.0), textY));
             }
             else if (MaxSamples <= 300)
@@ -647,7 +705,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                 for (int i = 0; i < 5; i++)
                 {
                     double ratio = i / 5.0;
-                    var ft = new FormattedText(labels[i], CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                    var ft = new FormattedText(labels[i], CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                     double posX = i == 0 ? plotRect.Left + 4 : plotRect.Left + (plotWidth * ratio) - (ft.Width / 2.0);
                     dc.DrawText(ft, new Point(posX, textY));
                 }
@@ -659,7 +717,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                 for (int i = 0; i < 5; i++)
                 {
                     double ratio = i / 5.0;
-                    var ft = new FormattedText(labels[i], CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, AxisTextBrush, dpi);
+                    var ft = new FormattedText(labels[i], CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisTypeface, 9.5, _axisText, dpi);
                     double posX = i == 0 ? plotRect.Left + 4 : plotRect.Left + (plotWidth * ratio) - (ft.Width / 2.0);
                     dc.DrawText(ft, new Point(posX, textY));
                 }
@@ -667,7 +725,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
 
             // Ahora / Now
             string nowLabel = Strings.T("TimeNow");
-            var ftNow = new FormattedText(nowLabel, CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisBoldTypeface, 9.5, AxisAccentBrush, dpi);
+            var ftNow = new FormattedText(nowLabel, CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, AxisBoldTypeface, 9.5, _axisAccent, dpi);
             dc.DrawText(ftNow, new Point(plotRect.Right - ftNow.Width - 4, textY));
         }
 
@@ -706,9 +764,10 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                     SolidColorBrush? downCoreBrush = null;
                     if (ShowDownload)
                     {
-                        var downHaloBrush = new SolidColorBrush(Color.FromArgb(70, DownloadColor.R, DownloadColor.G, DownloadColor.B));
+                        var downColor = ResolvedDownloadColor;
+                        var downHaloBrush = new SolidColorBrush(Color.FromArgb(70, downColor.R, downColor.G, downColor.B));
                         downHaloBrush.Freeze();
-                        downCoreBrush = new SolidColorBrush(DownloadColor);
+                        downCoreBrush = new SolidColorBrush(downColor);
                         downCoreBrush.Freeze();
                         dc.DrawEllipse(downHaloBrush, null, new Point(ptX, ptYDown), 5.5, 5.5);
                         dc.DrawEllipse(downCoreBrush, null, new Point(ptX, ptYDown), 3.0, 3.0);
@@ -718,9 +777,10 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                     SolidColorBrush? upCoreBrush = null;
                     if (ShowUpload)
                     {
-                        var upHaloBrush = new SolidColorBrush(Color.FromArgb(70, UploadColor.R, UploadColor.G, UploadColor.B));
+                        var upColor = ResolvedUploadColor;
+                        var upHaloBrush = new SolidColorBrush(Color.FromArgb(70, upColor.R, upColor.G, upColor.B));
                         upHaloBrush.Freeze();
-                        upCoreBrush = new SolidColorBrush(UploadColor);
+                        upCoreBrush = new SolidColorBrush(upColor);
                         upCoreBrush.Freeze();
                         dc.DrawEllipse(upHaloBrush, null, new Point(ptX, ptYUp), 5.5, 5.5);
                         dc.DrawEllipse(upCoreBrush, null, new Point(ptX, ptYUp), 3.0, 3.0);
@@ -737,7 +797,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                         System.Windows.FlowDirection.LeftToRight,
                         AxisBoldTypeface,
                         9.0,
-                        AxisTextBrush,
+                        _axisText,
                         dpi);
 
                     FormattedText? ftDown = (ShowDownload && downCoreBrush != null)
@@ -762,15 +822,15 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                         double tipY = Math.Clamp(_hoverPos.Value.Y - tipH / 2.0, plotRect.Top + 4, Math.Max(plotRect.Top + 4, plotRect.Bottom - tipH - 4));
                         var tipRect = new Rect(tipX, tipY, tipW, tipH);
 
-                        dc.DrawRoundedRectangle(TooltipBgBrush, TooltipBorderPen, tipRect, 5, 5);
+                        dc.DrawRoundedRectangle(_tooltipBg, _tooltipBorderPen, tipRect, 5, 5);
 
                         // Vector clock icon
                         double clockRadius = 3.5;
                         double clockCx = tipRect.Left + 8.5;
                         double clockCy = tipRect.Top + 3.0 + (ftTime.Height / 2.0);
-                        dc.DrawEllipse(null, ClockPen, new Point(clockCx, clockCy), clockRadius, clockRadius);
-                        dc.DrawLine(ClockPen, new Point(clockCx, clockCy), new Point(clockCx, clockCy - 2.0));
-                        dc.DrawLine(ClockPen, new Point(clockCx, clockCy), new Point(clockCx + 1.5, clockCy));
+                        dc.DrawEllipse(null, _clockPen, new Point(clockCx, clockCy), clockRadius, clockRadius);
+                        dc.DrawLine(_clockPen, new Point(clockCx, clockCy), new Point(clockCx, clockCy - 2.0));
+                        dc.DrawLine(_clockPen, new Point(clockCx, clockCy), new Point(clockCx + 1.5, clockCy));
 
                         dc.DrawText(ftTime, new Point(tipRect.Left + 15.0, tipRect.Top + 2.5));
 
@@ -799,7 +859,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                         double tipY = Math.Clamp(_hoverPos.Value.Y - tipH / 2.0, plotRect.Top + 6, Math.Max(plotRect.Top + 6, plotRect.Bottom - tipH - 6));
                         var tipRect = new Rect(tipX, tipY, tipW, tipH);
 
-                        dc.DrawRoundedRectangle(TooltipBgBrush, TooltipBorderPen, tipRect, 6, 6);
+                        dc.DrawRoundedRectangle(_tooltipBg, _tooltipBorderPen, tipRect, 6, 6);
 
                         // Draw crisp vector clock icon
                         double clockRadius = 4.0;
@@ -807,9 +867,9 @@ public class TrafficGraphControl : AnimatedHistoryGraph
                         double clockCenterY = tipY + 4.0 + (ftTime.Height / 2.0);
                         var clockCenter = new Point(clockLeft + clockRadius, clockCenterY);
 
-                        dc.DrawEllipse(null, ClockPen, clockCenter, clockRadius, clockRadius);
-                        dc.DrawLine(ClockPen, clockCenter, new Point(clockCenter.X, clockCenter.Y - 2.5));
-                        dc.DrawLine(ClockPen, clockCenter, new Point(clockCenter.X + 2.0, clockCenter.Y));
+                        dc.DrawEllipse(null, _clockPen, clockCenter, clockRadius, clockRadius);
+                        dc.DrawLine(_clockPen, clockCenter, new Point(clockCenter.X, clockCenter.Y - 2.5));
+                        dc.DrawLine(_clockPen, clockCenter, new Point(clockCenter.X + 2.0, clockCenter.Y));
 
                         dc.DrawText(ftTime, new Point(clockLeft + (clockRadius * 2.0) + 5.0, tipY + 4.0));
 
@@ -852,20 +912,23 @@ public class TrafficGraphControl : AnimatedHistoryGraph
 
     private void EnsurePaints()
     {
-        if (_cachedDownColor != DownloadColor)
+        // Resolve through the theme, not the property: a control that has not been
+        // loaded yet has never run SyncThemePaintColors, and it must still paint the
+        // palette instead of the legacy defaults.
+        var down = ResolvedDownloadColor;
+        if (_cachedDownColor != down)
         {
-            var col = DownloadColor;
-            _cachedDownColor = col;
-            _downFill = CreateGradient(col, 110, 10);
-            _downPen = CreatePen(col, 1.8);
+            _cachedDownColor = down;
+            _downFill = CreateGradient(down, 110, 10);
+            _downPen = CreatePen(down, 1.8);
         }
 
-        if (_cachedUpColor != UploadColor)
+        var up = ResolvedUploadColor;
+        if (_cachedUpColor != up)
         {
-            var col = UploadColor;
-            _cachedUpColor = col;
-            _upFill = CreateGradient(col, 115, 12);
-            _upPen = CreatePen(col, 1.8);
+            _cachedUpColor = up;
+            _upFill = CreateGradient(up, 115, 12);
+            _upPen = CreatePen(up, 1.8);
         }
     }
 
