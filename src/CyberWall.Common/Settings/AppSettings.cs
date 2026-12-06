@@ -44,6 +44,10 @@ public sealed class AppSettings
     public int NotificationMonitor { get; set; } = -1; // -1 = Active monitor under cursor
     public bool AutoCheckForUpdates { get; set; } = true;
     public string? SkippedUpdateVersion { get; set; }
+    // A fresh install starts with the app and boots into the tray: the installer registers
+    // the logon task, so these defaults describe what that install actually does. A stored
+    // settings.json always carries an explicit value and wins, even "false", so a user who
+    // turns either off keeps that choice across updates.
     public bool RunAtStartup { get; set; } = true;
     public bool StartMinimized { get; set; } = true;
     public bool MinimizeToTrayOnClose { get; set; } = true;

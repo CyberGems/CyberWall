@@ -83,24 +83,11 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        bool isStartingMinimized = e.Args.Any(a =>
-            a.Equals("--minimized", StringComparison.OrdinalIgnoreCase) ||
-            a.Equals("--tray", StringComparison.OrdinalIgnoreCase) ||
-            a.Equals("-minimized", StringComparison.OrdinalIgnoreCase) ||
-            a.Equals("/minimized", StringComparison.OrdinalIgnoreCase));
-
-        // Safety fallback: If launched by Windows Task Scheduler at boot/logon without args,
-        // respect the user's StartMinimized preference so the window does not pop up unexpectedly.
-        if (!isStartingMinimized && Settings.StartMinimized && IsLaunchedByTaskScheduler())
-        {
-            isStartingMinimized = true;
-        }
-
-        // Always open visible on first run so the onboarding guide is presented immediately.
-        if (!Settings.OnboardingCompleted)
-        {
-            isStartingMinimized = false;
-        }
+        bool isStartingMinimized = ShouldStartMinimized(
+            e.Args,
+            Settings.StartMinimized,
+            Settings.OnboardingCompleted,
+            IsLaunchedByTaskScheduler());
 
         _singleInstanceMutex = new Mutex(true, MutexName, out bool createdNew);
 
@@ -161,6 +148,34 @@ public partial class App : System.Windows.Application
             }
             catch { }
         });
+    }
+
+    /// <summary>
+    /// Decides whether this launch opens straight into the tray.
+    /// <para>
+    /// The StartMinimized preference governs the logon task only. A manual launch always
+    /// shows the window, so double-clicking the icon never hides it behind a tray setting
+    /// the user turned on for boot. The logon task is recognized two ways: it passes an
+    /// explicit flag, or its parent process is the task scheduler. Onboarding wins over
+    /// both, because the first run has to present the guide.
+    /// </para>
+    /// </summary>
+    internal static bool ShouldStartMinimized(
+        IReadOnlyList<string> args,
+        bool startMinimized,
+        bool onboardingCompleted,
+        bool launchedByTaskScheduler)
+    {
+        var explicitMinimize = args.Any(a =>
+            a.Equals("--minimized", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("--tray", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("-minimized", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("/minimized", StringComparison.OrdinalIgnoreCase));
+
+        if (!explicitMinimize && !(startMinimized && launchedByTaskScheduler))
+            return false;
+
+        return onboardingCompleted;
     }
 
     private static bool IsLaunchedByTaskScheduler()
