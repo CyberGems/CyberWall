@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberWall
 PackageUrl: https://cybergems.org/apps/cyberwall/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberWall/blob/master/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Default-deny outbound firewall with per-app rules for Windows
