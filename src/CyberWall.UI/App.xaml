@@ -26,8 +26,8 @@
         <SolidColorBrush x:Key="InputBgBrush" Color="#101520"/>
         <SolidColorBrush x:Key="SwitchActiveBrush" Color="#00E5FF"/>
         <SolidColorBrush x:Key="SwitchTrackBrush" Color="#242F41"/>
-    <SolidColorBrush x:Key="TrafficDownBrush" Color="#00E5FF"/>
-    <SolidColorBrush x:Key="TrafficUploadBrush" Color="#22C55E"/>
+        <SolidColorBrush x:Key="TrafficDownBrush" Color="#00E5FF"/>
+        <SolidColorBrush x:Key="TrafficUploadBrush" Color="#22C55E"/>
 
         <!-- Global Text Rendering & Typography Enhancement for Windows 10/11 -->
         <Style TargetType="Window">

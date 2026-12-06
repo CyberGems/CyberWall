@@ -553,14 +553,14 @@
                                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding CountFormatted}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
                                                                 <TextBlock Text=" (" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}"/>
-                                                                <TextBlock Text="{Binding PercentageFormatted}" FontWeight="SemiBold" FontSize="10.5" Foreground="#F59E0B"/>
+                                                                <TextBlock Text="{Binding PercentageFormatted}" FontWeight="SemiBold" FontSize="10.5" Foreground="{DynamicResource BadgeWarnFgBrush}"/>
                                                                 <TextBlock Text=")" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}"/>
                                                             </StackPanel>
                                                         </Grid>
 
                                                         <!-- Row 2: Proportion Bar -->
                                                         <Border Grid.Row="1" Height="6" CornerRadius="3" Background="{DynamicResource CardSecondaryBrush}">
-                                                            <ProgressBar Value="{Binding Percentage}" Maximum="100" Height="6" BorderThickness="0" Background="Transparent" Foreground="#F59E0B"/>
+                                                            <ProgressBar Value="{Binding Percentage}" Maximum="100" Height="6" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource BadgeWarnFgBrush}"/>
                                                         </Border>
                                                     </Grid>
                                                 </DataTemplate>

@@ -1410,7 +1410,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="68"/>
                                             </Grid.ColumnDefinitions>
-                                            <Path Grid.Column="0" Data="M 3.5 0 H 6.5 V 5.5 H 9.5 L 5 10 L 0.5 5.5 H 3.5 Z" Fill="{DynamicResource AccentBrush}" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                            <Path Grid.Column="0" Data="M 3.5 0 H 6.5 V 5.5 H 9.5 L 5 10 L 0.5 5.5 H 3.5 Z" Fill="{DynamicResource TrafficDownBrush}" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                             <TextBlock x:Name="FirewallDownSpeedText" Grid.Column="1" Text="0.0 B/s" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextAlignment="Left"/>
                                             <Path Grid.Column="2" Data="M 5 0 L 9.5 4.5 H 6.5 V 10 H 3.5 V 4.5 H 0.5 Z" Fill="{DynamicResource TrafficUploadBrush}" Width="8" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="4,0,4,0"/>
                                             <TextBlock x:Name="FirewallUpSpeedText" Grid.Column="3" Text="0.0 B/s" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextAlignment="Left"/>
