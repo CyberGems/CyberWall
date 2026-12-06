@@ -97,9 +97,9 @@ public class TrafficGraphControl : AnimatedHistoryGraph
     }
 
     /// <summary>
-    /// When true (the default), the paint colors come from the theme resources
+    /// When true, the paint colors come from the theme resources
     /// (TrafficDownBrush / TrafficUploadBrush) and repaint on every theme or
-    /// accent change. An explicit DownloadColor/UploadColor set in XAML keeps
+    /// accent change. When false, the explicit DownloadColor/UploadColor keep
     /// the old fixed behavior for callers that need a constant.
     /// </summary>
     public bool ThemePaintColors
@@ -119,6 +119,11 @@ public class TrafficGraphControl : AnimatedHistoryGraph
         {
             c._cachedDownColor = null;
             c._cachedUpColor = null;
+            if (c.IsLoaded)
+            {
+                if (c.ThemePaintColors) c.SubscribeThemePaint();
+                else c.UnsubscribeThemePaint();
+            }
             c.InvalidateVisual();
         }
     }
@@ -139,22 +144,47 @@ public class TrafficGraphControl : AnimatedHistoryGraph
     private void SyncThemePaintColors()
     {
         if (!ThemePaintColors) return;
+        // TintChanged is a static event, so it can reach a control that belongs to
+        // another dispatcher (tests host windows on their own STA threads). Touching
+        // a DependencyObject from the wrong thread throws, so skip those.
+        if (!Dispatcher.CheckAccess()) return;
         var down = ResolvedDownloadColor;
         var up = ResolvedUploadColor;
         if (DownloadColor != down) SetValue(DownloadColorProperty, down);
         if (UploadColor != up) SetValue(UploadColorProperty, up);
     }
 
+    private void SubscribeThemePaint()
+    {
+        if (_themePaintSubscribed) return;
+        ThemeManager.TintChanged += SyncThemePaintColors;
+        _themePaintSubscribed = true;
+    }
+
+    private void UnsubscribeThemePaint()
+    {
+        if (!_themePaintSubscribed) return;
+        ThemeManager.TintChanged -= SyncThemePaintColors;
+        _themePaintSubscribed = false;
+    }
+
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
-        if (ThemePaintColors)
-        {
-            ThemeManager.TintChanged += SyncThemePaintColors;
-            SyncThemePaintColors();
-            Loaded += (_, _) => { SyncThemePaintColors(); InvalidateVisual(); };
-        }
+        // Subscribe while the control is in a live tree and drop the handler on
+        // unload, so a discarded control is never rooted by the static event.
+        Loaded += OnGraphLoaded;
+        Unloaded += OnGraphUnloaded;
     }
+
+    private void OnGraphLoaded(object sender, RoutedEventArgs e)
+    {
+        SubscribeThemePaint();
+        SyncThemePaintColors();
+        InvalidateVisual();
+    }
+
+    private void OnGraphUnloaded(object sender, RoutedEventArgs e) => UnsubscribeThemePaint();
 
     public int MaxSamples
     {
@@ -266,6 +296,7 @@ public class TrafficGraphControl : AnimatedHistoryGraph
 
     private Color? _cachedDownColor;
     private Color? _cachedUpColor;
+    private bool _themePaintSubscribed;
     private Brush? _downFill;
     private Pen? _downPen;
     private Brush? _upFill;
