@@ -671,6 +671,29 @@ public partial class MainWindow : Window
         RefreshRules(SearchBox.Text);
     }
 
+    /// <summary>
+    /// Restores the user preferences and applies every one that is live: the theme, the
+    /// shortcuts and the logon task. Firewall state is not part of the reset, so the
+    /// service is left untouched on purpose.
+    /// </summary>
+    public void RestoreDefaultSettingsFromSettings()
+    {
+        App.Settings.ResetUserPreferences();
+        App.Settings.Save();
+
+        _hotkeys.RegisterBoth(this, App.Settings.GlobalHotkey, App.Settings.WidgetHotkey);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
+        StartupHelper.SetStartupEnabled(App.Settings.RunAtStartup, App.Settings.StartMinimized);
+
+        // Reload the page from the settings that were just written, then repaint the
+        // surfaces that mirror them outside Settings. RefreshLanguage already repaints
+        // the floating-alerts pause indicator.
+        SettingsTabContent?.LoadCurrentSettings();
+        RefreshLanguage();
+        UpdateStatus();
+        UpdateCloseButtonTooltip();
+    }
+
     public BackupCreateResult CreateManualBackupFromSettings()
     {
         return _backupCoordinator?.CreateManualBackup()

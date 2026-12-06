@@ -282,6 +282,56 @@ public sealed class AppSettings
         }
     }
 
+    /// <summary>
+    /// Restores the preferences a user can change in Settings to the values a fresh
+    /// install ships with.
+    /// <para>
+    /// Deliberately left alone: the language, the firewall state and mode, the rules
+    /// themselves (they live outside settings), the onboarding state, the one-time upgrade
+    /// markers, window and widget geometry, the floating widget's display options, the
+    /// update-check preference, the notification sort order, the pinned network adapter,
+    /// the last backup markers and the search history. Those are identity, safety state or
+    /// runtime state, and a preference reset must not silently change them.
+    /// </para>
+    /// </summary>
+    public void ResetUserPreferences()
+    {
+        // Appearance.
+        Theme = AppTheme.CyberWall;
+        AccentTint = "cyan";
+
+        // Notifications and sound.
+        NotificationPosition = PopupPosition.BottomRight;
+        NotificationMonitor = -1;
+        PlaySoundOnPrompt = true;
+        CustomSoundPath = null;
+        ToastAppInfoEnabled = true;
+        ToastInternetEventsEnabled = true;
+        ToastProtectionEventsEnabled = true;
+        ToastAutoBlockEnabled = true;
+        ShowAppRecommendations = true;
+        ClearFloatingAlertsPause();
+
+        // Shortcuts.
+        GlobalHotkey = "Alt+Shift+W";
+        WidgetHotkey = "Alt+Shift+F2";
+
+        // Backups.
+        AutoBackupEnabled = true;
+        AutoBackupFrequency = BackupFrequency.Daily;
+        BackupRetentionCount = DefaultBackupRetention;
+        BackupDirectory = "";
+
+        // Startup and closing.
+        RunAtStartup = true;
+        StartMinimized = true;
+        MinimizeToTrayOnClose = true;
+
+        // Prompt auto-block.
+        PopupAutoBlockEnabled = false;
+        PopupAutoBlockSeconds = 300;
+    }
+
     public static AppSettings Load()
     {
         try

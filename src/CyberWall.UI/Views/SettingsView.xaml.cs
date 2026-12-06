@@ -668,6 +668,18 @@ public partial class SettingsView : UserControl
         }
     }
 
+    private void RestoreDefaultsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var parentWindow = Window.GetWindow(this);
+        var dlg = new ConfirmDialog(Strings.T("RestoreDefaultsTitle"), Strings.T("RestoreDefaultsConfirm")) { Owner = parentWindow };
+        if (dlg.ShowDialog() != true) return;
+
+        if (parentWindow is MainWindow mw)
+        {
+            mw.RestoreDefaultSettingsFromSettings();
+        }
+    }
+
     private void StartupToggle_Click(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
