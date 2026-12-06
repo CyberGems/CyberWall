@@ -79,4 +79,58 @@ public class GlobalHotkeyServiceTests
     {
         Assert.Equal(expected, GlobalHotkeyService.FormatDisplay(stored));
     }
+
+    /// <summary>
+    /// Both fields feed one registration table, so the same combination in both is a
+    /// conflict CyberWall owns. A restored backup can produce exactly that.
+    /// </summary>
+    [Theory]
+    [InlineData("Alt+Shift+W", "Alt+Shift+W")]
+    [InlineData("Alt+Shift+W", "Shift+Alt+W")]
+    [InlineData("alt + shift + w", "Alt+Shift+W")]
+    public void EquivalentCombinationsAreDetected(string a, string b)
+    {
+        Assert.True(GlobalHotkeyService.AreEquivalent(a, b));
+        Assert.True(GlobalHotkeyService.AreEquivalent(b, a));
+    }
+
+    [Theory]
+    [InlineData("Alt+Shift+W", "Alt+Shift+F2")]
+    [InlineData("Ctrl+W", "Alt+W")]
+    [InlineData("Alt+Shift+W", "")]
+    [InlineData("", "")]
+    [InlineData(null, "Alt+Shift+W")]
+    [InlineData("Alt+Shift+NotAKey", "Alt+Shift+NotAKey")]
+    public void DifferentOrUnusableValuesAreNotEquivalent(string? a, string? b)
+    {
+        Assert.False(GlobalHotkeyService.AreEquivalent(a, b));
+    }
+
+    /// <summary>
+    /// Alt+Space opens the system menu and Alt+Tab switches windows, and Tab and Insert are
+    /// bound to focus and clipboard, so these can never carry a global shortcut.
+    /// </summary>
+    [Theory]
+    [InlineData("Alt+Space")]
+    [InlineData("Ctrl+Alt+Space")]
+    [InlineData("Alt+Tab")]
+    [InlineData("Ctrl+Insert")]
+    [InlineData("Alt+Esc")]
+    public void ReservedKeysAreRejected(string value)
+    {
+        Assert.False(GlobalHotkeyService.TryParseHotkey(value, out _, out _));
+    }
+
+    [Theory]
+    [InlineData(Key.Space, true)]
+    [InlineData(Key.Tab, true)]
+    [InlineData(Key.Insert, true)]
+    [InlineData(Key.Escape, true)]
+    [InlineData(Key.W, false)]
+    [InlineData(Key.F2, false)]
+    [InlineData(Key.D5, false)]
+    public void OnlyTheReservedKeysAreReportedAsReserved(Key key, bool expected)
+    {
+        Assert.Equal(expected, GlobalHotkeyService.IsReservedKey(key));
+    }
 }

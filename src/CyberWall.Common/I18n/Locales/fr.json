@@ -239,6 +239,8 @@
   "GlobalHotkeyReset": "Rétablir le raccourci",
   "GlobalHotkeyClear": "Effacer le raccourci",
   "GlobalHotkeyUnavailable": "Le raccourci global n'a pas pu être enregistré. Il est peut-être déjà utilisé.",
+  "GlobalHotkeyDuplicate": "L'autre raccourci CyberWall utilise déjà cette combinaison. Choisis-en une autre.",
+  "GlobalHotkeyUnusable": "CyberWall ne peut pas utiliser cette combinaison. Elle est peut-être réservée par Windows, ou la touche est liée au focus et au presse-papiers. Choisis une lettre, un chiffre ou une touche de fonction.",
   "WidgetClose": "Fermer le widget",
   "WidgetShowGraph": "Afficher le graphique en direct",
   "WidgetShowSession": "Afficher les totaux de session",

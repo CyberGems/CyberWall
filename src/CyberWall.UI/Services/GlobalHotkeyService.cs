@@ -38,6 +38,8 @@ public sealed class GlobalHotkeyService : IDisposable
     /// Registers both shortcuts stored in settings, for example after startup or after a
     /// backup restored different values. Settings are the source of truth here, so a
     /// combination another application owns stays unregistered until the user changes it.
+    /// A backup that points both fields at the same combination leaves the second one
+    /// unregistered instead of pretending it is live; Settings reports the conflict.
     /// </summary>
     public void RegisterBoth(Window window, string mainHotkey, string widgetHotkey)
     {
@@ -56,6 +58,15 @@ public sealed class GlobalHotkeyService : IDisposable
     {
         if (!EnsureHook(window)) return false;
 
+        // The other shortcut may already own this combination. Windows would refuse it and
+        // the caller would report "already in use", which is not true: CyberWall itself owns
+        // it. Refuse here so the reason is ours to report.
+        foreach (var (otherId, otherHotkey) in _registered)
+        {
+            if (otherId != id && AreEquivalent(otherHotkey, hotkeyString))
+                return false;
+        }
+
         _registered.TryGetValue(id, out var previous);
         if (TryRegister(id, hotkeyString))
         {
@@ -66,6 +77,29 @@ public sealed class GlobalHotkeyService : IDisposable
         TryRegister(id, previous ?? string.Empty);
         return false;
     }
+
+    /// <summary>
+    /// True when two stored shortcuts resolve to the same modifiers and key, so a backup
+    /// that sets both fields to the same combination is caught. A blank value never
+    /// collides: two disabled shortcuts are not in conflict. A value that does not parse
+    /// cannot be compared either, so it is not reported as a duplicate.
+    /// </summary>
+    public static bool AreEquivalent(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return false;
+        if (!TryParseHotkey(a, out var aModifiers, out var aKey)) return false;
+        if (!TryParseHotkey(b, out var bModifiers, out var bKey)) return false;
+        return aModifiers == bModifiers && aKey == bKey;
+    }
+
+    /// <summary>
+    /// Keys that cannot carry a global shortcut. Windows owns Alt+Space (system menu),
+    /// Alt+Tab and Alt+Esc (window switching), and Tab and Insert are bound to focus and
+    /// clipboard inside text fields, so grabbing them globally either fails or silently
+    /// steals an OS gesture.
+    /// </summary>
+    public static bool IsReservedKey(Key key) =>
+        key is Key.Space or Key.Tab or Key.Insert or Key.Escape;
 
     public void Dispose()
     {
@@ -235,6 +269,8 @@ public sealed class GlobalHotkeyService : IDisposable
         {
             return false;
         }
+
+        if (IsReservedKey(key)) return false;
 
         vk = (uint)KeyInterop.VirtualKeyFromKey(key);
         return vk != 0;

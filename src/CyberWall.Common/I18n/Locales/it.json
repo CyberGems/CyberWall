@@ -239,6 +239,8 @@
   "GlobalHotkeyReset": "Ripristina scorciatoia",
   "GlobalHotkeyClear": "Cancella scorciatoia",
   "GlobalHotkeyUnavailable": "Impossibile registrare la scorciatoia globale. Potrebbe essere già in uso.",
+  "GlobalHotkeyDuplicate": "L'altra scorciatoia di CyberWall usa già questa combinazione. Scegline un'altra.",
+  "GlobalHotkeyUnusable": "CyberWall non può usare questa combinazione. Potrebbe essere riservata da Windows, oppure il tasto è legato al focus e agli appunti. Scegli una lettera, un numero o un tasto funzione.",
   "WidgetClose": "Chiudi widget",
   "WidgetShowGraph": "Mostra grafico in tempo reale",
   "WidgetShowSession": "Mostra i totali della sessione",

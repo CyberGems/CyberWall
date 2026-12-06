@@ -324,6 +324,19 @@ public partial class SettingsView : UserControl
 
         if (key == Key.None) return;
 
+        if (GlobalHotkeyService.IsReservedKey(key))
+        {
+            // Alt+Space opens the system menu and Alt+Tab switches windows, so capturing
+            // them would fail in confusing ways. Say why nothing was taken.
+            var reservedId = HotkeyIdFor(box);
+            box.Text = GlobalHotkeyService.FormatDisplay(_committedHotkeys[reservedId]);
+            var reservedError = ErrorLabelFor(reservedId);
+            reservedError.Text = Strings.T("GlobalHotkeyUnusable");
+            reservedError.Visibility = Visibility.Visible;
+            Keyboard.ClearFocus();
+            return;
+        }
+
         var modifier = GlobalHotkeyService.GetModifier(key);
         var modifiers = Keyboard.Modifiers | modifier;
         if (modifier != ModifierKeys.None)
@@ -371,27 +384,80 @@ public partial class SettingsView : UserControl
 
     /// <summary>
     /// Sends the captured combination to the main window, which registers it and persists it.
-    /// A rejected combination keeps the previous one and shows the error next to the field.
+    /// A rejected combination keeps the previous one and shows the reason next to the field:
+    /// either the other CyberWall shortcut already owns it, or another application does.
     /// </summary>
     private bool TryApplyHotkey(TextBox box, string hotkey)
     {
         var id = HotkeyIdFor(box);
-        var error = id == GlobalHotkeyService.WidgetHotkeyId ? WidgetHotkeyErrorLbl : GlobalHotkeyErrorLbl;
+        var error = ErrorLabelFor(id);
+        var otherId = id == GlobalHotkeyService.WidgetHotkeyId
+            ? GlobalHotkeyService.MainHotkeyId
+            : GlobalHotkeyService.WidgetHotkeyId;
+
+        // Both fields feed one registration table, so the same combination in both is a
+        // conflict CyberWall owns. Say so instead of blaming another application.
+        if (GlobalHotkeyService.AreEquivalent(hotkey, _committedHotkeys[otherId]))
+            return RejectHotkey(box, error, id, "GlobalHotkeyDuplicate");
 
         if (HotkeyChangeRequested?.Invoke(id, hotkey) == false)
-        {
-            box.Text = GlobalHotkeyService.FormatDisplay(_committedHotkeys[id]);
-            error.Text = Strings.T("GlobalHotkeyUnavailable");
-            error.Visibility = Visibility.Visible;
-            return false;
-        }
+            return RejectHotkey(box, error, id, "GlobalHotkeyUnavailable");
 
         _committedHotkeys[id] = hotkey;
         if (id == GlobalHotkeyService.WidgetHotkeyId) _s.WidgetHotkey = hotkey;
         else _s.GlobalHotkey = hotkey;
 
-        error.Visibility = Visibility.Collapsed;
+        // Refresh both fields: changing one can clear a conflict shown on the other.
+        UpdateHotkeyWarnings();
         return true;
+    }
+
+    private bool RejectHotkey(TextBox box, TextBlock error, int id, string messageKey)
+    {
+        box.Text = GlobalHotkeyService.FormatDisplay(_committedHotkeys[id]);
+        error.Text = Strings.T(messageKey);
+        error.Visibility = Visibility.Visible;
+        return false;
+    }
+
+    private TextBlock ErrorLabelFor(int id) =>
+        id == GlobalHotkeyService.WidgetHotkeyId ? WidgetHotkeyErrorLbl : GlobalHotkeyErrorLbl;
+
+    /// <summary>
+    /// Reports stored state that is not actually live: both fields on the same combination
+    /// (the widget one loses, because the main one registers first), or a value that no
+    /// longer parses because its key is reserved. Without this, Settings shows a saved
+    /// shortcut as if it were registered.
+    /// </summary>
+    private void UpdateHotkeyWarnings()
+    {
+        if (!_committedHotkeys.ContainsKey(GlobalHotkeyService.MainHotkeyId) ||
+            !_committedHotkeys.ContainsKey(GlobalHotkeyService.WidgetHotkeyId))
+        {
+            return;
+        }
+
+        var main = _committedHotkeys[GlobalHotkeyService.MainHotkeyId];
+        var widget = _committedHotkeys[GlobalHotkeyService.WidgetHotkeyId];
+
+        SetHotkeyWarning(GlobalHotkeyErrorLbl, HotkeyWarningFor(main, duplicate: false));
+        SetHotkeyWarning(WidgetHotkeyErrorLbl,
+            HotkeyWarningFor(widget, GlobalHotkeyService.AreEquivalent(main, widget)));
+    }
+
+    private static string? HotkeyWarningFor(string hotkey, bool duplicate)
+    {
+        if (duplicate) return Strings.T("GlobalHotkeyDuplicate");
+        if (string.IsNullOrWhiteSpace(hotkey)) return null;
+        return GlobalHotkeyService.TryParseHotkey(hotkey, out _, out _)
+            ? null
+            : Strings.T("GlobalHotkeyUnusable");
+    }
+
+    private static void SetHotkeyWarning(TextBlock label, string? message)
+    {
+        label.Text = message ?? string.Empty;
+        label.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private int HotkeyIdFor(TextBox box) =>
@@ -485,6 +551,7 @@ public partial class SettingsView : UserControl
         WidgetHotkeyClearBtn.ToolTip = Strings.T("GlobalHotkeyClear");
         WidgetHotkeyBox.ToolTip = Strings.T("GlobalHotkeyCaptureHint");
         System.Windows.Automation.AutomationProperties.SetName(WidgetHotkeyBox, Strings.T("WidgetHotkeyTitle"));
+        UpdateHotkeyWarnings();
         AutoBlockTitleLbl.Text = Strings.T("PopupAutoBlock");
         AutoBlockDescLbl.Text = Strings.T("PopupAutoBlockDesc");
         AutoBlockWaitLbl.Text = Strings.T("PopupAutoBlockWait");

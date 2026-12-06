@@ -239,6 +239,8 @@
   "GlobalHotkeyReset": "Kurzbefehl wiederherstellen",
   "GlobalHotkeyClear": "Kurzbefehl löschen",
   "GlobalHotkeyUnavailable": "Der globale Kurzbefehl konnte nicht registriert werden. Möglicherweise wird er bereits verwendet.",
+  "GlobalHotkeyDuplicate": "Der andere CyberWall-Kurzbefehl verwendet diese Kombination bereits. Eine andere Kombination wählen.",
+  "GlobalHotkeyUnusable": "CyberWall kann diese Kombination nicht verwenden. Sie ist möglicherweise von Windows reserviert, oder die Taste ist an Fokus und Zwischenablage gebunden. Einen Buchstaben, eine Ziffer oder eine Funktionstaste wählen.",
   "WidgetClose": "Widget schließen",
   "WidgetShowGraph": "Live-Diagramm anzeigen",
   "WidgetShowSession": "Sitzungssummen anzeigen",

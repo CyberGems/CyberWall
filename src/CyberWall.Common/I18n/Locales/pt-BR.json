@@ -239,6 +239,8 @@
   "GlobalHotkeyReset": "Restaurar atalho",
   "GlobalHotkeyClear": "Limpar atalho",
   "GlobalHotkeyUnavailable": "Não foi possível registrar o atalho global. Ele pode já estar em uso.",
+  "GlobalHotkeyDuplicate": "O outro atalho do CyberWall já usa esta combinação. Escolha outra.",
+  "GlobalHotkeyUnusable": "O CyberWall não pode usar esta combinação. Ela pode estar reservada pelo Windows, ou a tecla pode estar vinculada ao foco e à área de transferência. Escolha uma letra, um número ou uma tecla de função.",
   "WidgetClose": "Fechar widget",
   "WidgetShowGraph": "Mostrar gráfico ao vivo",
   "WidgetShowSession": "Mostrar totais da sessão",

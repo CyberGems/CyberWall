@@ -239,6 +239,8 @@
   "GlobalHotkeyReset": "Restore shortcut",
   "GlobalHotkeyClear": "Clear shortcut",
   "GlobalHotkeyUnavailable": "The global shortcut could not be registered. It may already be in use.",
+  "GlobalHotkeyDuplicate": "The other CyberWall shortcut already uses this combination. Choose a different one.",
+  "GlobalHotkeyUnusable": "CyberWall cannot use this combination. It may be reserved by Windows, or the key may be bound to focus and clipboard. Choose a letter, a number or a function key.",
   "WidgetClose": "Close widget",
   "WidgetShowGraph": "Show live graph",
   "WidgetShowSession": "Show session totals",
