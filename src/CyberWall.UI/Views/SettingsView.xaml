@@ -368,7 +368,8 @@
                                 <TextBlock x:Name="SoundDescLbl" Text="{Binding [PromptSoundDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="SoundToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="SoundToggle_Click"/>
+                            <CheckBox x:Name="SoundToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=SoundTitleLbl}" Click="SoundToggle_Click"/>
                         </Grid>
 
                         <!-- Custom Sound File Selector & Preview -->
@@ -434,7 +435,8 @@
                                 <TextBlock x:Name="ToastAppInfoTitleLbl" Text="{Binding [ToastAppInfoTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastAppInfoDescLbl" Text="{Binding [ToastAppInfoDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="ToastAppInfoToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="ToastToggle_Click"/>
+                            <CheckBox x:Name="ToastAppInfoToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ToastAppInfoTitleLbl}" Click="ToastToggle_Click"/>
                         </Grid>
 
                         <!-- Toast 2: Internet -->
@@ -451,7 +453,8 @@
                                 <TextBlock x:Name="ToastInternetTitleLbl" Text="{Binding [ToastInternetTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastInternetDescLbl" Text="{Binding [ToastInternetDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="ToastInternetToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="ToastToggle_Click"/>
+                            <CheckBox x:Name="ToastInternetToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ToastInternetTitleLbl}" Click="ToastToggle_Click"/>
                         </Grid>
 
                         <!-- Toast 3: Protection -->
@@ -468,7 +471,8 @@
                                 <TextBlock x:Name="ToastProtectionTitleLbl" Text="{Binding [ToastProtectionTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastProtectionDescLbl" Text="{Binding [ToastProtectionDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="ToastProtectionToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="ToastToggle_Click"/>
+                            <CheckBox x:Name="ToastProtectionToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ToastProtectionTitleLbl}" Click="ToastToggle_Click"/>
                         </Grid>
 
                         <!-- Toast 4: AutoBlock -->
@@ -485,7 +489,8 @@
                                 <TextBlock x:Name="ToastAutoBlockTitleLbl" Text="{Binding [ToastAutoBlockTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastAutoBlockDescLbl" Text="{Binding [ToastAutoBlockDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="ToastAutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="ToastToggle_Click"/>
+                            <CheckBox x:Name="ToastAutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ToastAutoBlockTitleLbl}" Click="ToastToggle_Click"/>
                         </Grid>
                         </StackPanel>
 
@@ -533,7 +538,8 @@
                                 <TextBlock x:Name="StartupDescLbl" Text="{Binding [RunAtStartupDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="StartupToggle_Click"/>
+                            <CheckBox x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=StartupTitleLbl}" Click="StartupToggle_Click"/>
                         </Grid>
 
                         <!-- Conditional Start Minimized Sub-item -->
@@ -546,7 +552,8 @@
                                 <TextBlock x:Name="StartMinimizedTitleLbl" Text="{Binding [StartMinimized], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="StartMinimizedDescLbl" Text="{Binding [StartMinimizedDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="StartMinimizedToggle" Grid.Column="1" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="StartMinimizedToggle_Click"/>
+                            <CheckBox x:Name="StartMinimizedToggle" Grid.Column="1" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=StartMinimizedTitleLbl}" Click="StartMinimizedToggle_Click"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
@@ -568,7 +575,8 @@
                                 <TextBlock x:Name="MinimizeToTrayDescLbl" Text="{Binding [MinimizeToTrayOnCloseDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="MinimizeToTrayToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="MinimizeToTrayToggle_Click"/>
+                            <CheckBox x:Name="MinimizeToTrayToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=MinimizeToTrayTitleLbl}" Click="MinimizeToTrayToggle_Click"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
@@ -611,7 +619,8 @@
                                 <TextBlock x:Name="ShowRecommendationsDescLbl" Text="{Binding [ShowAppRecommendationsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="ShowRecommendationsToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="ShowRecommendationsToggle_Click"/>
+                            <CheckBox x:Name="ShowRecommendationsToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ShowRecommendationsTitleLbl}" Click="ShowRecommendationsToggle_Click"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
@@ -633,7 +642,8 @@
                                 <TextBlock x:Name="AutoBlockDescLbl" Text="{Binding [PopupAutoBlockDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="AutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="AutoBlockToggle_Click"/>
+                            <CheckBox x:Name="AutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=AutoBlockTitleLbl}" Click="AutoBlockToggle_Click"/>
                         </Grid>
 
                         <Grid x:Name="AutoBlockWaitRow" MinHeight="40" Margin="48,10,0,0">
@@ -770,7 +780,8 @@
                                 <TextBlock x:Name="AutoBackupDescLbl" Text="{Binding [AutoBackupEnabledDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <CheckBox x:Name="AutoBackupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center" Click="AutoBackupToggle_Click"/>
+                            <CheckBox x:Name="AutoBackupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=AutoBackupTitleLbl}" Click="AutoBackupToggle_Click"/>
                         </Grid>
 
                         <!-- Sub-options: Frequency & Retention (1..7, default 3) -->
