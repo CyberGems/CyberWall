@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cyberwall/">
+    <img src="https://cybergems.org/featured/cyberwall-en.webp" alt="CyberWall featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents

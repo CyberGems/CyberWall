@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cyberwall/">
+    <img src="https://cybergems.org/featured/cyberwall-es.webp" alt="Vista destacada de CyberWall en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
