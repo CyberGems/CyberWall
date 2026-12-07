@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CyberGems/CyberWall/releases/latest"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FCyberGems%2FCyberWall%2Fmaster%2FDirectory.Build.props&query=%2FProject%2FPropertyGroup%2FVersion&prefix=%20Download%20v&suffix=%20&style=for-the-badge&label=&labelColor=0891B2&color=0891B2" alt="Download Latest Release" /><img src="https://img.shields.io/badge/Windows_10%2F11_(64--bit)-2563EB?style=for-the-badge" alt="Windows 10/11 (64-bit)" /></a>
+  <a href="https://github.com/CyberGems/CyberWall/releases/latest"><img src="https://img.shields.io/badge/Download-latest-0891B2?style=for-the-badge" alt="Download latest release" /><img src="https://img.shields.io/badge/Windows_10%2F11_(64--bit)-2563EB?style=for-the-badge" alt="Windows 10/11 (64-bit)" /></a>
   &nbsp;<a href="https://github.com/CyberGems/CyberWall/releases"><img src="https://img.shields.io/badge/All_releases-30363D?style=for-the-badge&logo=github&logoColor=white" alt="All Releases" /></a>&nbsp;<a href="https://github.com/CyberGems/CyberWall/blob/master/CHANGELOG.md"></a>
 </p>
 
@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows_10%2F11-1F2428.svg?style=flat-square&color=334155" alt="Platform" />&nbsp;
   <img src="https://img.shields.io/badge/.NET-10.0-1F2428.svg?style=flat-square&logo=dotnet&logoColor=white&color=334155" alt=".NET" />&nbsp;
   <a href="https://github.com/CyberGems/CyberWall/wiki"><img src="https://img.shields.io/badge/Wiki-Documentation-1F2428?style=flat-square&logo=gitbook&logoColor=white&color=334155" alt="Wiki" /></a>&nbsp;
-  <a href="https://github.com/CyberGems/CyberWall/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-475569?style=flat-square" alt="Changelog" /></a>
+  <a href="https://github.com/CyberGems/CyberWall/blob/master/CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-475569?style=flat-square" alt="Changelog" /></a>
 </p>
 
 ---
@@ -61,11 +61,11 @@
 
 ## 👋 Introduction
 
-Every program on your PC can reach the internet the moment it runs, and most firewalls either let it happen silently or ask you about ports and protocols. CyberWall flips that: nothing gets out unless you allow that specific executable. It runs on the Windows Filtering Platform and the built-in Advanced Firewall — no third-party kernel driver — and turns unknown activity into a simple prompt: allow once, always allow, or block with a persistent rule. The same window shows live connections, traffic statistics, rule management and a clear identity for each app. Built with **.NET 10** and **WPF**.
+Unknown connection attempts are blocked by Windows Firewall under CyberWall's default-deny policy. CyberWall detects the block, shows a prompt and applies the decision as a Windows Firewall rule. Core service rules for DNS, DHCP, NTP and loopback stay allowed while protection is on. It uses the Windows Filtering Platform and the built-in Advanced Firewall, with no third-party kernel driver. The same window shows live connections, traffic statistics, rule management and a clear identity for each app. Built with **.NET 10** and **WPF**.
 
-*Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
+*Free and open source (GPL-3.0-only): no ads, no tracking, no analytics SDK and no data sent off your PC. The traffic graphs and activity indicators are local metrics read from your PC. Just enjoy it.*
 
-- **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberWall does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
+- **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberWall does not send your rules or connection history anywhere. The connections it starts are listed there, including those started after you ask for an action, and none of them carries personal data.
 
 > 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization) for the current list and how to switch.
 
@@ -79,7 +79,7 @@ Every program on your PC can reach the internet the moment it runs, and most fir
 <p align="center"><em>Real-time Windows Filtering Platform dashboard with live upload/download traffic chart, rule toggles, destination country indicators and bandwidth activity badges.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/traffic-en.png" alt="CyberWall Traffic Monitor tab showing live download and upload speed cards, 60s telemetry spline graph, and top bandwidth-consuming apps" />
+  <img src="./docs/screenshots/traffic-en.png" alt="CyberWall Traffic Monitor tab showing live download and upload speed cards, a 60s live traffic graph and top bandwidth-consuming apps" />
 </p>
 <p align="center"><em>Traffic Monitor tab tracking real-time download and upload throughput, session transfer totals, and the top bandwidth-consuming applications.</em></p>
 
@@ -89,20 +89,20 @@ See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cy
 
 ## 🛡️ Why CyberWall?
 
-Most traditional firewalls either let everything out silently or bombard you with complex IP/port questions. CyberWall takes a simpler, much more effective approach: **nothing accesses the internet unless you explicitly allow that specific program.**
+Most traditional firewalls either let everything out silently or bombard you with complex IP/port questions. CyberWall takes a simpler approach: **unknown connection attempts are blocked until you explicitly allow that specific program.** Core service rules for DNS, DHCP, NTP and loopback stay available while protection is on.
 
 Here is how CyberWall protects your computer against real-world threats in plain terms:
 
-| Threat Category | Protection Level | What CyberWall Does |
-| :--- | :---: | :--- |
-| **Spyware & Keyloggers** | 🟢 **10 / 10** | **Total Exfiltration Lock**: Even if malware ends up on your disk, it cannot upload your passwords, keystrokes, or documents to an attacker's server without an explicit prompt. |
-| **Ransomware & C2 Beacons** | 🟢 **10 / 10** | **Communication Blackout**: Blocks unauthorized background scripts and payloads from contacting their command servers or downloading encryption keys. |
-| **Silent CLI & Script Attacks** | 🟢 **9.5 / 10** | **Instant Interception**: Catches terminal tools (`curl`, `powershell`, `ssh`, `git`) within milliseconds if they attempt unexpected outbound network transfers. |
-| **Unsolicited Inbound Probes** | 🟢 **10 / 10** | **Automatic Rejection**: External scanners and probes on local networks are dropped cold at the kernel layer. |
-| **Reverse Shells & Remote Access** | 🟢 **9.5 / 10** | **Channel Severance**: Hackers attempting to open a remote interactive backdoor find their outbound connection stuck in kernel limbo. |
+| Threat Category | What CyberWall does |
+| :--- | :--- |
+| **Spyware & keyloggers** | Outbound attempts from an unapproved executable are blocked and raise a prompt, so malware needs your decision before it can reach a remote server. |
+| **Ransomware & C2 beacons** | Unapproved background scripts and payloads are blocked under default-deny and recorded for review. |
+| **Silent CLI & script attacks** | Block events from short-lived tools such as `curl`, `powershell`, `ssh` and `git` are detected through Windows Filtering Platform audit events. |
+| **Unsolicited inbound probes** | The default-deny profile blocks unsolicited inbound connections. |
+| **Reverse shells & remote access** | An unknown outbound attempt is blocked and presented for a decision instead of passing silently. |
 
 > [!TIP]
-> **Zero Stability Risk**: Unlike other firewalls that install invasive third-party kernel drivers (often causing Blue Screens / BSODs after Windows updates), CyberWall does not install any driver at all. It detects blocked traffic through the WFP audit events and enforces the decisions with the firewall engine already built into Windows, so there is nothing to break after an update.
+> CyberWall installs no kernel driver. It uses the filtering and firewall engines built into Windows and changes the machine-wide policy and audit subcategory only while protection is on. Startup provisions the allow rules before default-deny, and a recovery task restores a usable policy if the engine stops. As with any tool that changes firewall configuration, keep the recovery path in mind and report a failed restore.
 
 ---
 
@@ -114,7 +114,7 @@ Here is how CyberWall protects your computer against real-world threats in plain
 - **Animated Expandable Search**: Real-time keyword highlighting, match counters, and recent search history in the rules header.
 - **Real-Time WFP Drop Detection**: Event-driven kernel drop detection through the Windows Filtering Platform audit events (`Event ID 5157`). Accurately intercepts short-lived CLI processes (`git`, `curl`, `dotnet`, `ssh`) within milliseconds.
 - **Native Firewall Enforcement**: Decisions are applied as per-application rules in the Windows Advanced Firewall (`HNetCfg.FwPolicy2`), with `netsh` and PowerShell as fallbacks. No custom filter or driver is ever installed.
-- **Crash-Safe Default Deny**: The default-deny profile policy is restored by a scheduled task if CyberWall stops unexpectedly, and the restore is verified by reading the policy back, so a crash can never leave the machine without connectivity. Turning the protection off keeps the core DNS, DHCP, NTP and loopback rules, so applications that use localhost keep working.
+- **Crash Recovery**: While protection is on, an armed scheduled task checks a heartbeat file every two minutes. If the engine stops, the task restores a usable policy (block inbound, allow outbound), removes CyberWall's leftover Block and Killswitch rules and turns off the audit subcategory CyberWall enabled. A clean shutdown restores the inbound action captured at activation and verifies outbound access before disarming the task.
 - **Integrity-verified updates**: A floating notice previews the release notes, shows download progress, and lets you decide when to restart. CyberWall verifies the package against its published SHA-256 checksum before installation.
 - **Smart Toolchain & Suite Rules**: Automatically resolves and authorizes companion helper executables for developer suites like Git (`git.exe`, `git-remote-https.exe`, `git-remote-http.exe`, `ssh.exe`, etc.).
 - **Default-Deny / Whitelist Architecture**: Enforces a strict inbound and outbound block-by-default policy, allowing only user-authorized applications.
@@ -126,8 +126,8 @@ Here is how CyberWall protects your computer against real-world threats in plain
   - **Light**: Crisp slate and pure white with royal blue accents.
 - **Network Adapter Selection**: Monitor **Automatic** active traffic or pin a specific network interface across Settings, the Firewall header graph, Traffic Monitor, and the Floating Traffic Widget.
 - **Native Windows 11 Chrome**: Pure DWM-rounded corners with subpixel anti-aliasing buffers, custom title bar, redesigned navigation icons, and multi-monitor positioning grid.
-- **Embedded Notifications & About Tabs**: Integrated Notification Center with Date/Type/App sorting, hover card dismiss, and timed alert pauses (`15m`, `1h`, or until restart), alongside an About tab that checks for updates, reports availability, and displays the CyberGems suite bar.
-- **Six UI Languages**: English, Spanish, German, French, Italian and Portuguese (Brazil), with one JSON catalog per language, automatic system-language detection on first run, and instant switching without restarting.
+- **Embedded Notifications & About Tabs**: Integrated Notification Center with Date/Type/App sorting, hover card dismiss, and timed floating-alert pauses (1, 6, 12 or 24 hours, or until you turn them back on), alongside an About tab that checks for updates, reports availability, and displays the CyberGems suite bar.
+- **Six UI Languages**: English, Spanish, German, French, Italian and Portuguese (Brazil), with one JSON catalog per language, automatic system-language detection on first run, and instant switching without restarting. The catalog key set is checked in CI; German, French, Italian and Brazilian Portuguese have no native reviewer on record yet.
 - **Persistent Rule Store & Verified Backups**: Rules are stored atomically in `%ProgramData%\CyberWall\rules.json`. Built-in automatic and manual `.cwbackup` snapshots (with SHA-256 integrity checks) back up both rules and preferences on a Daily, Weekly, or On-change schedule, keep between 1 and 7 automatic copies (default 3) in a customizable folder, and create pre-clear / pre-restore safety copies before restoring.
 - **System Tray & Background Daemon**: System tray integration, minimize-to-tray, and optional support for running as a background Windows Service (SYSTEM). Only one host owns the firewall engine at a time: the open window takes precedence and the service resumes protection when it closes.
 
@@ -256,11 +256,11 @@ dotnet test
 
 ### 🔍 How It Works
 
-1. **Kernel Interception**: When an application without an existing rule attempts to make an outbound or inbound connection, Windows Filtering Platform safely holds the connection at the kernel level.
-2. **Instant Event Capture**: `WfpBlockWatcher` receives the drop event in real-time, resolves the NT kernel device path (e.g. `\device\harddiskvolume3\...`) to a standard Win32 file path (`C:\...`), and debounces duplicate triggers. The audit policy it enables is restored when CyberWall stops.
+1. **Default-deny enforcement**: While protection is on, the machine-wide firewall policy blocks inbound and outbound traffic. CyberWall keeps its core-service and saved allow rules in place, so allowed apps and essential services keep working.
+2. **Block detection**: Windows Firewall drops the attempt. `WfpBlockWatcher` reads Security event 5157, resolves the NT device path (e.g. `\device\harddiskvolume3\...`) to a standard Win32 path (`C:\...`) and debounces duplicate triggers. CyberWall then applies a temporary block rule while the prompt is open. The audit policy it enables is restored when CyberWall stops.
 3. **Interactive Prompt**: A non-intrusive frameless popup appears in your chosen monitor corner showing the application icon, name, protocol, destination endpoint, and graphic direction badge (`↑ Outbound` / `↓ Inbound`).
 4. **Rule Enforcement**: CyberWall applies the selected decision to the pending process as a Windows Firewall rule. **Allow always** and **Block** save a persistent rule to `rules.json` and update the firewall engine, while **Allow once** keeps the decision for the current session only.
-5. **Policy Recovery**: While protection is on, a scheduled task watches a heartbeat file. If CyberWall dies, the task restores the original firewall policy and removes the rules it left behind, so the machine never stays locked down.
+5. **Policy Recovery**: While protection is on, a scheduled task watches a heartbeat file. If the engine stops, the task restores a usable policy (block inbound, allow outbound), removes CyberWall's leftover Block and Killswitch rules and turns off the audit subcategory CyberWall enabled.
 
 ### 🌍 Help translate
 
@@ -344,7 +344,7 @@ Enjoying **CyberWall**? Leave a ⭐ on GitHub to support development and help ot
 
 ## 📄 License
 
-CyberWall is distributed under the terms of the GNU General Public License v3.0. See [LICENSE](LICENSE) for the full license text.
+CyberWall is distributed under the terms of the GNU General Public License v3.0 (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full license text.
 
 This project uses AI coding assistants. See [AI disclosure](AI-DISCLOSURE.md).
 

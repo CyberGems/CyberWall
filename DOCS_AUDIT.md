@@ -6,7 +6,9 @@
 **Alcance en el repo:** `README.md`, `README.es.md`, `CHANGELOG.md`, `PRIVACY.md`, `PRIVACY.es.md`, `AI-DISCLOSURE.md`, `AI-DISCLOSURE.es.md`, `.github/release-template.md`, manifiestos `winget-*.yaml`, workflows y scripts de guard cuando sustentan una afirmación documental, `CyberWall.iss`, `Directory.Build.props`, catálogos i18n y `LICENSE`. `docs/PORTABLE.md` no existe.
 **Alcance en la wiki:** las 15 parejas EN/ES de `C:/CyberGems/CyberWall.wiki`, más `_Sidebar.md` y `_Footer.md`.
 **Alcance en `_Website` (segunda pasada, solo lectura):** `src/data/apps/cyberwall.json`, `public/suite.json`, la entrada `cyberwall` de `src/data/translation-status.json`, la fila CyberWall de `src/data/suite-i18n.md`, `docs/screenshots.md`, `docs/screenshots-log.md` y `public/screenshots/cyberwall/*`.
-**Naturaleza:** solo lectura. No se ha modificado código, no se ha abierto la app y no se han aplicado las correcciones propuestas. Se hizo `git fetch --all --prune` en CyberWall y en `_Website` antes de empezar. En `_Website` no se ha editado ni stageado nada; allí no habrá commit. `AGENTS.md` se leyó y es archivo protegido: no se ha editado ni stageado.
+**Naturaleza de la auditoría original:** solo lectura. No se modificó código, no se abrió la app y no se aplicaron las correcciones propuestas. Se hizo `git fetch --all --prune` en CyberWall y en `_Website` antes de empezar. En `_Website` no se editó ni stageó nada. `AGENTS.md` se leyó y es archivo protegido: no se ha editado ni stageado.
+
+**Actualización posterior a la autorización (2026-12-07):** Carlos autorizó aplicar las propuestas. Se aplicaron en el repo, la wiki y `_Website` todos los hallazgos salvo P-11 y todo lo relacionado con WinGet, que queda excluido hasta nueva orden. A petición del mantenedor, se eliminó la palabra "telemetry" del texto visible: ahora se habla de métricas locales o de gráficas de tráfico en vivo. Las citas exactas de este informe se conservan como evidencia histórica de la auditoría. No se modificó código, no se abrió la app y no se tocaron assets ni `public/suite.json`.
 
 ## Método y límites
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CyberGems/CyberWall/releases/latest"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FCyberGems%2FCyberWall%2Fmaster%2FDirectory.Build.props&query=%2FProject%2FPropertyGroup%2FVersion&prefix=%20Descargar%20v&suffix=%20&style=for-the-badge&label=&labelColor=0891B2&color=0891B2" alt="Descargar la última versión" /><img src="https://img.shields.io/badge/Windows_10%2F11_(64--bit)-2563EB?style=for-the-badge" alt="Windows 10/11 (64 bits)" /></a>
+  <a href="https://github.com/CyberGems/CyberWall/releases/latest"><img src="https://img.shields.io/badge/Descargar-última-0891B2?style=for-the-badge" alt="Descargar la última versión" /><img src="https://img.shields.io/badge/Windows_10%2F11_(64--bit)-2563EB?style=for-the-badge" alt="Windows 10/11 (64 bits)" /></a>
   &nbsp;<a href="https://github.com/CyberGems/CyberWall/releases"><img src="https://img.shields.io/badge/Todas_las_versiones-30363D?style=for-the-badge&logo=github&logoColor=white" alt="Todas las versiones" /></a>&nbsp;<a href="https://github.com/CyberGems/CyberWall/blob/master/CHANGELOG.md"></a>
 </p>
 
@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Plataforma-Windows_10%2F11-1F2428.svg?style=flat-square&color=334155" alt="Plataforma" />&nbsp;
   <img src="https://img.shields.io/badge/.NET-10.0-1F2428.svg?style=flat-square&logo=dotnet&logoColor=white&color=334155" alt=".NET" />&nbsp;
   <a href="https://github.com/CyberGems/CyberWall/wiki/Home-es"><img src="https://img.shields.io/badge/Wiki-Documentaci%C3%B3n-1F2428?style=flat-square&logo=gitbook&logoColor=white&color=334155" alt="Wiki" /></a>&nbsp;
-  <a href="https://github.com/CyberGems/CyberWall/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/Notas_de_la_versi%C3%B3n-475569?style=flat-square" alt="Notas de la versión" /></a>
+  <a href="https://github.com/CyberGems/CyberWall/blob/master/CHANGELOG.md"><img src="https://img.shields.io/badge/Notas_de_la_versi%C3%B3n-475569?style=flat-square" alt="Notas de la versión" /></a>
 </p>
 
 ---
@@ -61,11 +61,11 @@
 
 ## 👋 Introducción
 
-Cualquier programa de tu PC puede salir a internet en cuanto se ejecuta, y la mayoría de los firewalls lo permiten en silencio o te preguntan por puertos y protocolos. CyberWall lo invierte: nada sale si no autorizas ese ejecutable concreto. Funciona sobre Windows Filtering Platform y el Firewall avanzado del sistema —sin drivers de terceros— y convierte la actividad desconocida en una pregunta simple: permitir una vez, permitir siempre o bloquear con una regla persistente. La misma ventana muestra conexiones en vivo, estadísticas de tráfico, gestión de reglas e identidad clara de cada aplicación. Construido con **.NET 10** y **WPF**.
+Windows Firewall bloquea los intentos de conexión desconocidos bajo la política de denegación por defecto de CyberWall. CyberWall detecta el bloqueo, muestra un aviso y aplica la decisión como una regla de Windows Firewall. Las reglas básicas de DNS, DHCP, NTP y loopback siguen permitidas mientras la protección está activa. Usa Windows Filtering Platform y el Firewall avanzado integrado, sin controladores de terceros. La misma ventana muestra conexiones en vivo, estadísticas de tráfico, gestión de reglas e identidad clara de cada aplicación. Construido con **.NET 10** y **WPF**.
 
-*Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
+*Gratuito y de código abierto (GPL-3.0-only): sin anuncios, sin rastreo, sin SDK de analítica y sin datos enviados fuera de tu PC. Las gráficas de tráfico y los indicadores de actividad son métricas locales leídas de tu PC. Solo disfrútalo.*
 
-- **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberWall no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
+- **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberWall no envía tus reglas ni tu historial de conexiones. Las conexiones que inicia están listadas ahí, incluidas las que inicia después de que pidas una acción, y ninguna contiene datos personales.
 
 > 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberWall/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
 
@@ -79,7 +79,7 @@ Cualquier programa de tu PC puede salir a internet en cuanto se ejecuta, y la ma
 <p align="center"><em>Panel en tiempo real sobre Windows Filtering Platform con gráfica de subida y bajada en vivo, interruptores por regla, país de destino e indicadores de ancho de banda.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/traffic-es.png" alt="Pestaña Tráfico de CyberWall con tarjetas de velocidad de subida y descarga, gráfico spline de telemetría de 60s y procesos con mayor consumo activo" />
+  <img src="./docs/screenshots/traffic-es.png" alt="Pestaña Tráfico de CyberWall con tarjetas de velocidad de subida y descarga, gráfico de tráfico en vivo de 60s y procesos con mayor consumo activo" />
 </p>
 <p align="center"><em>Pestaña Tráfico con velocidades en vivo de bajada y subida, totales transferidos de la sesión y las aplicaciones con mayor consumo de ancho de banda.</em></p>
 
@@ -89,20 +89,20 @@ Consulta la galería completa de capturas en [cybergems.org](https://cybergems.o
 
 ## 🛡️ ¿Por qué CyberWall?
 
-La mayoría de los firewalls tradicionales dejan salir todo en silencio o te bombardean con complejas preguntas de IP/puerto. CyberWall adopta un enfoque más sencillo y mucho más efectivo: **nada accede a Internet a menos que tú permitas explícitamente ese programa concreto.**
+La mayoría de los firewalls tradicionales dejan salir todo en silencio o te bombardean con complejas preguntas de IP/puerto. CyberWall adopta un enfoque más sencillo: **bloquea los intentos de conexión desconocidos hasta que autorizas ese programa concreto.** Las reglas básicas de DNS, DHCP, NTP y loopback siguen disponibles mientras la protección está activa.
 
 Así es como CyberWall protege tu equipo frente a amenazas reales, en términos sencillos:
 
-| Categoría de amenaza | Nivel de protección | Qué hace CyberWall |
-| :--- | :---: | :--- |
-| **Spyware y keyloggers** | 🟢 **10 / 10** | **Bloqueo total de exfiltración**: aunque el malware acabe en tu disco, no puede subir tus contraseñas, pulsaciones o documentos al servidor de un atacante sin un aviso explícito. |
-| **Ransomware y balizas C2** | 🟢 **10 / 10** | **Apagón de comunicación**: bloquea scripts y cargas maliciosas no autorizados para que contacten con sus servidores de mando o descarguen claves de cifrado. |
-| **Ataques silenciosos por CLI y scripts** | 🟢 **9,5 / 10** | **Intercepción instantánea**: atrapa las herramientas de terminal (`curl`, `powershell`, `ssh`, `git`) en milisegundos si intentan transferencias de red salientes inesperadas. |
-| **Sondas entrantes no solicitadas** | 🟢 **10 / 10** | **Rechazo automático**: los escáneres y sondas externos en redes locales se descartan en frío en la capa del kernel. |
-| **Shells inversos y acceso remoto** | 🟢 **9,5 / 10** | **Corte de canal**: los atacantes que intentan abrir una puerta trasera interactiva remota encuentran su conexión saliente atascada en el limbo del kernel. |
+| Categoría de amenaza | Qué hace CyberWall |
+| :--- | :--- |
+| **Spyware y keyloggers** | Los intentos salientes de un ejecutable no autorizado se bloquean y muestran un aviso, así que el malware necesita tu decisión antes de llegar a un servidor remoto. |
+| **Ransomware y balizas C2** | Los scripts y cargas no autorizados se bloquean bajo la denegación por defecto y quedan registrados para revisión. |
+| **Ataques silenciosos por CLI y scripts** | Los bloqueos de herramientas de corta vida como `curl`, `powershell`, `ssh` y `git` se detectan mediante eventos de auditoría de Windows Filtering Platform. |
+| **Sondas entrantes no solicitadas** | El perfil de denegación por defecto bloquea las conexiones entrantes no solicitadas. |
+| **Shells inversos y acceso remoto** | Un intento saliente desconocido se bloquea y se presenta para que decidas, en lugar de pasar sin aviso. |
 
 > [!TIP]
-> **Cero riesgo de estabilidad**: a diferencia de otros firewalls que instalan controladores de kernel de terceros intrusivos (a menudo causando pantallas azules / BSOD tras las actualizaciones de Windows), CyberWall no instala ningún controlador. Detecta el tráfico bloqueado mediante los eventos de auditoría de WFP y aplica las decisiones con el motor de cortafuegos que ya viene incluido en Windows, así que no hay nada que pueda romperse tras una actualización.
+> CyberWall no instala ningún controlador de kernel. Usa los motores de filtrado y cortafuegos incluidos en Windows y cambia la directiva general y la subcategoría de auditoría solo mientras la protección está activa. El arranque aprovisiona las reglas de permiso antes de la denegación por defecto, y una tarea de recuperación restaura una directiva usable si el motor se detiene. Como con cualquier herramienta que cambia la configuración del cortafuegos, conviene conocer la recuperación e informar de un fallo de restauración.
 
 ---
 
@@ -114,7 +114,7 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
 - **Búsqueda expandible animada**: resaltado de texto coincidente en tiempo real, contador de coincidencias e historial de búsquedas recientes en la cabecera de reglas.
 - **Detección de descartes WFP en tiempo real**: detección de descartes en el kernel basada en eventos mediante la auditoría de Windows Filtering Platform (ID de evento `5157`). Intercepta con precisión los procesos CLI de vida corta (`git`, `curl`, `dotnet`, `ssh`) en milisegundos.
 - **Aplicación nativa del cortafuegos**: las decisiones se aplican como reglas por aplicación en el Cortafuegos Avanzado de Windows (`HNetCfg.FwPolicy2`), con `netsh` y PowerShell como alternativas. Nunca se instala ningún filtro ni controlador propio.
-- **Denegación por defecto a prueba de fallos**: una tarea programada restaura la política de denegación por defecto si CyberWall se detiene de forma inesperada y la restauración se verifica releyendo la política, de modo que un fallo nunca puede dejar el equipo sin conectividad. Al desactivar la protección se conservan las reglas core de DNS, DHCP, NTP y loopback, así las aplicaciones que usan localhost siguen funcionando.
+- **Recuperación ante fallos**: mientras la protección está activa, una tarea programada revisa un archivo de latido cada dos minutos. Si el motor se detiene, la tarea restaura una directiva usable (bloquear entrante, permitir saliente), elimina las reglas Block y Killswitch que quedaron y desactiva la subcategoría de auditoría que activó CyberWall. Un cierre limpio restaura la acción entrante capturada al activar la protección y verifica el acceso saliente antes de desarmar la tarea.
 - **Actualizaciones con verificación de integridad**: un aviso flotante muestra un adelanto de las notas, el progreso de descarga y la opción de elegir cuándo reiniciar. CyberWall verifica el paquete con la suma SHA-256 publicada antes de instalarlo.
 - **Reglas inteligentes de toolchain y suite**: resuelve y autoriza automáticamente los ejecutables auxiliares de suites de desarrollo como Git (`git.exe`, `git-remote-https.exe`, `git-remote-http.exe`, `ssh.exe`, etc.).
 - **Arquitectura denegar por defecto / lista blanca**: aplica una política estricta de bloqueo por defecto en entrada y salida, permitiendo solo las aplicaciones autorizadas por el usuario.
@@ -126,8 +126,8 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
   - **Claro**: pizarra nítida y blanco puro con acentos azul real.
 - **Selección de adaptador de red**: Monitorea el tráfico en modo **Automático** o fija un adaptador de red específico desde Configuración, el gráfico del encabezado, el Monitor de tráfico y el Widget flotante.
 - **Chrome nativo de Windows 11**: esquinas redondeadas DWM puras con buffers de suavizado de subpíxeles, barra de título personalizada, iconos de navegación renovados y cuadrícula de posicionamiento multi-monitor.
-- **Pestañas integradas de Notificaciones y Acerca de**: Centro de notificaciones integrado con ordenación por Fecha, Tipo o Aplicación, descarte individual de tarjetas al pasar el cursor y pausas temporizadas de alertas (`15 min`, `1 hora` o hasta reiniciar), junto con una pestaña Acerca de que busca actualizaciones, indica si hay una disponible y muestra la barra de la suite CyberGems.
-- **Seis idiomas de interfaz**: inglés, español, alemán, francés, italiano y portugués (Brasil), con un catálogo JSON por idioma, detección automática del idioma del sistema en el primer arranque y cambio instantáneo sin reiniciar.
+- **Pestañas integradas de Notificaciones y Acerca de**: Centro de notificaciones integrado con ordenación por Fecha, Tipo o Aplicación, descarte individual de tarjetas al pasar el cursor y pausas temporizadas de avisos flotantes (1, 6, 12 o 24 horas, o hasta que los reactives), junto con una pestaña Acerca de que busca actualizaciones, indica si hay una disponible y muestra la barra de la suite CyberGems.
+- **Seis idiomas de interfaz**: inglés, español, alemán, francés, italiano y portugués (Brasil), con un catálogo JSON por idioma, detección automática del idioma del sistema en el primer arranque y cambio instantáneo sin reiniciar. El guard de CI verifica las claves; alemán, francés, italiano y portugués de Brasil aún no tienen revisor nativo registrado.
 - **Almacenamiento persistente de reglas y respaldos verificados**: las reglas se guardan de forma atómica en `%ProgramData%\CyberWall\rules.json`. Los respaldos automáticos y manuales en formato `.cwbackup` (con verificación de integridad SHA-256) guardan reglas y preferencias con frecuencia diaria, semanal o al detectar cambios, conservan entre 1 y 7 copias automáticas (3 por defecto) en una carpeta personalizable y crean copias de seguridad automáticas antes de limpiar reglas o restaurar.
 - **Bandeja del sistema y demonio en segundo plano**: integración con la bandeja, minimizar a la bandeja y soporte opcional para ejecutarse como Servicio de Windows en segundo plano (SYSTEM). Solo un host es propietario del motor de cortafuegos a la vez: la ventana abierta tiene prioridad y el servicio retoma la protección cuando se cierra.
 
@@ -256,11 +256,11 @@ dotnet test
 
 ### 🔍 Cómo funciona
 
-1. **Intercepción en el kernel**: cuando una aplicación sin regla existente intenta una conexión entrante o saliente, Windows Filtering Platform retiene la conexión de forma segura a nivel de kernel.
-2. **Captura instantánea de eventos**: `WfpBlockWatcher` recibe el evento de descarte en tiempo real, resuelve la ruta del dispositivo NT del kernel (p. ej. `\device\harddiskvolume3\...`) a una ruta de archivo Win32 estándar (`C:\...`) y elimina los desencadenantes duplicados con debounce. La política de auditoría que habilita se restaura al detener CyberWall.
+1. **Aplicación de denegación por defecto**: mientras la protección está activa, la directiva general del firewall bloquea tráfico entrante y saliente. CyberWall conserva sus reglas básicas y las de permiso guardadas, así que las apps autorizadas y los servicios esenciales siguen funcionando.
+2. **Detección del bloqueo**: Windows Firewall descarta el intento. `WfpBlockWatcher` lee el evento 5157 de Seguridad, resuelve la ruta del dispositivo NT (p. ej. `\device\harddiskvolume3\...`) a una ruta Win32 (`C:\...`) y elimina los desencadenantes duplicados con debounce. CyberWall aplica entonces una regla de bloqueo temporal mientras el aviso está abierto. La política de auditoría que habilita se restaura al detener CyberWall.
 3. **Aviso interactivo**: aparece una ventana emergente sin marco e intrusiva en la esquina de pantalla de tu elección mostrando el icono de la aplicación, el nombre, el protocolo, el extremo de destino y la insignia gráfica de dirección (`↑ Saliente` / `↓ Entrante`).
 4. **Aplicación de reglas**: CyberWall aplica la decisión seleccionada al proceso pendiente como una regla del Cortafuegos de Windows. **Permitir siempre** y **Bloquear** guardan una regla persistente en `rules.json` y actualizan el motor del cortafuegos, mientras que **Permitir una vez** mantiene la decisión solo para la sesión actual.
-5. **Recuperación de la política**: mientras la protección está activa, una tarea programada vigila un archivo de latido. Si CyberWall se detiene, la tarea restaura la política original del cortafuegos y elimina las reglas que dejó atrás, de modo que el equipo nunca queda bloqueado.
+5. **Recuperación de la política**: mientras la protección está activa, una tarea programada vigila un archivo de latido. Si el motor se detiene, la tarea restaura una directiva usable (bloquear entrante, permitir saliente), elimina las reglas Block y Killswitch que quedaron y desactiva la subcategoría de auditoría que activó CyberWall.
 
 ### 🌍 Ayuda a traducir
 
@@ -344,7 +344,7 @@ Referencia completa: [Settings](https://github.com/CyberGems/CyberWall/wiki/Sett
 
 ## 📄 Licencia
 
-CyberWall se distribuye bajo los términos de la Licencia Pública General GNU v3.0. Consulta [LICENSE](LICENSE) para el texto completo de la licencia.
+CyberWall se distribuye bajo los términos de la Licencia Pública General GNU v3.0 (`GPL-3.0-only`). Consulta [LICENSE](LICENSE) para el texto completo de la licencia.
 
 Este proyecto usa asistentes de programación con IA. Consulta la [declaración de uso de IA](AI-DISCLOSURE.es.md).
 

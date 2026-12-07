@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Fixes a cross-thread UI guard regression that froze the main Firewall traffic graph, speed gauges, and activity dots, repositions the paused chart badge below the header label, and keeps the close button's Alt+F4 shortcut chip visible in tray mode.
+Describe the user-visible changes in this release here, including fixes, interface adjustments and stability work. Keep the Spanish summary aligned and list the same changes in both highlight blocks before tagging.
 <!-- changelog-summary:end -->
 
 > **New to CyberWall?** A real-time Windows firewall for viewing per-app traffic and allowing or blocking connections with one click.
@@ -18,16 +18,16 @@ Fixes a cross-thread UI guard regression that froze the main Firewall traffic gr
 
 ### ✨ Key Features & Highlights
 
-- 📈 **Live Firewall telemetry restored**: Background speed and activity callbacks now check thread-safe visibility and active-tab flags before marshaling to the UI dispatcher, keeping the Firewall live graph, download/upload speed gauges, and activity dots updating continuously.
-- ⏸️ **Clearer paused badge placement**: Added a configurable vertical offset (`PausedBadgeTopOffset`) to `TrafficGraphControl` so the paused badge on the Firewall header graph sits cleanly below the chart title instead of overlapping it.
-- ⌨️ **Consistent close button hotkey chip**: Kept the `Alt+F4` shortcut hint visible on the close button whether `Send to tray on close` is enabled or disabled.
+- Replace this highlight with the main user-visible change in this release.
+- Replace this highlight with a second user-visible change, or remove it for a maintenance-only release.
+- Replace this highlight with a third user-visible change, or remove it if it does not apply.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Corrige una regresión de acceso entre hilos que congelaba la gráfica principal, los velocímetros y los puntos de actividad, reubica el indicador de pausa bajo el título del gráfico y conserva el chip Alt+F4 al enviar a la bandeja.
+Describe aquí los cambios visibles para el usuario en esta versión, incluidas correcciones, ajustes de interfaz y trabajo de estabilidad. Mantén alineado el resumen en español y lista los mismos cambios en ambos bloques de novedades antes de etiquetar.
 
 > **¿Nuevo en CyberWall?** Un firewall de Windows en tiempo real para ver el tráfico por aplicación y permitir o bloquear conexiones con un clic.
 
@@ -35,9 +35,9 @@ Corrige una regresión de acceso entre hilos que congelaba la gráfica principal
 
 ### ✨ Novedades destacadas
 
-- 📈 **Telemetría en vivo restaurada**: Los callbacks de velocidad y actividad ahora comprueban indicadores seguros de visibilidad y pestaña activa antes de despachar al hilo de interfaz, manteniendo en movimiento la gráfica principal, los velocímetros y los puntos de actividad.
-- ⏸️ **Mejor ubicación del badge de pausa**: Se añadió un desplazamiento vertical configurable (`PausedBadgeTopOffset`) en `TrafficGraphControl` para situar el indicador de pausa debajo del título sin superponerse.
-- ⌨️ **Atajo de cierre siempre visible**: Mantiene visible el indicador `Alt+F4` en el botón de cierre tanto al minimizar a la bandeja como al salir directamente.
+- Sustituye este punto por el cambio principal visible para el usuario en esta versión.
+- Sustituye este punto por un segundo cambio visible, o elimínalo si es un release solo de mantenimiento.
+- Sustituye este punto por un tercer cambio visible, o elimínalo si no aplica.
 
 ### ℹ️ Antes de instalar
 
