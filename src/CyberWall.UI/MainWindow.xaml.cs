@@ -1175,58 +1175,20 @@ public partial class MainWindow : Window
         bool hasUpdate = _activeUpdateResult is { IsUpdateAvailable: true } ||
                          _notifications.All.Any(n => n.Kind == AppNotificationKind.UpdateAvailable);
 
-        if (UpdateAvailableBtn != null)
-        {
-            UpdateAvailableBtn.Visibility = hasUpdate ? Visibility.Visible : Visibility.Collapsed;
-        }
+        if (UpdateAvailableBtn == null) return;
 
-        if (hasUpdate && UpdateAvailableBtn != null)
+        // The control owns its label, tooltip, accessible name and hover zoom, exactly like the
+        // one CyberManager uses; the window only hands it the pending version.
+        var versionLabel = hasUpdate ? _activeUpdateResult?.LatestVersionLabel : null;
+        if (hasUpdate && string.IsNullOrEmpty(versionLabel))
         {
-            var versionLabel = _activeUpdateResult?.LatestVersionLabel;
-            if (string.IsNullOrEmpty(versionLabel))
-            {
-                var n = _notifications.All.FirstOrDefault(x => x.Kind == AppNotificationKind.UpdateAvailable);
-                versionLabel = n?.Detail;
-            }
-            // One catalog key renders the whole sentence, and the same string is the tooltip,
-            // the accessible name and the shortcut chip, so the three can never drift apart.
-            var announcement = !string.IsNullOrEmpty(versionLabel)
-                ? Strings.T("UpdateAvailableTitleBar", versionLabel)
-                : Strings.T("UpdateAvailableTitle");
-            UpdateAvailableBtn.ToolTip = HotkeyToolTipContent.WithShortcut(announcement, KeyboardShortcuts.Update);
-            AutomationProperties.SetName(UpdateAvailableBtn, announcement);
-            AutomationProperties.SetAcceleratorKey(UpdateAvailableBtn, KeyboardShortcuts.Update);
+            var n = _notifications.All.FirstOrDefault(x => x.Kind == AppNotificationKind.UpdateAvailable);
+            versionLabel = n?.Detail;
         }
+        UpdateAvailableBtn.SetUpdate(hasUpdate ? versionLabel : null);
     }
 
-    private void UpdateAvailableBtn_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) =>
-        AnimateUpdateArrow(1.1);
-
-    private void UpdateAvailableBtn_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) =>
-        AnimateUpdateArrow(1.0);
-
-    /// <summary>
-    /// The whole hover answer is a small zoom on the glyph, the suite's language for this control.
-    /// Animating the ScaleTransform instead of the layout keeps the button's box, and therefore
-    /// its neighbours, exactly where they were.
-    /// </summary>
-    private void AnimateUpdateArrow(double scale)
-    {
-        if (UpdateBtnArrow?.RenderTransform is not ScaleTransform transform) return;
-
-        if (!SystemParameters.ClientAreaAnimation)
-        {
-            transform.ScaleX = scale;
-            transform.ScaleY = scale;
-            return;
-        }
-
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        transform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
-        transform.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
-    }
-
-    private void UpdateAvailableBtn_Click(object sender, RoutedEventArgs e) => OpenUpdateFromNotification();
+    private void UpdateAvailableBtn_UpdateRequested(object? sender, EventArgs e) => OpenUpdateFromNotification();
 
     private string _sortBy = "DisplayName";
     private bool _sortAsc = true;
@@ -3381,7 +3343,7 @@ public partial class MainWindow : Window
                 break;
             case TitleBarShortcutAction.CheckOrApplyUpdate:
                 if (UpdateAvailableBtn.Visibility == Visibility.Visible)
-                    UpdateAvailableBtn_Click(UpdateAvailableBtn, new RoutedEventArgs());
+                    UpdateAvailableBtn_UpdateRequested(UpdateAvailableBtn, EventArgs.Empty);
                 else
                     OpenAbout(checkUpdatesNow: true);
                 break;

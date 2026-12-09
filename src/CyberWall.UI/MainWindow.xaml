@@ -992,17 +992,9 @@
 
                     <!-- Right: Window Controls, Notifications, Settings, About -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="UpdateAvailableBtn" Style="{StaticResource TitleBarIconButton}" Visibility="Collapsed" Click="UpdateAvailableBtn_Click" MouseEnter="UpdateAvailableBtn_MouseEnter" MouseLeave="UpdateAvailableBtn_MouseLeave"
-                                AutomationProperties.AutomationId="UpdateAvailableButton">
-                            <!-- A single square icon button at the cluster's 36px size. It never
-                                 expands a label: the version lives in the tooltip and the
-                                 accessible name only. -->
-                            <Path x:Name="UpdateBtnArrow" Data="M 11 3.5 L 11 14.5 M 6.5 10 L 11 14.5 L 15.5 10" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="16" Height="17" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Path.RenderTransform>
-                                    <ScaleTransform x:Name="UpdateBtnScale" ScaleX="1" ScaleY="1"/>
-                                </Path.RenderTransform>
-                            </Path>
-                        </Button>
+                        <!-- The same control CyberManager uses, at this cluster's 36px size. -->
+                        <ctrl:UpdateAvailableButton x:Name="UpdateAvailableBtn" ButtonSize="36"
+                                                    UpdateRequested="UpdateAvailableBtn_UpdateRequested"/>
                         <Button x:Name="NotifBtn" Style="{StaticResource TitleBarIconButton}" Margin="0,0,8,0" Click="Notifications_Click">
                             <Grid MinWidth="22" Height="22">
                                 <Path x:Name="NotifBellPath" Data="M 6,8 C 6,4.7 8.7,2 12,2 C 15.3,2 18,4.7 18,8 L 18,13 L 21,17 L 3,17 L 6,13 Z M 10.2,20 C 10.6,21.2 11.2,22 12,22 C 12.8,22 13.4,21.2 13.8,20"
