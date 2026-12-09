@@ -113,7 +113,7 @@ public partial class UpdateNoticeWindow : Window
             ? $"· {published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}" : "";
 
         NotesTitle.Text = Strings.T("UpdateHighlights");
-        var notes = ReleaseNotes.Peek(release.ReleaseNotes, Strings.Current);
+        var notes = ReleaseNotes.Highlights(release.ReleaseNotes, Strings.Current);
         NotesList.ItemsSource = notes;
         NotesUnavailable.Text = Strings.T("UpdateNotesUnavailable");
         NotesUnavailable.Visibility = VisibleWhen(notes.Length == 0);
