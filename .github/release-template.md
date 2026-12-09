@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Describe the user-visible changes in this release here, including fixes, interface adjustments and stability work. Keep the Spanish summary aligned and list the same changes in both highlight blocks before tagging.
+Adds six-language interface and installer, a first-run wizard with tray pinning guide, stacked permission alerts, live speeds in the compact widget, restore-defaults and grouped System settings, theme-aware colors and accents, screen-reader labels, bilingual documentation and published checksums.
 <!-- changelog-summary:end -->
 
 > **New to CyberWall?** A real-time Windows firewall for viewing per-app traffic and allowing or blocking connections with one click.
@@ -18,16 +18,22 @@ Describe the user-visible changes in this release here, including fixes, interfa
 
 ### ✨ Key Features & Highlights
 
-- Replace this highlight with the main user-visible change in this release.
-- Replace this highlight with a second user-visible change, or remove it for a maintenance-only release.
-- Replace this highlight with a third user-visible change, or remove it if it does not apply.
+- Interface and installer now ship in English, Spanish, German, French, Italian and Brazilian Portuguese, with live language switching and localized country names.
+- First-run onboarding wizard and animated tray pinning guide, plus direct access to the Windows 10 tray icon list and suite-style pin tips.
+- Permission prompts stack without overlapping, and the compact traffic widget shows live download and upload speeds only while protection is active.
+- Settings adds a confirmed restore-defaults action, grouped System options, safer-looking rule deletion, hardened shortcut fields and labels for every toggle.
+- Light theme repainted in cyan with accent tints, theme-aware semantic colors, palette-driven traffic graph and amber meter, plus a fixed cross-thread paint crash.
+- Titlebar update notice is now a fixed icon button shared with CyberManager, with version badges on the floating update notice.
+- GitHub Star action in the About and Help menus, with explicit status strings.
+- Bilingual screenshots and translation guidance in both READMEs, a featured desktop preview and links to website galleries.
+- SHA256SUMS.txt published with every release, clearer antivirus notes and winget manifests aligned with GPL-3.0-only.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Describe aquí los cambios visibles para el usuario en esta versión, incluidas correcciones, ajustes de interfaz y trabajo de estabilidad. Mantén alineado el resumen en español y lista los mismos cambios en ambos bloques de novedades antes de etiquetar.
+Añade interfaz e instalador en seis idiomas, asistente de primer arranque con guía para fijar la bandeja, avisos de permisos apilados, velocidades en vivo en el widget compacto, restaurar valores y Sistema agrupado, colores y acentos por tema, etiquetas para lectores de pantalla, documentación bilingüe y checksums publicados.
 
 > **¿Nuevo en CyberWall?** Un firewall de Windows en tiempo real para ver el tráfico por aplicación y permitir o bloquear conexiones con un clic.
 
@@ -35,9 +41,15 @@ Describe aquí los cambios visibles para el usuario en esta versión, incluidas 
 
 ### ✨ Novedades destacadas
 
-- Sustituye este punto por el cambio principal visible para el usuario en esta versión.
-- Sustituye este punto por un segundo cambio visible, o elimínalo si es un release solo de mantenimiento.
-- Sustituye este punto por un tercer cambio visible, o elimínalo si no aplica.
+- La interfaz y el instalador llegan en inglés, español, alemán, francés, italiano y portugués de Brasil, con cambio de idioma en vivo y nombres de país localizados.
+- Asistente de primer arranque y guía animada para fijar el icono en la bandeja, con acceso directo a la lista de iconos de Windows 10 y avisos con el estilo de la suite.
+- Los avisos de permisos se apilan sin solaparse y el widget compacto muestra velocidades de descarga y subida en vivo solo mientras la protección está activa.
+- Configuración añade una acción confirmada para restaurar valores, agrupa Sistema, hace que eliminar reglas parezca destructivo, refuerza los atajos y etiqueta cada interruptor.
+- Tema claro repintado en cian con tintes de acento, colores semánticos por tema, gráfica y medidor ámbar desde la paleta, y corregido un bloqueo entre hilos al pintar.
+- El aviso de actualización de la barra pasa a ser un botón de icono fijo compartido con CyberManager, con insignias de versión en el aviso flotante.
+- Acción de GitHub Star en los menús Acerca de y Ayuda, con cadenas de estado explícitas.
+- Capturas bilingües y guías de traducción en ambos README, vista previa destacada y enlaces a las galerías del sitio web.
+- SHA256SUMS.txt publicado con cada release, notas antivirus más claras y manifiestos winget alineados con GPL-3.0-only.
 
 ### ℹ️ Antes de instalar
 

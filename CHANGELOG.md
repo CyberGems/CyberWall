@@ -2,23 +2,39 @@
 
 All notable changes to CyberWall are documented here.
 
-## [2.6.0] - 2026-12-03
+## [2.6.0] - 2026-12-09
 
 ### 🇺🇸 English
 
-- Ship the interface in English, Spanish, German, French, Italian and Brazilian Portuguese. Each language is a JSON catalog under `src/CyberWall.Common/I18n/Locales/` with the same 648 keys, and `Languages.cs` is the only language list: the runtime, the settings selector, the first-run wizard, the country names and the installer all read it from there.
+- Ship the interface in English, Spanish, German, French, Italian and Brazilian Portuguese. Each language is a JSON catalog under `src/CyberWall.Common/I18n/Locales/` with the same 669 keys, and `Languages.cs` is the only language list: the runtime, the settings selector, the first-run wizard, the country names and the installer all read it from there.
 - Replace every hardcoded `Text`, `Content`, `Header` and `ToolTip` value in XAML with a catalog binding, so changing the language refreshes open windows, dialogs and toasts without restarting; only numbers, glyphs and brand names stay literal.
 - Derive localized country names from `RegionInfo` under the target culture instead of a hand-written Spanish table, and remove every `Strings.Current == Lang.Es` branch in favour of catalog keys.
 - Ship the installer in the six languages, with the language dialog on every run and seven translated `[CustomMessages]` per language.
 - Add `scripts/check-i18n.ps1` and matching xUnit tests that fail on a missing key, an empty value, a mismatched `{0}` placeholder, a dead key, a hardcoded XAML literal or an installer language without its messages.
+- Add a first-run onboarding wizard and an animated tray pinning guide, with a direct link to the Windows 10 tray icon list from the pin popup. The pin tip now uses the suite checkbox and primary-button styling, and the taskbar placeholder boxes are gone.
+- Coordinate stacked notifications so permission prompts no longer overlap, and show live download and upload speeds in the compact traffic widget. Simulated status now appears only while protection is active.
+- Add a confirmed restore-defaults action in Settings, group the System section, make rule deletion look destructive, harden the global shortcut fields and label every toggle for screen readers. Restore the logon-first startup defaults and keep the manual-launch rule pinned.
+- Repaint the light theme in cyan, add accent tints and redraw the theme cards with them, make semantic colors theme-aware on every surface, and paint the traffic graph and amber speed meter from the theme palette. Fix a cross-thread crash in the theme paint subscription and guard badge contrast on every face.
+- Replace the titlebar update text with a fixed icon button shared with CyberManager, and add version badges to the floating update notice.
+- Add a hybrid GitHub Star action to the About and Help menus, with an explicit string key for its status.
+- Refresh both READMEs with bilingual screenshots of Traffic Monitor, Connections Log and the tray menu, a featured desktop preview, website galleries and translation contribution guidance. Clarify the Spanish antivirus note and add GitHub Sponsors, Dogecoin and spaced crypto icons to the donation table.
+- Publish `SHA256SUMS.txt` with every release, explain occasional antivirus flags in the release notes and align the winget manifest license with `GPL-3.0-only`.
 
 ### 🇪🇸 Español
 
-- Distribuye la interfaz en inglés, español, alemán, francés, italiano y portugués de Brasil. Cada idioma es un catálogo JSON en `src/CyberWall.Common/I18n/Locales/` con las mismas 648 claves, y `Languages.cs` es la única lista de idiomas: el runtime, el selector de Configuración, el asistente de primer arranque, los nombres de país y el instalador la leen de ahí.
+- Distribuye la interfaz en inglés, español, alemán, francés, italiano y portugués de Brasil. Cada idioma es un catálogo JSON en `src/CyberWall.Common/I18n/Locales/` con las mismas 669 claves, y `Languages.cs` es la única lista de idiomas: el runtime, el selector de Configuración, el asistente de primer arranque, los nombres de país y el instalador la leen de ahí.
 - Sustituye cada valor literal de `Text`, `Content`, `Header` y `ToolTip` en XAML por un enlace al catálogo, de modo que cambiar el idioma refresca ventanas, diálogos y avisos abiertos sin reiniciar; solo quedan literales los números, los glifos y los nombres de marca.
 - Deriva los nombres de país localizados de `RegionInfo` bajo la cultura de destino en lugar de una tabla escrita a mano en español, y elimina cada rama `Strings.Current == Lang.Es` en favor de claves del catálogo.
 - Distribuye el instalador en los seis idiomas, con el diálogo de idioma en cada ejecución y siete `[CustomMessages]` traducidos por idioma.
 - Añade `scripts/check-i18n.ps1` y pruebas xUnit equivalentes que fallan si falta una clave, si un valor está vacío, si un marcador `{0}` no coincide, si sobra una clave, si queda un literal en XAML o si un idioma del instalador no tiene sus mensajes.
+- Añade un asistente de primer arranque y una guía animada para fijar el icono en la bandeja, con acceso directo a la lista de iconos de Windows 10 desde el aviso. El aviso usa ahora el estilo de casilla y botón principal de la suite, y desaparecen las cajas de la barra de tareas.
+- Coordina el apilado de notificaciones para que los avisos de permisos dejen de solaparse, y muestra velocidades de descarga y subida en vivo en el widget compacto de tráfico. El estado simulado aparece solo mientras la protección está activa.
+- Añade en Configuración una acción confirmada para restaurar valores por defecto, agrupa la sección de Sistema, hace que eliminar reglas parezca una acción destructiva, refuerza los campos de atajos globales y etiqueta cada interruptor para lectores de pantalla. Recupera el arranque inicial en el inicio de sesión y mantiene fija la regla de lanzamiento manual.
+- Pinta el tema claro en cian, añade tintes de acento y redibuja las tarjetas de tema con ellos, hace que los colores semánticos respeten el tema en todas las superficies, y toma la gráfica de tráfico y el medidor ámbar de la paleta del tema. Corrige un bloqueo entre hilos en la suscripción al tema y protege el contraste de los badges en todas las caras.
+- Sustituye el texto de actualización de la barra por un botón de icono fijo compartido con CyberManager, y añade insignias de versión al aviso flotante de actualización.
+- Añade una acción híbrida de GitHub Star en los menús Acerca de y Ayuda, con una clave explícita para su estado.
+- Actualiza ambos README con capturas bilingües de Monitor de tráfico, Registro de conexiones y el menú de bandeja, una vista previa destacada, galerías del sitio web y guías para contribuir traducciones. Clarifica la nota antivirus en español y añade GitHub Sponsors, Dogecoin e iconos criptográficos espaciados a la tabla de donaciones.
+- Publica `SHA256SUMS.txt` con cada release, explica los avisos ocasionales de antivirus en las notas y alinea la licencia de los manifiestos winget con `GPL-3.0-only`.
 
 ## [2.5.5] - 2026-11-24
 
