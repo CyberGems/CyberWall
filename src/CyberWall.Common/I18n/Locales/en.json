@@ -311,6 +311,7 @@
   "UpdateCheckErrorTitle": "Could not check for updates",
   "UpToDate": "You're up to date on {0}",
   "UpdateAvailable": "Update {0} available",
+  "UpdateAvailableTitleBar": "Update available: v{0}",
   "UpdateAvailableTitle": "Update available",
   "UpdateViewGitHub": "View on GitHub",
   "UpdateSkipVersion": "Skip version",

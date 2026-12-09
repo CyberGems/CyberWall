@@ -1180,65 +1180,50 @@ public partial class MainWindow : Window
             UpdateAvailableBtn.Visibility = hasUpdate ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        if (hasUpdate && UpdateBtnText != null && UpdateAvailableBtn != null)
+        if (hasUpdate && UpdateAvailableBtn != null)
         {
-            UpdateBtnText.Text = Strings.T("Update");
             var versionLabel = _activeUpdateResult?.LatestVersionLabel;
             if (string.IsNullOrEmpty(versionLabel))
             {
                 var n = _notifications.All.FirstOrDefault(x => x.Kind == AppNotificationKind.UpdateAvailable);
                 versionLabel = n?.Detail;
             }
+            // One catalog key renders the whole sentence, and the same string is the tooltip,
+            // the accessible name and the shortcut chip, so the three can never drift apart.
             var announcement = !string.IsNullOrEmpty(versionLabel)
-                ? Strings.T("UpdateAvailable", versionLabel)
-                : Strings.T("UpdateActionTooltip");
+                ? Strings.T("UpdateAvailableTitleBar", versionLabel)
+                : Strings.T("UpdateAvailableTitle");
             UpdateAvailableBtn.ToolTip = HotkeyToolTipContent.WithShortcut(announcement, KeyboardShortcuts.Update);
             AutomationProperties.SetName(UpdateAvailableBtn, announcement);
             AutomationProperties.SetAcceleratorKey(UpdateAvailableBtn, KeyboardShortcuts.Update);
         }
     }
 
-    private void UpdateAvailableBtn_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    private void UpdateAvailableBtn_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) =>
+        AnimateUpdateArrow(1.1);
+
+    private void UpdateAvailableBtn_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) =>
+        AnimateUpdateArrow(1.0);
+
+    /// <summary>
+    /// The whole hover answer is a small zoom on the glyph, the suite's language for this control.
+    /// Animating the ScaleTransform instead of the layout keeps the button's box, and therefore
+    /// its neighbours, exactly where they were.
+    /// </summary>
+    private void AnimateUpdateArrow(double scale)
     {
-        if (UpdateBtnBorder == null || UpdateTextWrapper == null || UpdateBtnText == null) return;
+        if (UpdateBtnArrow?.RenderTransform is not ScaleTransform transform) return;
 
-        UpdateBtnBorder.Background = (Brush)FindResource("SelectionBgBrush");
-        UpdateBtnBorder.BorderBrush = (Brush)FindResource("BorderLightBrush");
-
-        UpdateBtnText.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-        double targetWidth = Math.Ceiling(UpdateBtnText.DesiredSize.Width) + 17;
-
-        var widthAnim = new DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(200))
+        if (!SystemParameters.ClientAreaAnimation)
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        UpdateTextWrapper.BeginAnimation(FrameworkElement.WidthProperty, widthAnim);
+            transform.ScaleX = scale;
+            transform.ScaleY = scale;
+            return;
+        }
 
-        var opacityAnim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        UpdateTextWrapper.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
-    }
-
-    private void UpdateAvailableBtn_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
-    {
-        if (UpdateBtnBorder == null || UpdateTextWrapper == null) return;
-
-        UpdateBtnBorder.Background = (Brush)FindResource("CardSecondaryBrush");
-        UpdateBtnBorder.BorderBrush = (Brush)FindResource("BorderBrush");
-
-        var widthAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        UpdateTextWrapper.BeginAnimation(FrameworkElement.WidthProperty, widthAnim);
-
-        var opacityAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(140))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        UpdateTextWrapper.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        transform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+        transform.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
     }
 
     private void UpdateAvailableBtn_Click(object sender, RoutedEventArgs e) => OpenUpdateFromNotification();

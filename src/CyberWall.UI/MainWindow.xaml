@@ -596,27 +596,7 @@
             </Setter>
         </Style>
 
-        <!-- Update Available Action Button Style -->
-        <Style x:Key="UpdateActionButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
-            <Setter Property="ToolTipService.BetweenShowDelay" Value="0"/>
-            <Setter Property="ToolTipService.ShowDuration" Value="2500"/>
-            <Setter Property="ToolTipService.Placement" Value="Bottom"/>
-            <Setter Property="ToolTipService.VerticalOffset" Value="4"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <ContentPresenter/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
+        <!-- Master Hero Toggle Switch -->
         <!-- Master Hero Toggle Switch -->
         <Style x:Key="MasterToggleSwitch" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
@@ -1012,17 +992,16 @@
 
                     <!-- Right: Window Controls, Notifications, Settings, About -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="UpdateAvailableBtn" Style="{StaticResource UpdateActionButtonStyle}" Visibility="Collapsed" Margin="0,0,8,0" Click="UpdateAvailableBtn_Click" MouseEnter="UpdateAvailableBtn_MouseEnter" MouseLeave="UpdateAvailableBtn_MouseLeave">
-                            <Border x:Name="UpdateBtnBorder" Height="32" CornerRadius="16" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid x:Name="UpdateTextWrapper" Width="0" Opacity="0" ClipToBounds="True">
-                                        <TextBlock x:Name="UpdateBtnText" Text="{Binding [Refresh], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,5,0"/>
-                                    </Grid>
-                                    <Border Width="30" Height="30" Background="Transparent" SnapsToDevicePixels="True">
-                                        <Path x:Name="UpdateBtnArrow" Data="M 11 3.5 L 11 14.5 M 6.5 10 L 11 14.5 L 15.5 10" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="11" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
+                        <Button x:Name="UpdateAvailableBtn" Style="{StaticResource TitleBarIconButton}" Visibility="Collapsed" Click="UpdateAvailableBtn_Click" MouseEnter="UpdateAvailableBtn_MouseEnter" MouseLeave="UpdateAvailableBtn_MouseLeave"
+                                AutomationProperties.AutomationId="UpdateAvailableButton">
+                            <!-- A single square icon button at the cluster's 36px size. It never
+                                 expands a label: the version lives in the tooltip and the
+                                 accessible name only. -->
+                            <Path x:Name="UpdateBtnArrow" Data="M 11 3.5 L 11 14.5 M 6.5 10 L 11 14.5 L 15.5 10" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="16" Height="17" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path.RenderTransform>
+                                    <ScaleTransform x:Name="UpdateBtnScale" ScaleX="1" ScaleY="1"/>
+                                </Path.RenderTransform>
+                            </Path>
                         </Button>
                         <Button x:Name="NotifBtn" Style="{StaticResource TitleBarIconButton}" Margin="0,0,8,0" Click="Notifications_Click">
                             <Grid MinWidth="22" Height="22">

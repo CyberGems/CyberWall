@@ -311,6 +311,7 @@
   "UpdateCheckErrorTitle": "Updates konnten nicht geprüft werden",
   "UpToDate": "Du bist auf dem Stand von {0}",
   "UpdateAvailable": "Update {0} verfügbar",
+  "UpdateAvailableTitleBar": "Update verfügbar: v{0}",
   "UpdateAvailableTitle": "Update verfügbar",
   "UpdateViewGitHub": "Auf GitHub anzeigen",
   "UpdateSkipVersion": "Version überspringen",

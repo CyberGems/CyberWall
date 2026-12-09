@@ -311,6 +311,7 @@
   "UpdateCheckErrorTitle": "No se pudieron buscar actualizaciones",
   "UpToDate": "Estás al día con la versión {0}",
   "UpdateAvailable": "Actualización {0} disponible",
+  "UpdateAvailableTitleBar": "Actualización disponible: v{0}",
   "UpdateAvailableTitle": "Actualización disponible",
   "UpdateViewGitHub": "Ver en GitHub",
   "UpdateSkipVersion": "Omitir versión",
