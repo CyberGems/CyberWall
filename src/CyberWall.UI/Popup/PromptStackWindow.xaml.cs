@@ -165,7 +165,7 @@ public partial class PromptStackWindow : Window
         }
     }
 
-    public void RecalculateLayoutAndPosition()
+    public void RecalculateLayoutAndPosition(double maxWindowHeight = double.PositiveInfinity)
     {
         if (_cards.Count <= MaxVisibleCards)
         {
@@ -189,12 +189,13 @@ public partial class PromptStackWindow : Window
         }
 
         SizeToContent = SizeToContent.Height;
+        PopupWindowHelper.LimitCardViewport(this, CardsScrollViewer, maxWindowHeight);
         UpdateLayout();
 
         var settings = App.Settings;
         var pos = settings?.NotificationPosition ?? PopupPosition.BottomRight;
         var mon = settings?.NotificationMonitor ?? -1;
-        PopupWindowHelper.PositionWindow(this, pos, mon, explicitStackIndex: 0);
+        PopupWindowHelper.PositionWindow(this, pos, mon, explicitStackIndex: IsPreview ? 0 : null);
     }
 
     private void TickCountdown()

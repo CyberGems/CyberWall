@@ -9,6 +9,11 @@ namespace CyberWall.UI.Services;
 
 public static class PopupWindowHelper
 {
+    private sealed record PopupPlacement(Screen Screen, PopupPosition Position);
+    private static readonly Dictionary<Window, PopupPlacement> Placements = new();
+    private static bool _arranging;
+    private static bool _arrangeQueued;
+
     private const int WS_EX_TOOLWINDOW = 0x80;
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private const int GWL_EXSTYLE = -20;
@@ -78,11 +83,29 @@ public static class PopupWindowHelper
 
     public static void PositionWindow(Window window, PopupPosition position, int monitorIndex = -1, int? explicitStackIndex = null)
     {
+        if (_arranging) return;
         var screens = GetSortedScreens();
         var screen = (monitorIndex >= 0 && monitorIndex < screens.Length)
             ? screens[monitorIndex]
             : (Screen.FromPoint(Cursor.Position) ?? screens.FirstOrDefault());
         if (screen == null) return;
+
+        if (!explicitStackIndex.HasValue && IsNotificationWindow(window))
+        {
+            if (!Placements.ContainsKey(window))
+            {
+                window.SizeChanged += (_, _) => QueueNotificationLayout(window);
+                window.IsVisibleChanged += (_, _) => QueueNotificationLayout(window);
+                window.Closed += (_, _) =>
+                {
+                    Placements.Remove(window);
+                    QueueNotificationLayout(window);
+                };
+            }
+            Placements[window] = new PopupPlacement(screen, position);
+            ArrangeNotifications(window);
+            return;
+        }
 
         var phys = screen.WorkingArea;
         var (scaleX, scaleY) = GetMonitorScale(screen);
@@ -111,6 +134,105 @@ public static class PopupWindowHelper
         var (preLeftPx, preTopPx) = ComputeTargetPhysicalOrigin(phys, prePhysW, prePhysH, scaleX, scaleY, position, preStackOffsetPx);
 
         ApplyPreShowLogicalPosition(window, preLeftPx, preTopPx);
+    }
+
+    private static bool IsNotificationWindow(Window window) => window is
+        PromptStackWindow { IsPreview: false } or AppInfoToast or FirstActivityToast or AutoBlockToast;
+
+    private static void QueueNotificationLayout(Window window)
+    {
+        if (_arranging || _arrangeQueued || window.Dispatcher.HasShutdownStarted) return;
+        _arrangeQueued = true;
+        window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+        {
+            _arrangeQueued = false;
+            ArrangeNotifications();
+        }));
+    }
+
+    internal static void LimitCardViewport(Window window, System.Windows.Controls.ScrollViewer viewport, double maxWindowHeight)
+    {
+        if (double.IsPositiveInfinity(maxWindowHeight)) return;
+        window.Measure(new System.Windows.Size(window.Width, double.PositiveInfinity));
+        var chromeHeight = window.DesiredSize.Height - viewport.DesiredSize.Height;
+        viewport.MaxHeight = Math.Min(viewport.MaxHeight, Math.Max(1, maxWindowHeight - chromeHeight));
+        viewport.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto;
+    }
+
+    private static void ArrangeNotifications(Window? pending = null)
+    {
+        if (_arranging) return;
+        _arranging = true;
+        try
+        {
+            var groups = Placements
+                .Where(entry => entry.Key.IsVisible || entry.Key == pending)
+                .GroupBy(entry => (entry.Value.Screen.DeviceName, entry.Value.Position))
+                .ToArray();
+            foreach (var group in groups)
+            {
+                // Permission requests keep the anchor; informational alerts follow them.
+                // Reflow the whole group, so arrival order, growth and closing cannot leave collisions.
+                var windows = group.OrderBy(entry => entry.Key is PromptStackWindow ? 0 : 1)
+                    .Select(entry => entry.Key).ToArray();
+                var screen = group.First().Value.Screen;
+                var (scaleX, scaleY) = GetMonitorScale(screen);
+                int gapPx = (int)Math.Round(-14 * scaleY);
+                var sizes = new List<(int WidthPx, int HeightPx)>();
+                foreach (var popup in windows)
+                {
+                    var hwnd = new WindowInteropHelper(popup).Handle;
+                    if (hwnd != IntPtr.Zero) EnsureWindowOnMonitorContext(popup, hwnd, screen);
+                    if (popup is PromptStackWindow prompts) prompts.RecalculateLayoutAndPosition();
+                    if (popup is AppInfoToast info) info.RecalculateLayoutAndPosition();
+                    sizes.Add(GetPhysicalWindowSize(popup, hwnd, scaleX, scaleY));
+                }
+
+                int availableHeight = screen.WorkingArea.Height - (int)Math.Round(16 * scaleY);
+                int totalHeight = sizes.Sum(size => size.HeightPx) + gapPx * (windows.Length - 1);
+                if (totalHeight > availableHeight)
+                {
+                    int flexibleCount = windows.Count(w => w is PromptStackWindow or AppInfoToast);
+                    int fixedHeight = windows.Select((w, i) => w is PromptStackWindow or AppInfoToast ? 0 : sizes[i].HeightPx).Sum();
+                    double heightLimit = flexibleCount == 0 ? double.PositiveInfinity :
+                        Math.Max(1, (availableHeight - fixedHeight - gapPx * (windows.Length - 1)) / (flexibleCount * scaleY));
+                    for (int i = 0; i < windows.Length; i++)
+                    {
+                        if (windows[i] is PromptStackWindow prompts) prompts.RecalculateLayoutAndPosition(heightLimit);
+                        if (windows[i] is AppInfoToast info) info.RecalculateLayoutAndPosition(heightLimit);
+                        sizes[i] = GetPhysicalWindowSize(windows[i], new WindowInteropHelper(windows[i]).Handle, scaleX, scaleY);
+                    }
+                }
+
+                var origins = ComputeNotificationOrigins(screen.WorkingArea, sizes, scaleX, scaleY, group.Key.Position);
+                for (int i = 0; i < windows.Length; i++)
+                {
+                    var hwnd = new WindowInteropHelper(windows[i]).Handle;
+                    if (hwnd != IntPtr.Zero) MoveWindowPhysical(hwnd, origins[i].LeftPx, origins[i].TopPx);
+                    else ApplyPreShowLogicalPosition(windows[i], origins[i].LeftPx, origins[i].TopPx);
+                }
+            }
+        }
+        finally { _arranging = false; }
+    }
+
+    internal static (int LeftPx, int TopPx)[] ComputeNotificationOrigins(
+        System.Drawing.Rectangle workArea, IReadOnlyList<(int WidthPx, int HeightPx)> sizes,
+        double scaleX, double scaleY, PopupPosition position)
+    {
+        int gapPx = (int)Math.Round(-14 * scaleY);
+        int totalHeight = sizes.Sum(size => size.HeightPx) + gapPx * Math.Max(0, sizes.Count - 1);
+        var (_, groupTop) = ComputeTargetPhysicalOrigin(workArea, 0, totalHeight, scaleX, scaleY, position, 0);
+        bool bottom = position is PopupPosition.BottomLeft or PopupPosition.BottomCenter or PopupPosition.BottomRight;
+        var result = new (int LeftPx, int TopPx)[sizes.Count];
+        int offset = 0;
+        for (int i = 0; i < sizes.Count; i++)
+        {
+            var (left, _) = ComputeTargetPhysicalOrigin(workArea, sizes[i].WidthPx, sizes[i].HeightPx, scaleX, scaleY, position, 0);
+            result[i] = (left, bottom ? groupTop + totalHeight - offset - sizes[i].HeightPx : groupTop + offset);
+            offset += sizes[i].HeightPx + gapPx;
+        }
+        return result;
     }
 
     internal static (int LeftPx, int TopPx) ComputeTargetPhysicalOrigin(

@@ -523,7 +523,7 @@ public partial class AppInfoToast : Window
         }
     }
 
-    public void RecalculateLayoutAndPosition()
+    public void RecalculateLayoutAndPosition(double maxWindowHeight = double.PositiveInfinity)
     {
         if (_items.Count <= MaxVisibleCards)
         {
@@ -547,6 +547,7 @@ public partial class AppInfoToast : Window
         }
 
         SizeToContent = SizeToContent.Height;
+        PopupWindowHelper.LimitCardViewport(this, CardsScrollViewer, maxWindowHeight);
         UpdateLayout();
         PopupWindowHelper.PositionWindow(this, App.Settings.NotificationPosition, App.Settings.NotificationMonitor);
     }
