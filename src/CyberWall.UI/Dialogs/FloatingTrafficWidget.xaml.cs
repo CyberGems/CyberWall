@@ -178,6 +178,7 @@ public partial class FloatingTrafficWidget : Window
         DownRow.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
         RowDivider.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
         UpRow.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
+        CompactSpeeds.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
 
         // In compact mode, the live graph is the focal element and is always visible
         GraphSection.Visibility = (_compactMode || App.Settings.TrafficWidgetShowGraph) ? Visibility.Visible : Visibility.Collapsed;
