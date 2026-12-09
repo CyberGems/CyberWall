@@ -338,8 +338,6 @@
   "UpdateCheckResponseError": "Unerwartete Antwort vom Update-Server.",
   "UpdateCheckTimeout": "Zeitüberschreitung bei der Update-Prüfung.",
   "UpdateOpenFolderFailed": "Der Downloadordner konnte nicht geöffnet werden.",
-  "Update": "Aktualisieren",
-  "UpdateActionTooltip": "Das verfügbare Update ansehen",
   "VisitWebsite": "CyberGems-Website besuchen",
   "ViewGitHub": "Projekt auf GitHub ansehen",
   "ReportIssue": "Einen Fehler melden oder ein Problem eröffnen",

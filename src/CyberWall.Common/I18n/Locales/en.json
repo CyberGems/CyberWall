@@ -338,8 +338,6 @@
   "UpdateCheckResponseError": "Unexpected response from the update server.",
   "UpdateCheckTimeout": "The update check timed out.",
   "UpdateOpenFolderFailed": "Could not open the download folder.",
-  "Update": "Update",
-  "UpdateActionTooltip": "View the available update",
   "VisitWebsite": "Visit CyberGems website",
   "ViewGitHub": "View project on GitHub",
   "ReportIssue": "Report a bug or open an issue",

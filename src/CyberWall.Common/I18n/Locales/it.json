@@ -338,8 +338,6 @@
   "UpdateCheckResponseError": "Risposta inattesa dal server degli aggiornamenti.",
   "UpdateCheckTimeout": "Timeout durante il controllo degli aggiornamenti.",
   "UpdateOpenFolderFailed": "Impossibile aprire la cartella dei download.",
-  "Update": "Aggiorna",
-  "UpdateActionTooltip": "Vedi l'aggiornamento disponibile",
   "VisitWebsite": "Visita il sito CyberGems",
   "ViewGitHub": "Vedi il progetto su GitHub",
   "ReportIssue": "Segnala un bug o apri una segnalazione",

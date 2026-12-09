@@ -338,8 +338,6 @@
   "UpdateCheckResponseError": "O servidor de atualizações retornou uma resposta inesperada.",
   "UpdateCheckTimeout": "A verificação de atualizações expirou.",
   "UpdateOpenFolderFailed": "Não foi possível abrir a pasta de download.",
-  "Update": "Atualizar",
-  "UpdateActionTooltip": "Ver a atualização disponível",
   "VisitWebsite": "Visitar o site da CyberGems",
   "ViewGitHub": "Ver o projeto no GitHub",
   "ReportIssue": "Relatar um bug ou abrir um problema",
