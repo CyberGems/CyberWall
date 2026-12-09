@@ -1851,10 +1851,10 @@ public partial class MainWindow : Window
             StatusDot.Fill = (Brush)FindResource(on ? "BadgeAllowFgBrush" : "BadgeBlockFgBrush");
             ModeBox.IsEnabled = on;
             _trafficWidget?.SetFirewallState(on, _svc.Mode);
-            var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");
-            if (!on) StatusText.Text = Strings.T("StatusDisabled") + simSuffix;
+            if (!on) StatusText.Text = Strings.T("StatusDisabled");
             else
             {
+                var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");
                 var statusKey = _svc.Mode switch
                 {
                     FirewallMode.BlockAll => "StatusEnabledBlock",

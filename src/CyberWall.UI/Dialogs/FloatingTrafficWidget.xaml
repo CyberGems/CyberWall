@@ -278,9 +278,29 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Margin="0,0,0,5"
+                    <Grid x:Name="CompactSpeeds" Grid.Row="0" Margin="0,0,0,7" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="↓" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Text, ElementName=DownValueText}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TrafficDownBrush}"
+                                       AutomationProperties.Name="{Binding [LegendDownload], Source={x:Static i18n:Loc.Instance}}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="↑" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TrafficUploadBrush}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Text, ElementName=UpValueText}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TrafficUploadBrush}"
+                                       AutomationProperties.Name="{Binding [LegendUpload], Source={x:Static i18n:Loc.Instance}}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,5"
                           ToolTipService.InitialShowDelay="300"
                           ToolTipService.BetweenShowDelay="0"
                           ToolTipService.ShowDuration="20000"
@@ -294,7 +314,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <ctrl:TrafficGraphControl x:Name="WidgetTrafficGraph" Grid.Row="1"
+                    <ctrl:TrafficGraphControl x:Name="WidgetTrafficGraph" Grid.Row="2"
                                               ThemePaintColors="True"
                                               Height="62"
                                               MaxSamples="60"
