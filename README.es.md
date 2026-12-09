@@ -129,7 +129,7 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
 - **Motor de tema visual (`ThemeCard`)**: tarjetas visuales interactivas con vistas previas en vivo y cambio instantáneo:
   - **CyberWall**: obsidiana y azul marino profundos con acentos de cian neón eléctrico y esmeralda.
   - **Gris**: carbón refinado y pizarra neutra con acentos índigo vibrantes.
-  - **Claro**: pizarra nítida y blanco puro con acentos azul real.
+  - **Claro**: pizarra nítida y blanco puro con acentos cian.
 - **Selección de adaptador de red**: Monitorea el tráfico en modo **Automático** o fija un adaptador de red específico desde Configuración, el gráfico del encabezado, el Monitor de tráfico y el Widget flotante.
 - **Chrome nativo de Windows 11**: esquinas redondeadas DWM puras con buffers de suavizado de subpíxeles, barra de título personalizada, iconos de navegación renovados y cuadrícula de posicionamiento multi-monitor.
 - **Pestañas integradas de Notificaciones y Acerca de**: Centro de notificaciones integrado con ordenación por Fecha, Tipo o Aplicación, descarte individual de tarjetas al pasar el cursor y pausas temporizadas de avisos flotantes (1, 6, 12 o 24 horas, o hasta que los reactives), junto con una pestaña Acerca de que busca actualizaciones, indica si hay una disponible y muestra la barra de la suite CyberGems.

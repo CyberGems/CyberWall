@@ -129,7 +129,7 @@ Here is how CyberWall protects your computer against real-world threats in plain
 - **Visual Theme Engine (`ThemeCard`)**: Interactive visual cards with live UI previews and instant switching:
   - **CyberWall**: Deep obsidian/navy with electric neon cyan and emerald accents.
   - **Gray**: Refined charcoal and neutral slate with vibrant indigo accents.
-  - **Light**: Crisp slate and pure white with royal blue accents.
+  - **Light**: Crisp slate and pure white with cyan accents.
 - **Network Adapter Selection**: Monitor **Automatic** active traffic or pin a specific network interface across Settings, the Firewall header graph, Traffic Monitor, and the Floating Traffic Widget.
 - **Native Windows 11 Chrome**: Pure DWM-rounded corners with subpixel anti-aliasing buffers, custom title bar, redesigned navigation icons, and multi-monitor positioning grid.
 - **Embedded Notifications & About Tabs**: Integrated Notification Center with Date/Type/App sorting, hover card dismiss, and timed floating-alert pauses (1, 6, 12 or 24 hours, or until you turn them back on), alongside an About tab that checks for updates, reports availability, and displays the CyberGems suite bar.
