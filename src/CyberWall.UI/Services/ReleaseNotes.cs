@@ -7,7 +7,7 @@ namespace CyberWall.UI.Services;
 
 internal static class ReleaseNotes
 {
-    internal static string[] Peek(string? body, Lang language)
+    internal static string[] Highlights(string? body, Lang language)
     {
         if (string.IsNullOrWhiteSpace(body)) return [];
 
@@ -44,7 +44,7 @@ internal static class ReleaseNotes
             else if (raw.Length - raw.TrimStart().Length <= 1) topLevel.Add(text);
             else nested.Add(text);
         }
-        return (topLevel.Count > 0 ? topLevel : nested.Count > 0 ? nested : paragraphs).Distinct().Take(4).ToArray();
+        return (topLevel.Count > 0 ? topLevel : nested.Count > 0 ? nested : paragraphs).Distinct().ToArray();
     }
 
     private static Match? FindBlock(string body, string details, RegexOptions html, string? titlePattern)
