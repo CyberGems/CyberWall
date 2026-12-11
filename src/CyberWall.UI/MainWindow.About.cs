@@ -28,8 +28,10 @@ public partial class MainWindow
             Width = Math.Min(560, Math.Max(1, area.Width - 32)),
             MaxHeight = Math.Max(1, area.Height - 32)
         };
+        dialog.Activated += (_, _) => _updateNotice?.EnsureAboveAbout();
         dialog.Loaded += (_, _) =>
         {
+            _updateNotice?.EnsureAboveAbout();
             dialog.Left = Math.Clamp(dialog.Left, area.Left + 16, area.Right - dialog.ActualWidth - 16);
             dialog.Top = Math.Clamp(dialog.Top, area.Top + 16, area.Bottom - dialog.ActualHeight - 16);
         };
