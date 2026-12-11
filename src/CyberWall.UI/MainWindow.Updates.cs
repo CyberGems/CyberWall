@@ -122,8 +122,8 @@ public partial class MainWindow
 
         RecordUpdateResult(result, manual: true);
         if (TryOpenPendingUpdate()) return;
-        OpenAbout();
-        AboutTabContent.ApplyCheckResult(result);
+        ShowMainWindow();
+        ShowAboutDialog(result: result);
     }
 
     private void ShowUpdateNotice(bool activate)

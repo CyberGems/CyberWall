@@ -53,14 +53,14 @@ public class ViewsSmokeTests
             Strings.Current = Languages.English;
             var view = new AboutView();
             view.RefreshLanguage();
-            Assert.False(string.IsNullOrWhiteSpace(view.AboutTitleText.Text));
-            var enTitle = view.AboutTitleText.Text;
+            Assert.False(string.IsNullOrWhiteSpace(view.AboutVersionText.Text));
+            var enTitle = view.AboutVersionText.Text;
             var enDiagTip = Assert.IsType<string>(view.AboutFooterDiagBtn.ToolTip);
             Assert.False(string.IsNullOrWhiteSpace(enDiagTip));
 
             Strings.Current = Languages.Spanish;
             view.RefreshLanguage();
-            Assert.NotEqual(enTitle, view.AboutTitleText.Text);
+            Assert.NotEqual(enTitle, view.AboutVersionText.Text);
             Assert.NotEqual(enDiagTip, Assert.IsType<string>(view.AboutFooterDiagBtn.ToolTip));
         });
     }
