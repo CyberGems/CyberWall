@@ -33,14 +33,15 @@ public partial class AboutView : UserControl
     private const string WikiUrl = "https://github.com/CyberGems/CyberWall/wiki";
     private const string DonateUrl = "https://github.com/CyberGems/CyberWall#%EF%B8%8F-donate";
 
-    private readonly AppSettings _settings;
+    private AppSettings _settings;
+    internal AppSettings Settings { set => _settings = value; }
     private readonly IReadOnlyList<SuiteApp> _suiteApps = SuiteCatalog.Pick(5);
     private bool _isChecking;
     private InlineUpdateState _inlineState;
     private UpdateCheckResult? _lastResult;
     private DispatcherTimer? _diagTipTimer;
 
-    public event EventHandler? BackRequested;
+    public event EventHandler? CloseRequested;
     internal Func<Task<UpdateCheckResult>>? CheckForUpdates { get; set; }
 
     public AboutView()
@@ -78,20 +79,16 @@ public partial class AboutView : UserControl
 
     public void RefreshLanguage()
     {
-        AboutTitleText.Text = Strings.T("AboutTitle");
         var currentVerLabel = UpdateService.GetCurrentVersionLabel();
         AboutVersionText.Text = Strings.T("VersionLabel", currentVerLabel);
         AboutDescriptionText.Text = Strings.T("AboutDescription");
 
-        BackBtnText.Text = Strings.T("Back");
-        AutomationProperties.SetName(BackBtn, Strings.T("Back"));
 
         SuiteSectionLbl.Text = Strings.T("MoreAppsFromCyberGems");
         SuiteMoreBtn.Content = Strings.T("SeeMoreApps");
         RefreshSuiteApps();
 
         UpdatesSectionLbl.Text = Strings.T("UpdatesMaintenance");
-        CheckUpdateTitleLbl.Text = Strings.T("CheckUpdates");
         CheckUpdateDescLbl.Text = Strings.T("CheckUpdatesDesc");
         if (!_isChecking)
         {
@@ -169,7 +166,7 @@ public partial class AboutView : UserControl
 
     private Window? OwnerWindow => Window.GetWindow(this) ?? WpfApplication.Current.MainWindow;
 
-    private void BackBtn_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke(this, EventArgs.Empty);
 
     private void SuiteMoreBtn_Click(object sender, RoutedEventArgs e) => OpenUrl("https://cybergems.org/#apps");
 

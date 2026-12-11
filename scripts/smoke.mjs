@@ -210,3 +210,17 @@ if (!onboardingDialog.includes('OnboardingWindow') || !mainWindow.includes('Onbo
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+
+// Every shell entry point must open About without replacing the current view.
+const aboutShell = fs.readFileSync('src/CyberWall.UI/MainWindow.About.cs', 'utf8');
+const mainXaml = fs.readFileSync('src/CyberWall.UI/MainWindow.xaml', 'utf8');
+const updates = fs.readFileSync('src/CyberWall.UI/MainWindow.Updates.cs', 'utf8');
+if (mainXaml.includes('x:Name="AboutTabContent"') ||
+    !mainWindow.includes('ShowAboutDialog(checkUpdatesNow)') ||
+    !aboutShell.includes('dialog.ShowDialog()') || !aboutShell.includes('new ModalOutsideClick') ||
+    !aboutShell.includes('dialog.Loaded += (_, _) => dialog.AboutContent.CheckUpdatesNow()') ||
+    !updates.includes('ShowAboutDialog(result: result)')) {
+  console.error('SMOKE FAIL CyberWall modal About navigation or update routing missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall modal About, outside dismissal and update routing');

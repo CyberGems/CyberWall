@@ -2179,9 +2179,6 @@
             <!-- Tab 5: Settings (Preferences, Alerts & System Configuration) -->
             <views:SettingsView x:Name="SettingsTabContent" Visibility="Collapsed"/>
 
-            <!-- Tab 6: About (App Info, Updates & CyberGems Suite) -->
-            <views:AboutView x:Name="AboutTabContent" Visibility="Collapsed"/>
-
             <!-- Tab 7: Notifications (Alerts, Pending Decisions & Updates) -->
             <views:NotificationsView x:Name="NotificationsTabContent" Visibility="Collapsed"/>
         </Grid>

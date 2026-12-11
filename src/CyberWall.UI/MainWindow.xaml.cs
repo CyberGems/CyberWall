@@ -59,6 +59,12 @@ public partial class MainWindow : Window
 
     public void SelectTab(MainTab tab)
     {
+        if (tab == MainTab.About)
+        {
+            ShowAboutDialog();
+            return;
+        }
+
         CurrentTab = tab;
         _currentTabOrdinal = (int)tab;
 
@@ -72,7 +78,6 @@ public partial class MainWindow : Window
         ConnectionsLogTabContent.Visibility = tab == MainTab.ConnectionsLog ? Visibility.Visible : Visibility.Collapsed;
         StatisticsTabContent.Visibility = tab == MainTab.Statistics ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabContent.Visibility = tab == MainTab.Settings ? Visibility.Visible : Visibility.Collapsed;
-        AboutTabContent.Visibility = tab == MainTab.About ? Visibility.Visible : Visibility.Collapsed;
         NotificationsTabContent.Visibility = tab == MainTab.Notifications ? Visibility.Visible : Visibility.Collapsed;
 
         // Update Tab Icon highlights
@@ -119,11 +124,6 @@ public partial class MainWindow : Window
             SettingsTabContent.Activate();
         else
             SettingsTabContent.Deactivate();
-
-        if (tab == MainTab.About)
-            AboutTabContent.Activate();
-        else
-            AboutTabContent.Deactivate();
 
         if (tab == MainTab.Notifications)
         {
@@ -197,8 +197,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AboutTabContent.CheckForUpdates = CheckForUpdateFromAboutAsync;
-        AboutTabContent.BackRequested += (_, _) => SelectTab(_previousTab);
         NotificationsTabContent.BackRequested += (_, _) => SelectTab(_previousTab);
         SettingsTabContent.HotkeyChangeRequested += ApplyHotkeyChange;
 
@@ -560,7 +558,7 @@ public partial class MainWindow : Window
         ConnectionsLogTabContent?.RefreshLanguage();
         StatisticsTabContent?.RefreshLanguage();
         SettingsTabContent?.RefreshLanguage();
-        AboutTabContent?.RefreshLanguage();
+        _aboutWindow?.RefreshLanguage();
         NotificationsTabContent?.RefreshLanguage();
         ModeLbl.Text = Strings.T("Mode");
         SearchPlaceholder.Text = Strings.T("SearchPlaceholder");
@@ -920,10 +918,7 @@ public partial class MainWindow : Window
 
         if (inside)
         {
-            if (CurrentTab == MainTab.About)
-                SelectTab(_previousTab);
-            else
-                SelectTab(MainTab.About);
+            ShowAboutDialog();
         }
     }
 
@@ -2430,9 +2425,7 @@ public partial class MainWindow : Window
         if (checkUpdatesNow && TryOpenPendingUpdate()) return;
 
         ShowMainWindow();
-        SelectTab(MainTab.About);
-        if (checkUpdatesNow)
-            AboutTabContent?.CheckUpdatesNow();
+        ShowAboutDialog(checkUpdatesNow);
     }
 
     /// <summary>
@@ -2546,10 +2539,7 @@ public partial class MainWindow : Window
 
     private void About_Click(object sender, RoutedEventArgs e)
     {
-        if (CurrentTab == MainTab.About)
-            SelectTab(_previousTab);
-        else
-            OpenAbout(checkUpdatesNow: false);
+        OpenAbout(checkUpdatesNow: false);
     }
 
     private void MoreExit_Click(object sender, RoutedEventArgs e) => ExitApplication();
@@ -3291,13 +3281,6 @@ public partial class MainWindow : Window
         }
 
         if (Keyboard.FocusedElement is System.Windows.Controls.TextBox) return;
-
-        if (e.Key == System.Windows.Input.Key.Escape && CurrentTab == MainTab.About)
-        {
-            SelectTab(_previousTab);
-            e.Handled = true;
-            return;
-        }
 
         if (e.Key == System.Windows.Input.Key.Home)
         {
