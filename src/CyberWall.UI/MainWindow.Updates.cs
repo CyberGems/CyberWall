@@ -151,6 +151,7 @@ public partial class MainWindow
         int monitor = !activate && selectedMonitor >= 0 && selectedMonitor < screens.Length
             ? selectedMonitor : Array.FindIndex(screens, candidate => candidate.DeviceName == screen.DeviceName);
         _updateNotice.Present(monitor, App.Settings.NotificationPosition, activate);
+        if (_aboutWindow is { IsVisible: true }) _updateNotice.EnsureAboveAbout();
     }
 
     private void RenderUpdateNotice()

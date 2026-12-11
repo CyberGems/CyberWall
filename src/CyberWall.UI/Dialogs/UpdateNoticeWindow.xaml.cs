@@ -1,4 +1,7 @@
+using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -63,6 +66,26 @@ public partial class UpdateNoticeWindow : Window
             Activate();
             LaterButton.Focus();
         }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool EnableWindow(IntPtr hwnd, bool enabled);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
+
+    /// <summary>Keep this independent notice usable above About without taking its focus.</summary>
+    internal void EnsureAboveAbout()
+    {
+        if (!IsVisible) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        // ShowDialog disables existing thread windows, including an already-open notice.
+        // Re-enable only the notice; About's owner remains modal and disabled.
+        EnableWindow(hwnd, true);
+        const uint noMoveNoSizeNoActivate = 0x0002 | 0x0001 | 0x0010;
+        if (!SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, noMoveNoSizeNoActivate))
+            Debug.WriteLine($"Could not raise the update notice above About: {Marshal.GetLastWin32Error()}");
     }
 
     private void PositionAtMonitorEdge()

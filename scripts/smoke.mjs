@@ -224,3 +224,10 @@ if (mainXaml.includes('x:Name="AboutTabContent"') ||
   process.exit(1);
 }
 console.log('SMOKE PASS CyberWall modal About, outside dismissal and update routing');
+
+if (!aboutShell.includes('dialog.Activated += (_, _) => _updateNotice?.EnsureAboveAbout()') ||
+    !updates.includes('if (_aboutWindow is { IsVisible: true }) _updateNotice.EnsureAboveAbout()')) {
+  console.error('SMOKE FAIL CyberWall update notices must remain above About');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall update notice modal layering');
