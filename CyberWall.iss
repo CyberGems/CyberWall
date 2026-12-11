@@ -102,9 +102,19 @@ Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:Option
 [Files]
 Source: ".\publish-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; Builds before 2.6.0 created a CyberWall folder holding the app link and an
+; uninstall link. The current script writes a single root shortcut, so without
+; this the old folder survives the upgrade and the app appears twice. The folder
+; name is ours, so it goes whole.
+Type: filesandordirs; Name: "{commonprograms}\{#AppName}"
+Type: filesandordirs; Name: "{userprograms}\{#AppName}"
+
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\Assets\CyberWall.ico"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon; IconFilename: "{app}\Assets\CyberWall.ico"
+; A single entry at the root of Programs, named exactly the product name. The
+; icon comes from the executable, which already embeds it.
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 ; Startup uses a Task Scheduler entry so the app can start elevated without a UAC prompt
 
 [Registry]
@@ -125,6 +135,12 @@ Filename: "netsh"; Parameters: "advfirewall set allprofiles firewallpolicy block
 Filename: "schtasks"; Parameters: "delete /tn ""CyberWall"" /f"; Flags: runhidden; RunOnceId: "RemoveStartupTask"
 Filename: "schtasks"; Parameters: "delete /tn ""CyberWall Recovery"" /f"; Flags: runhidden; RunOnceId: "RemoveRecoveryTask"
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -Command ""Get-NetFirewallRule -DisplayName 'CyberWall-*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue"""; Flags: runhidden; RunOnceId: "RemoveFirewallRules"
+
+[UninstallDelete]
+; Removes the folder left by a pre-2.6.0 build. The current layout creates only
+; a root shortcut, so the folder can only be residue.
+Type: filesandordirs; Name: "{commonprograms}\{#AppName}"
+Type: filesandordirs; Name: "{userprograms}\{#AppName}"
 
 [Code]
 const
