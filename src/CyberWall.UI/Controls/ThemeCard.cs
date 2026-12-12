@@ -103,6 +103,9 @@ public sealed class ThemeCard : RadioButton
     /// <summary>The brush painted around the selected card, for the guard to read.</summary>
     internal System.Windows.Media.Brush? HighlightBrush => _card?.BorderBrush;
 
+    /// <summary>The brush painted on the caption, for the guard to read.</summary>
+    internal System.Windows.Media.Brush? CaptionBrush => _caption?.Foreground;
+
     private static void OnVisualChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is ThemeCard c) c.Rebuild();
@@ -261,6 +264,13 @@ public sealed class ThemeCard : RadioButton
         bool selected = IsChecked == true;
         bool hover = IsMouseOver;
 
+        // The caption sits on the settings panel, not on the metallic preview, so
+        // it follows the face the panel paints. Hardcoded near-white and slate
+        // grey read at 1.00:1 and 2.73:1 on the light face, which made the
+        // selected theme name disappear there.
+        var text = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.Text)!;
+        var subText = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.SubText)!;
+
         if (selected)
         {
             _card.BorderBrush = new SolidColorBrush(accent);
@@ -275,7 +285,7 @@ public sealed class ThemeCard : RadioButton
             };
             _glow.Opacity = 1;
             _caption.FontWeight = FontWeights.Bold;
-            _caption.Foreground = new SolidColorBrush(WpfColor.FromRgb(240, 245, 255));
+            _caption.Foreground = new SolidColorBrush(text);
         }
         else
         {
@@ -286,7 +296,7 @@ public sealed class ThemeCard : RadioButton
             _glow.Background = Brushes.Transparent;
             _glow.Opacity = 0;
             _caption.FontWeight = FontWeights.Normal;
-            _caption.Foreground = new SolidColorBrush(WpfColor.FromRgb(140, 150, 165));
+            _caption.Foreground = new SolidColorBrush(subText);
         }
     }
 }

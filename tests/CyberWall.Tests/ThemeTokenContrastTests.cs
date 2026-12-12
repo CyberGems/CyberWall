@@ -1,0 +1,170 @@
+using CyberWall.Common.Settings;
+using CyberWall.UI.Services;
+
+namespace CyberWall.Tests;
+
+/// <summary>
+/// The switches and the theme-card captions took their colours from literals,
+/// which is how the light face ended up painting an off thumb at 1.00:1 on its
+/// own track and a selected caption at 1.00:1 on its own panel: invisible, in
+/// both cases, exactly for the people who pick the light theme. The values are
+/// tokens now, and this guard measures them on every face so a future palette
+/// edit cannot quietly reintroduce the same failure.
+/// </summary>
+public class ThemeTokenContrastTests
+{
+    private static (byte R, byte G, byte B) Parse(string hex) => (
+        Convert.ToByte(hex.Substring(1, 2), 16),
+        Convert.ToByte(hex.Substring(3, 2), 16),
+        Convert.ToByte(hex.Substring(5, 2), 16));
+
+    private static double Luminance((byte R, byte G, byte B) color)
+    {
+        static double Channel(byte value)
+        {
+            var channel = value / 255.0;
+            return channel <= 0.03928 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        var high = Math.Max(Luminance(Parse(a)), Luminance(Parse(b)));
+        var low = Math.Min(Luminance(Parse(a)), Luminance(Parse(b)));
+        return (high + 0.05) / (low + 0.05);
+    }
+
+    private static IEnumerable<(AppTheme Theme, ThemeManager.Palette Palette)> Faces() =>
+        Enum.GetValues<AppTheme>().Select(theme => (theme, ThemeManager.Get(theme)));
+
+    /// <summary>
+    /// A thumb is a graphical object, not text, so 3:1 is the bar under WCAG
+    /// 1.4.11. The light face failed the off state at 1:1 because the thumb and
+    /// the track were the same hex.
+    /// </summary>
+    [Fact]
+    public void TheOffThumbSeparatesFromItsTrackOnEveryFace()
+    {
+        foreach (var (theme, palette) in Faces())
+        {
+            var ratio = Contrast(palette.SwitchThumb, palette.SwitchTrack);
+            Assert.True(ratio >= 3.0, $"{theme}: the off thumb is {ratio:F2}:1 on its track");
+        }
+    }
+
+    /// <summary>
+    /// When the switch is on the thumb sits on the accent. ThemeManager.Apply
+    /// repaints the accent and its ink from the active tint, so the palette
+    /// defaults are not what ships; every tint on every face is measured here.
+    /// White on the neon cyan measured 1.54:1, which is why this failed.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void TheCheckedThumbReadsOnEveryAccentTint(AppTheme theme)
+    {
+        foreach (var tint in AccentTints.All)
+        {
+            var (accent, ink) = AccentTints.For(theme, tint.Id);
+            var ratio = Contrast(ink, accent);
+            Assert.True(ratio >= 3.0, $"{theme}/{tint.Id}: the checked thumb is {ratio:F2}:1 on the accent");
+        }
+    }
+
+    /// <summary>
+    /// The theme cards caption sits on the settings panel, which is the raised
+    /// card of the face. Both states must be readable there: the selected one is
+    /// bold body text, the rest is secondary, and neither may fall under AA.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void BothThemeCardCaptionsReadOnTheirPanel(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+
+        var selected = Contrast(palette.Text, palette.CardSecondary);
+        Assert.True(selected >= 4.5, $"{theme}: the selected caption is {selected:F2}:1 on the panel");
+
+        var rest = Contrast(palette.SubText, palette.CardSecondary);
+        Assert.True(rest >= 4.5, $"{theme}: the unselected caption is {rest:F2}:1 on the panel");
+    }
+
+    /// <summary>
+    /// Secondary text is painted on four surfaces, not one: the app background,
+    /// the card, the raised card and the selection row. The light face measured
+    /// 3.88:1 on the selection row before the token was darkened.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void SecondaryTextClearsAaOnEverySurface(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+        var surfaces = new[]
+        {
+            ("app background", palette.Bg),
+            ("card", palette.Card),
+            ("raised card", palette.CardSecondary),
+            ("selection", palette.SelectionBg),
+        };
+
+        foreach (var (name, surface) in surfaces)
+        {
+            var ratio = Contrast(palette.SubText, surface);
+            Assert.True(ratio >= 4.5, $"{theme}: secondary text is {ratio:F2}:1 on the {name}");
+        }
+    }
+
+    /// <summary>
+    /// The guard above measures tokens, so it would still pass if the card went
+    /// back to painting a literal. This reads the brush the control actually
+    /// applies, which is the failure the user saw: a selected caption that
+    /// disappeared on the light face.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void ThemeCardPaintsTheFaceCaptionInsteadOfALiteral(AppTheme theme)
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var previous = ThemeManager.CurrentTheme;
+            try
+            {
+                ThemeManager.Apply(theme);
+                var palette = ThemeManager.Get(theme);
+
+                foreach (var selected in new[] { true, false })
+                {
+                    var card = new CyberWall.UI.Controls.ThemeCard
+                    {
+                        ThemeMode = theme,
+                        Caption = "Preview",
+                        CardWidth = 120,
+                        IsChecked = selected,
+                    };
+                    card.Measure(new System.Windows.Size(140, 120));
+                    card.Arrange(new System.Windows.Rect(0, 0, 140, 120));
+
+                    var brush = Assert.IsType<System.Windows.Media.SolidColorBrush>(card.CaptionBrush);
+                    var painted = $"#{brush.Color.R:X2}{brush.Color.G:X2}{brush.Color.B:X2}";
+                    var expected = selected ? palette.Text : palette.SubText;
+
+                    Assert.Equal(expected, painted);
+                    var ratio = Contrast(painted, palette.CardSecondary);
+                    Assert.True(ratio >= 4.5, $"{theme}/selected={selected}: the caption is {ratio:F2}:1 on the panel");
+                }
+            }
+            finally
+            {
+                ThemeManager.Apply(previous);
+            }
+        });
+    }
+}

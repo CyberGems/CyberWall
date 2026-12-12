@@ -29,6 +29,7 @@ public static class ThemeManager
         string InputBg,
         string SwitchActive,
         string SwitchTrack,
+        string SwitchThumb,
         string TrafficDown,
         string TrafficUpload,
         string WorldMapOcean, string WorldMapLand, string WorldMapBorder);
@@ -60,6 +61,7 @@ public static class ThemeManager
             InputBg: "#101520",
             SwitchActive: "#00E5FF",
             SwitchTrack: "#242F41",
+            SwitchThumb: "#94A0B4",
             TrafficDown: "#00E5FF",
             TrafficUpload: "#22C55E",
             WorldMapOcean: "#134E7A", WorldMapLand: "#4ADE80", WorldMapBorder: "#266B9E"),
@@ -89,6 +91,7 @@ public static class ThemeManager
             InputBg: "#16161A",
             SwitchActive: "#6366F1",
             SwitchTrack: "#2E2E38",
+            SwitchThumb: "#9E9EA8",
             TrafficDown: "#38BDF8",
             TrafficUpload: "#4ADE80",
             WorldMapOcean: "#242830", WorldMapLand: "#BEC8D3", WorldMapBorder: "#566271"),
@@ -102,7 +105,9 @@ public static class ThemeManager
             Border: "#E2E8F0",
             BorderLight: "#CBD5E1",
             Text: "#0F172A",
-            SubText: "#64748B",
+            // #64748B measured 3.88:1 on the selection row, under AA for the
+            // 10-13px labels it paints. This value clears 4.5:1 on all four.
+            SubText: "#55657A",
             Accent: "#0D6B7B",
             AccentGlow: "#220D6B7B",
             AccentFg: "#FFFFFF",
@@ -118,6 +123,7 @@ public static class ThemeManager
             InputBg: "#FFFFFF",
             SwitchActive: "#0D6B7B",
             SwitchTrack: "#CBD5E1",
+            SwitchThumb: "#55657A",
             TrafficDown: "#0E7490",
             TrafficUpload: "#15803D",
             WorldMapOcean: "#DBEEF7", WorldMapLand: "#176A45", WorldMapBorder: "#7BA2B8"),
@@ -180,6 +186,7 @@ public static class ThemeManager
         Set("InputBgBrush", p.InputBg);
         Set("SwitchActiveBrush", p.SwitchActive);
         Set("SwitchTrackBrush", p.SwitchTrack);
+        Set("SwitchThumbBrush", p.SwitchThumb);
         Set("TrafficDownBrush", p.TrafficDown);
         Set("TrafficUploadBrush", p.TrafficUpload);
         Set("WorldMapOceanBrush", p.WorldMapOcean);
