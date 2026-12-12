@@ -419,10 +419,15 @@ foreach ($code in $catalogs.Keys) {
 # that no longer exists and hides renames, because a stale key and a missing one
 # look the same in the UI. Code reads keys as "Key"; XAML reads them as [Key]
 # inside a binding, so both forms count as a use.
+#
+# Only hand-written sources count. Generated XAML code-behind under obj/ and
+# bin/ repeats every key the deleted page used to bind, so including it would
+# keep a removed feature's keys alive forever and the scan would never fail.
 $srcDir = Join-Path $Root 'src'
 if (Test-Path -LiteralPath $srcDir) {
     $sources = Get-ChildItem -LiteralPath $srcDir -Recurse -File -Include '*.cs', '*.xaml' |
-        Where-Object { $_.FullName -notmatch '[\\/]Locales[\\/]' }
+        Where-Object { $_.FullName -notmatch '[\\/]Locales[\\/]' } |
+        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' }
     if ($sources.Count -gt 0) {
         $corpus = ($sources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
         $dead = @($referenceKeys | Where-Object {
