@@ -30,7 +30,8 @@ public static class ThemeManager
         string SwitchActive,
         string SwitchTrack,
         string TrafficDown,
-        string TrafficUpload);
+        string TrafficUpload,
+        string WorldMapOcean, string WorldMapLand, string WorldMapBorder);
 
     private static readonly Dictionary<AppTheme, Palette> Palettes = new()
     {
@@ -60,7 +61,8 @@ public static class ThemeManager
             SwitchActive: "#00E5FF",
             SwitchTrack: "#242F41",
             TrafficDown: "#00E5FF",
-            TrafficUpload: "#22C55E"),
+            TrafficUpload: "#22C55E",
+            WorldMapOcean: "#134E7A", WorldMapLand: "#4ADE80", WorldMapBorder: "#266B9E"),
 
         // Gray Theme: Refined Neutral Charcoal, Slate & Electric Indigo
         [AppTheme.Gray] = new(
@@ -88,7 +90,8 @@ public static class ThemeManager
             SwitchActive: "#6366F1",
             SwitchTrack: "#2E2E38",
             TrafficDown: "#38BDF8",
-            TrafficUpload: "#4ADE80"),
+            TrafficUpload: "#4ADE80",
+            WorldMapOcean: "#242830", WorldMapLand: "#BEC8D3", WorldMapBorder: "#566271"),
 
         // Light Theme: Crisp Slate, Pure White & Cyan
         [AppTheme.Light] = new(
@@ -116,7 +119,8 @@ public static class ThemeManager
             SwitchActive: "#0D6B7B",
             SwitchTrack: "#CBD5E1",
             TrafficDown: "#0E7490",
-            TrafficUpload: "#15803D"),
+            TrafficUpload: "#15803D",
+            WorldMapOcean: "#DBEEF7", WorldMapLand: "#176A45", WorldMapBorder: "#7BA2B8"),
     };
 
     /// <summary>The theme currently painted.</summary>
@@ -178,6 +182,9 @@ public static class ThemeManager
         Set("SwitchTrackBrush", p.SwitchTrack);
         Set("TrafficDownBrush", p.TrafficDown);
         Set("TrafficUploadBrush", p.TrafficUpload);
+        Set("WorldMapOceanBrush", p.WorldMapOcean);
+        Set("WorldMapLandBrush", p.WorldMapLand);
+        Set("WorldMapBorderBrush", p.WorldMapBorder);
 
         // The tint owns the accent positions on every face.
         var (accent, accentInk) = AccentTints.For(theme, AccentTint);
