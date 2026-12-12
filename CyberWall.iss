@@ -9,9 +9,17 @@
 #define AppExeName "CyberWall.exe"
 
 [Setup]
-AppId={{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}}
+; A literal brace is escaped as {{, so the closing brace must be single. Every
+; build up to 2.6.x wrote two, which named the uninstall key "{...}}_is1" and
+; would have left that key behind forever once corrected. [Registry] deletes it.
+AppId={{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}
 AppName={#AppName}
 AppVersion={#AppVersion}
+; Without this, Setup builds the display name from the localized NameAndVersion
+; message, so the same app reads "CyberWall versión v2.6.0" on a Spanish install
+; and "CyberWall version v2.6.0" on an English one. The version has its own
+; column in Settings > Apps; the name does not need to repeat it.
+AppVerName={#AppName}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
@@ -118,6 +126,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 ; Startup uses a Task Scheduler entry so the app can start elevated without a UAC prompt
 
 [Registry]
+; Uninstall key written by builds whose AppId ended in "}}". Setup writes the
+; corrected key on its own; this removes the old one so Settings > Apps never
+; shows the app twice. A literal brace in a subkey is escaped as {{, so the
+; double closing brace below is the old name, not a typo.
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}}_is1"; ValueType: none; Flags: deletekey
 ; Clean up any legacy AppCompatFlags from older installers that forced HIGHDPIAWARE (locks app to System 96 DPI)
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: none; ValueName: "{app}\{#AppExeName}"; Flags: deletevalue uninsdeletevalue
 Root: HKCU; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: none; ValueName: "{app}\{#AppExeName}"; Flags: deletevalue uninsdeletevalue
