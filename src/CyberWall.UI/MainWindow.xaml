@@ -540,71 +540,7 @@
 
         <!-- Master Hero Toggle Switch -->
         <!-- Master Hero Toggle Switch -->
-        <Style x:Key="MasterToggleSwitch" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid>
-                            <Border x:Name="Track" Width="52" Height="28" CornerRadius="14" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.5">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="6" ShadowDepth="1"/>
-                                </Border.Effect>
-                            </Border>
-                            <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="4,0,0,0">
-                                <Ellipse.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="4" ShadowDepth="1"/>
-                                </Ellipse.Effect>
-                            </Ellipse>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,4,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Mini Toggle Switch for DataGrid Rows -->
-        <Style x:Key="MiniToggle" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="ToolTipService.InitialShowDelay" Value="600"/>
-            <Setter Property="ToolTipService.BetweenShowDelay" Value="100"/>
-            <Setter Property="ToolTipService.ShowDuration" Value="4000"/>
-            <Setter Property="ToolTip" Value="{Binding [ToggleRuleTooltip], Source={x:Static i18n:Loc.Instance}}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Border x:Name="Track" Width="32" Height="16" CornerRadius="8" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
-                            <Ellipse x:Name="Thumb" Width="11" Height="11" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="2.5,0,0,0"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchActiveBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SwitchActiveBrush}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,2.5,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Context Menu for DataGrid Rows -->
         <ContextMenu x:Key="RuleRowContextMenu" Style="{StaticResource ModernContextMenu}">
             <MenuItem Header="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="ContextEditRule_Click">
