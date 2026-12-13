@@ -232,6 +232,88 @@ public class StringsTests
         Assert.Empty(offenders);
     }
 
+    /// <summary>
+    /// A control with no text of its own must carry AutomationProperties.Name, or
+    /// a screen reader announces it as "button" or "check box". ToolTip does not
+    /// count: UI Automation never reads it.
+    ///
+    /// The rule skips three things that are not the developer's problem: a
+    /// control whose text is a child TextBlock or ContentPresenter, template
+    /// parts inside a ControlTemplate, and controls that get their name from
+    /// code-behind (the search clear button follows its visibility that way).
+    /// </summary>
+    [Fact]
+    public void ControlsWithNoTextOfTheirOwnCarryAName()
+    {
+        // Only the opening tag of the control itself. The trailing guard rejects
+        // property-element tags such as <Button.Template> and <Button.ContextMenu>,
+        // which share the prefix and look like a control to a loose pattern.
+        var control = new Regex(
+            @"<(?<type>Button|CheckBox|ComboBox|RadioButton|ToggleButton)(?![\w.])" +
+            @"(?<attrs>(?:[^>"",]|""[^""]*"")*)>",
+            RegexOptions.Compiled | RegexOptions.Singleline);
+        var offenders = new List<string>();
+
+        foreach (var file in SourceFiles().Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match match in control.Matches(text))
+            {
+                var attrs = match.Groups["attrs"].Value;
+                if (attrs.Contains("AutomationProperties.Name", StringComparison.Ordinal)) continue;
+                // LabeledBy points at a TextBlock the user reads, which a screen
+                // reader announces the same way. It is the WPF answer for a
+                // combo box that has a visible label next to it.
+                if (attrs.Contains("AutomationProperties.LabeledBy", StringComparison.Ordinal)) continue;
+
+                var content = Regex.Match(attrs, @"\b(Content|Text)=""([^""]*)""");
+                if (content.Success && !string.IsNullOrWhiteSpace(content.Groups[2].Value)) continue;
+
+                // A self-closing tag carries its own "/" as the last captured
+                // attribute character, because the pattern above stops at ">",
+                // so that is what tells the two apart. Looking for "</Type>"
+                // instead would miss the element and skip its children check.
+                var body = string.Empty;
+                if (!match.Groups["attrs"].Value.TrimEnd().EndsWith('/'))
+                {
+                    var close = text.IndexOf(
+                        "</" + match.Groups["type"].Value + ">", match.Index, StringComparison.Ordinal);
+                    if (close > match.Index) body = text.Substring(match.Index, close - match.Index);
+                }
+                if (body.Contains("<TextBlock", StringComparison.Ordinal)) continue;
+                if (body.Contains("<ContentPresenter", StringComparison.Ordinal)) continue;
+
+                // Inside a ControlTemplate the element is a part the user never
+                // reaches on its own; its owner carries the name.
+                var openTemplate = text.LastIndexOf("<ControlTemplate", match.Index, StringComparison.Ordinal);
+                var closeTemplate = text.LastIndexOf("</ControlTemplate>", match.Index, StringComparison.Ordinal);
+                if (openTemplate > closeTemplate) continue;
+
+                var elementName = Regex.Match(attrs, @"x:Name=""([^""]+)""");
+                if (elementName.Success)
+                {
+                    // The name is settable from code, and so is the text: a button
+                    // whose Content is assigned in the code-behind announces that
+                    // text, exactly like the XAML attribute would.
+                    var codePath = Path.ChangeExtension(file, null) + ".xaml.cs";
+                    if (File.Exists(codePath))
+                    {
+                        var code = File.ReadAllText(codePath);
+                        var element = Regex.Escape(elementName.Groups[1].Value);
+                        if (Regex.IsMatch(code, @"AutomationProperties\.SetName\(\s*" + element + @"\b")) continue;
+                        if (Regex.IsMatch(code, @"\b" + element + @"\.Content\s*=\s*[^;]")) continue;
+                    }
+                }
+
+                var line = text.Take(match.Index).Count(c => c == '\n') + 1;
+                var id = elementName.Success ? $" x:Name={elementName.Groups[1].Value}" : string.Empty;
+                offenders.Add($"{Path.GetFileName(file)}:{line} {match.Groups["type"].Value}{id}");
+            }
+        }
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void UnknownKeysReturnTheKeyInsteadOfThrowing()
     {
