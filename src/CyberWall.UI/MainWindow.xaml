@@ -1484,7 +1484,8 @@
                                                          VerticalAlignment="Center" FontSize="12"
                                                          ctrl:TextFieldContextMenu.Enabled="True"
                                                          TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                                         LostFocus="SearchBox_LostFocus"/>
+                                                         LostFocus="SearchBox_LostFocus"
+                                                         AutomationProperties.Name="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"/>
                                             </Grid>
                                             <!-- Quick Country Filter Chip (Dismissable) -->
                                             <Button x:Name="CountryFilterChip" Grid.Column="2" Visibility="Collapsed"

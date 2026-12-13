@@ -249,7 +249,7 @@ public class StringsTests
         // property-element tags such as <Button.Template> and <Button.ContextMenu>,
         // which share the prefix and look like a control to a loose pattern.
         var control = new Regex(
-            @"<(?<type>Button|CheckBox|ComboBox|RadioButton|ToggleButton)(?![\w.])" +
+            @"<(?<type>Button|CheckBox|ComboBox|RadioButton|ToggleButton|TextBox)(?![\w.])" +
             @"(?<attrs>(?:[^>"",]|""[^""]*"")*)>",
             RegexOptions.Compiled | RegexOptions.Singleline);
         var offenders = new List<string>();

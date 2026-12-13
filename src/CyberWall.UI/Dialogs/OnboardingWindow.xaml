@@ -278,13 +278,13 @@
 
                     <TextBlock x:Name="StartupHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,7"/>
                     <StackPanel>
-                        <CheckBox x:Name="StartupCheck" Style="{StaticResource CheckOptionStyle}" Margin="0,0,0,6" Click="OptionCheck_Changed">
+                        <CheckBox x:Name="StartupCheck" Style="{StaticResource CheckOptionStyle}" AutomationProperties.Name="{Binding [OnboardingRunAtStartup], Source={x:Static i18n:Loc.Instance}}" Margin="0,0,0,6" Click="OptionCheck_Changed">
                             <TextBlock x:Name="StartupCheckText" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox x:Name="TrayCloseCheck" Style="{StaticResource CheckOptionStyle}" Margin="0,0,0,6" Click="OptionCheck_Changed">
+                        <CheckBox x:Name="TrayCloseCheck" Style="{StaticResource CheckOptionStyle}" AutomationProperties.Name="{Binding [OnboardingMinimizeToTray], Source={x:Static i18n:Loc.Instance}}" Margin="0,0,0,6" Click="OptionCheck_Changed">
                             <TextBlock x:Name="TrayCloseCheckText" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox x:Name="SoundPromptCheck" Style="{StaticResource CheckOptionStyle}" Click="OptionCheck_Changed">
+                        <CheckBox x:Name="SoundPromptCheck" Style="{StaticResource CheckOptionStyle}" AutomationProperties.Name="{Binding [OnboardingSoundOnPrompt], Source={x:Static i18n:Loc.Instance}}" Click="OptionCheck_Changed">
                             <TextBlock x:Name="SoundPromptCheckText" TextWrapping="Wrap"/>
                         </CheckBox>
                     </StackPanel>

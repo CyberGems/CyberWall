@@ -209,6 +209,11 @@ public partial class OnboardingWindow : Window
                 }
             };
 
+            // The card shows its label through a ContentPresenter, and UIA does
+            // not derive a name from a hosted TextBlock, so without this the
+            // language cards announced nothing at all.
+            System.Windows.Automation.AutomationProperties.SetName(card, language.NativeName);
+
             var selected = language;
             card.Checked += (_, _) =>
             {
