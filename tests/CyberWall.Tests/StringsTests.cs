@@ -160,6 +160,40 @@ public class StringsTests
         Assert.Empty(offenders);
     }
 
+    /// <summary>
+    /// Fails when a translated value is glued to a literal in C#. A sentence that
+    /// mixes fixed text and a value has to be one catalog key with a placeholder,
+    /// because word order and spacing change between languages: the statistics
+    /// labels painted "Saliente (Outbound)" for that reason, and the peak label
+    /// lost the space its locale put inside "60 s".
+    /// </summary>
+    [Fact]
+    public void TranslatedValuesAreNotConcatenatedWithLiterals()
+    {
+        var callThenLiteral = new Regex(
+            @"Strings\.T\(\s*""[A-Za-z0-9_]+""\s*\)\s*\+\s*""[^""]*[A-Za-zÀ-ÿ][^""]*""",
+            RegexOptions.Compiled);
+        var literalThenCall = new Regex(
+            @"""\s*[^""]*[A-Za-zÀ-ÿ][^""]*""\s*\+\s*Strings\.T\(",
+            RegexOptions.Compiled);
+
+        var offenders = new List<string>();
+
+        foreach (var file in SourceFiles().Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var pattern in new[] { callThenLiteral, literalThenCall })
+            {
+                foreach (Match match in pattern.Matches(text))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: {match.Value}");
+                }
+            }
+        }
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void UnknownKeysReturnTheKeyInsteadOfThrowing()
     {

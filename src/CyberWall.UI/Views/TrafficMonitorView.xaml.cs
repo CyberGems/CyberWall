@@ -175,16 +175,13 @@ public partial class TrafficMonitorView : UserControl
         ChartPeakPill.ToolTip = Strings.T("ChartScaleTooltip");
         PauseChartBtn.ToolTip = _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
 
-        var peakText = Strings.T("PeakSpeed") + " (60s)";
-        var avgText = Strings.T("AvgSpeed");
-        var sessionText = Strings.T("StatsSessionData");
-
-        DownPeakLbl.Text = $"{peakText}: ";
-        UpPeakLbl.Text = $"{peakText}: ";
-        DownAvgLbl.Text = $"{avgText}: ";
-        SessionTitleLbl.Text = sessionText;
-
-        AdapterHeaderLbl.Text = Strings.T("TrafficActiveAdapter").Replace(":", "");
+        // DownPeakLbl, UpPeakLbl, DownAvgLbl, SessionTitleLbl and AdapterHeaderLbl
+        // are bound in XAML to Peak60sLabel, AverageLabel, StatsSessionData and
+        // ActiveAdapter. The code used to overwrite them with PeakSpeed or the
+        // adapter label plus a hardcoded suffix, which dropped the locale's own
+        // spacing ("60 s" in de/fr/it), left a trailing space in French and
+        // rebuilt the adapter label by stripping punctuation.
+        // Nothing to set here: Loc.Refresh() re-reads the bindings.
         AppsActiveLbl.Text = Strings.T("ActiveTransmittingAppsLabel");
         ConsumersTitle.Text = Strings.T("TopConsumersHeader");
         ConsumersSubTitle.Text = Strings.T("TopConsumersSubtitle");
@@ -444,9 +441,12 @@ public partial class TrafficMonitorView : UserControl
         AdapterModeBadgeText.Text = Strings.T(isPinned ? "NetworkAdapterPinnedShort" : "NetworkAdapterAutoShort");
         AdapterModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, isPinned ? "AccentBrush" : "SubTextBrush");
         AdapterSwitchBtn.ToolTip = Strings.T("NetworkAdapterSwitchTooltip");
+        // One catalog sentence with a placeholder: stripping the colon and
+        // appending our own one produced "Adaptateur actif : : Auto" whenever
+        // the language spaced its colon, and it cannot be reordered per locale.
         AutomationProperties.SetName(
             AdapterSwitchBtn,
-            $"{Strings.T("TrafficActiveAdapter").Replace(":", "")}: {AdapterModeBadgeText.Text}");
+            Strings.T("NetworkAdapterSwitchName", Strings.T("ActiveAdapter"), AdapterModeBadgeText.Text));
     }
 
     private void AdapterSwitchBtn_Click(object sender, RoutedEventArgs e)

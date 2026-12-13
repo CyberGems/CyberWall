@@ -203,7 +203,8 @@ public partial class ConnectionsLogView : UserControl
             Strings.T("ClearLog"),
             Strings.T("ClearLogConfirm"),
             Strings.T("ClearLog"),
-            Strings.T("Cancel"));
+            Strings.T("Cancel"),
+            ConfirmIconType.Trash);
 
         if (res)
         {

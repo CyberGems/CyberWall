@@ -658,7 +658,8 @@ public partial class SettingsView : UserControl
     private void ClearAllRules_Click(object sender, RoutedEventArgs e)
     {
         var parentWindow = Window.GetWindow(this);
-        var dlg = new ConfirmDialog(Strings.T("ClearAllRules"), Strings.T("ClearAllRulesConfirm")) { Owner = parentWindow };
+        var dlg = new ConfirmDialog(Strings.T("ClearAllRules"), Strings.T("ClearAllRulesConfirm"),
+            iconType: ConfirmIconType.Trash) { Owner = parentWindow };
         if (dlg.ShowDialog() == true)
         {
             if (parentWindow is MainWindow mw)
@@ -671,7 +672,8 @@ public partial class SettingsView : UserControl
     private void RestoreDefaultsBtn_Click(object sender, RoutedEventArgs e)
     {
         var parentWindow = Window.GetWindow(this);
-        var dlg = new ConfirmDialog(Strings.T("RestoreDefaultsTitle"), Strings.T("RestoreDefaultsConfirm")) { Owner = parentWindow };
+        var dlg = new ConfirmDialog(Strings.T("RestoreDefaultsTitle"), Strings.T("RestoreDefaultsConfirm"),
+            iconType: ConfirmIconType.Warning) { Owner = parentWindow };
         if (dlg.ShowDialog() != true) return;
 
         if (parentWindow is MainWindow mw)
