@@ -160,7 +160,8 @@
                 <!-- Center: Period Selector -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <TextBlock x:Name="PeriodLabel" Text="{Binding [StatsPeriodLabel], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="PeriodCombo" Style="{StaticResource StatsComboStyle}" Width="145" Height="30" SelectionChanged="PeriodCombo_SelectionChanged"/>
+                    <ComboBox x:Name="PeriodCombo" Style="{StaticResource StatsComboStyle}" Width="145" Height="30" SelectionChanged="PeriodCombo_SelectionChanged"
+                              AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}"/>
                 </StackPanel>
 
                 <!-- Right: Action Buttons -->

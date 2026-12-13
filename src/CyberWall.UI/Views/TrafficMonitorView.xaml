@@ -257,7 +257,8 @@
                         </Border>
 
                         <!-- Pause / Resume Button -->
-                        <Button x:Name="PauseChartBtn" Style="{DynamicResource ChartPauseButtonStyle}" Click="PauseChartBtn_Click" Margin="0,0,10,0" ToolTipService.InitialShowDelay="200">
+                        <Button x:Name="PauseChartBtn" Style="{DynamicResource ChartPauseButtonStyle}" Click="PauseChartBtn_Click" Margin="0,0,10,0" ToolTipService.InitialShowDelay="200"
+                                AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
                             <Path x:Name="PauseBtnIcon" Data="M 6 4 H 8 V 16 H 6 Z M 12 4 H 14 V 16 H 12 Z" Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="9" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
 

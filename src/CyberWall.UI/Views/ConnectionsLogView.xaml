@@ -129,7 +129,7 @@
                         </Grid>
                         <Button x:Name="SearchClearBtn" Grid.Column="2" Width="20" Height="20"
                                 Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}"
+                                Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}"
                                 Visibility="Collapsed">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">

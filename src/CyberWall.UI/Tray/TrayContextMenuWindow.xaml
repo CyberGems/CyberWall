@@ -337,7 +337,8 @@
                                 <ContentPresenter Grid.Column="0" VerticalAlignment="Center"/>
                                 <CheckBox Grid.Column="1" Style="{StaticResource MenuToggleSwitch}"
                                           IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                          IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                          IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center" Margin="10,0,0,0"
+                                          AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -422,7 +423,9 @@
                                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" services:TrimmedToolTip.Enable="True"/>
                                     </StackPanel>
 
-                                    <CheckBox x:Name="MasterSwitch" Grid.Column="1" Style="{StaticResource MenuToggleSwitch}" VerticalAlignment="Center" Checked="MasterSwitch_Changed" Unchecked="MasterSwitch_Changed"/>
+                                    <CheckBox x:Name="MasterSwitch" Grid.Column="1" Style="{StaticResource MenuToggleSwitch}" VerticalAlignment="Center"
+                                              Checked="MasterSwitch_Changed" Unchecked="MasterSwitch_Changed"
+                                              AutomationProperties.Name="{Binding [ProtectionActive], Source={x:Static i18n:Loc.Instance}}"/>
                                 </Grid>
                             </Border>
 
