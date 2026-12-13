@@ -2186,8 +2186,7 @@
         <!-- Footer / Status Bar -->
         <Border Grid.Row="2" Margin="0,10,0,0">
             <DockPanel>
-                <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource SubTextBrush}" FontSize="11" Text="{Binding [StatusFooter], Source={x:Static i18n:Loc.Instance}}"/>
-                <TextBlock x:Name="LogPathText" HorizontalAlignment="Right" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Text="{Binding [StatusFooter], Source={x:Static i18n:Loc.Instance}}"/>
             </DockPanel>
         </Border>
 
