@@ -262,8 +262,6 @@ public partial class MainWindow : Window
             });
         }
         UpdateStatus();
-        var isAdmin = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-        if (!isAdmin) StatusText.Text += "  ⚠️ " + Strings.T("RunAsAdminHint");
         Closing += (_, _) =>
         {
             if (AllowedExpander != null && BlockedExpander != null)
@@ -499,7 +497,7 @@ public partial class MainWindow : Window
             AutomationProperties.SetName(BrandingPanel, Strings.T("WindowAbout"));
             AutomationProperties.SetAcceleratorKey(BrandingPanel, KeyboardShortcuts.About);
         }
-        FooterStatusText.Text = Strings.T("StatusFooter");
+        FooterStatusText.Text = Strings.T("StatusFooter", Strings.T(IsElevated ? "FooterAdminActive" : "FooterAdminLimited"));
         UpdateNotifPauseIndicator();
         AutomationProperties.SetName(NotifBtn, Strings.T("Notifications"));
         AutomationProperties.SetAcceleratorKey(NotifBtn, KeyboardShortcuts.Notifications);
@@ -1640,6 +1638,14 @@ public partial class MainWindow : Window
     /// checked: the grid reserves the pair, so leaving P to the chart would make
     /// two neighbouring keys do different things inside the same list.
     /// </summary>
+    /// <summary>
+    /// Whether this process holds the administrator token the firewall engine
+    /// needs. Read once: an elevated process cannot drop the role at runtime.
+    /// </summary>
+    internal static bool IsElevated { get; } =
+        new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+
     private bool IsRulesGridFocused() =>
         (AllowedGrid?.IsKeyboardFocusWithin == true) || (BlockedGrid?.IsKeyboardFocusWithin == true);
 
@@ -1825,6 +1831,18 @@ public partial class MainWindow : Window
             ConfirmIconType.Warning);
     }
 
+    /// <summary>
+    /// Paints the protection line. The elevation warning is part of the line
+    /// instead of a one-off append: before this, the warning was added once at
+    /// startup and any later status refresh erased it, so a user without the
+    /// role saw it for a moment and then lost it.
+    /// </summary>
+    private void SetStatusLine(string status) => StatusText.Text = ComposeStatusLine(status, IsElevated);
+
+    /// <summary>The status line plus the elevation warning when the role is missing.</summary>
+    internal static string ComposeStatusLine(string status, bool elevated) =>
+        elevated ? status : status + "  ⚠️ " + Strings.T("RunAsAdminHint");
+
     private void UpdateStatus()
     {
         _updatingStatus = true;
@@ -1838,7 +1856,7 @@ public partial class MainWindow : Window
                 StatusDot.Fill = (Brush)FindResource("AccentBrush");
                 ModeBox.IsEnabled = false;
                 _trafficWidget?.SetFirewallState(true, App.Settings.FirewallMode);
-                StatusText.Text = Strings.T("StatusEnabling");
+                SetStatusLine(Strings.T("StatusEnabling"));
                 _tray?.UpdateState();
                 return;
             }
@@ -1856,7 +1874,7 @@ public partial class MainWindow : Window
                 // The service does enforce the policy, so the traffic surfaces must report
                 // protection as active: traffic keeps flowing and speeds are real.
                 _trafficWidget?.SetFirewallState(true, _svc.Mode);
-                StatusText.Text = Strings.T("StatusServiceOwned");
+                SetStatusLine(Strings.T("StatusServiceOwned"));
                 _tray?.UpdateState();
                 return;
             }
@@ -1867,7 +1885,7 @@ public partial class MainWindow : Window
             StatusDot.Fill = (Brush)FindResource(on ? "BadgeAllowFgBrush" : "BadgeBlockFgBrush");
             ModeBox.IsEnabled = on;
             _trafficWidget?.SetFirewallState(on, _svc.Mode);
-            if (!on) StatusText.Text = Strings.T("StatusDisabled");
+            if (!on) SetStatusLine(Strings.T("StatusDisabled"));
             else
             {
                 var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");
@@ -1877,7 +1895,7 @@ public partial class MainWindow : Window
                     FirewallMode.Killswitch => "StatusEnabledKillswitch",
                     _ => "StatusEnabledAsk"
                 };
-                StatusText.Text = Strings.T(statusKey) + simSuffix;
+                SetStatusLine(Strings.T(statusKey) + simSuffix);
             }
             _tray?.UpdateState();
         }

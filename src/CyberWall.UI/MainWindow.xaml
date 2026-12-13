@@ -409,72 +409,14 @@
             </Setter>
         </Style>
 
-        <!-- Custom Dark Themed ComboBox Style -->
-        <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
-            <Border x:Name="TemplateRoot" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="28"/>
-                    </Grid.ColumnDefinitions>
-                    <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource SubTextBrush}" Data="M 0 0 L 4 4 L 8 0 Z"/>
-                </Grid>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
-                    <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource TextBrush}"/>
-                </Trigger>
-                <Trigger Property="IsChecked" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
-                    <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <Style x:Key="ModernComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Padding" Value="10,4"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton Name="ToggleButton" Template="{StaticResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
-                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,3,28,3" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <Border x:Name="DropDownBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="10" Margin="0,4,0,4">
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="Black" Opacity="0.32" BlurRadius="14" ShadowDepth="4"/>
-                                        </Border.Effect>
-                                        <ScrollViewer Margin="4,5" SnapsToDevicePixels="True">
-                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                        </ScrollViewer>
-                                    </Border>
-                                </Grid>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Compact Mode ComboBox: compact closed trigger with full-width dropdown popup -->
-        <Style x:Key="ModeComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBox}">
+        <Style x:Key="ModeComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBoxBase}">
             <Setter Property="Width" Value="130"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
                         <Grid>
-                            <ToggleButton Name="ToggleButton" Template="{StaticResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
+                            <ToggleButton Name="ToggleButton" Template="{StaticResource ModernComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
                             <TextBlock x:Name="SelectedModeText"
                                        IsHitTestVisible="False"
                                        Text="{Binding SelectedItem.Tag, RelativeSource={RelativeSource TemplatedParent}}"
@@ -2186,8 +2128,7 @@
         <!-- Footer / Status Bar -->
         <Border Grid.Row="2" Margin="0,10,0,0">
             <DockPanel>
-                <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource SubTextBrush}" FontSize="11" Text="{Binding [StatusFooter], Source={x:Static i18n:Loc.Instance}}"/>
-                <TextBlock x:Name="LogPathText" HorizontalAlignment="Right" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Text="{Binding [StatusFooter], Source={x:Static i18n:Loc.Instance}}"/>
             </DockPanel>
         </Border>
 

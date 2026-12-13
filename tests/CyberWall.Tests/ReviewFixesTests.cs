@@ -56,6 +56,36 @@ public class ReviewFixesTests
     }
 
     // ---------------------------------------------------------------------
+    // The elevation warning belongs to the status line, not to one moment.
+    // ---------------------------------------------------------------------
+
+    [Fact]
+    public void TheStatusLineWarnsWhenTheProcessIsNotElevated()
+    {
+        var text = CyberWall.UI.MainWindow.ComposeStatusLine("Real-time filtering", elevated: false);
+        Assert.Contains("Real-time filtering", text, StringComparison.Ordinal);
+        Assert.Contains("\u26a0", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheStatusLineStaysPlainWhenElevated()
+    {
+        var text = CyberWall.UI.MainWindow.ComposeStatusLine("Real-time filtering", elevated: true);
+        Assert.Equal("Real-time filtering", text);
+    }
+
+    [Fact]
+    public void TheWarningSurvivesASimulatedRefresh()
+    {
+        // Every refresh goes through the same composer, so the result cannot
+        // depend on which branch of UpdateStatus ran.
+        var first = CyberWall.UI.MainWindow.ComposeStatusLine("Filtering disabled", elevated: false);
+        var second = CyberWall.UI.MainWindow.ComposeStatusLine("Enabling protection...", elevated: false);
+        Assert.Contains("\u26a0", first, StringComparison.Ordinal);
+        Assert.Contains("\u26a0", second, StringComparison.Ordinal);
+    }
+
+    // ---------------------------------------------------------------------
     // The confirm dialog names its glyph.
     // ---------------------------------------------------------------------
 
