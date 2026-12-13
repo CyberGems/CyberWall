@@ -1,0 +1,97 @@
+<UserControl x:Class="CyberWall.UI.Controls.ProtectionStatusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
+             xmlns:svc="clr-namespace:CyberWall.UI.Services"
+             MinWidth="190" MaxWidth="260">
+    <UserControl.Resources>
+        <Style x:Key="ProtectionGlyphButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="15"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource BadgeAllowFgBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <TextBlock x:Name="MasterLabel" Grid.Column="1" Text="{Binding [ProtectionDisabled], Source={x:Static i18n:Loc.Instance}}"
+                       Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" svc:TrimmedToolTip.Enable="True"/>
+        </Grid>
+        <Grid Grid.Row="1" Margin="0,2,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="22"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Text="{Binding [StatusDisabled], Source={x:Static i18n:Loc.Instance}}"
+                       Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" svc:TrimmedToolTip.Enable="True"/>
+            <Button x:Name="DetailsButton" Grid.Column="1" Width="20" Height="14" Padding="0" Cursor="Hand"
+                    Style="{StaticResource ProtectionGlyphButton}"
+                    Background="Transparent" BorderThickness="0" Click="DetailsButton_Click"
+                    ToolTip="{Binding [ProtectionDetailsTitle], Source={x:Static i18n:Loc.Instance}}"
+                    AutomationProperties.Name="{Binding [ProtectionDetailsTitle], Source={x:Static i18n:Loc.Instance}}">
+                <Grid Width="12" Height="12" IsHitTestVisible="False">
+                    <Path x:Name="WarningIcon" Data="M 7 1 L 13 12 H 1 Z M 7 5 V 8 M 7 10 V 10.3"
+                          Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource BadgeWarnFgBrush}" StrokeThickness="1.3" StrokeLineJoin="Round" Visibility="Collapsed"/>
+                    <Path x:Name="InfoIcon" Data="M 13 7 A 6 6 0 1 1 1 7 A 6 6 0 1 1 13 7 M 7 6 V 10 M 7 3.8 V 4.1"
+                          Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.3"/>
+                </Grid>
+            </Button>
+        </Grid>
+        <Popup x:Name="DetailsPopup" PlacementTarget="{Binding ElementName=DetailsButton}" Placement="Bottom"
+               StaysOpen="False" AllowsTransparency="True" VerticalOffset="5" Opened="DetailsPopup_Opened">
+            <Border Width="340" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="14" PreviewKeyDown="Details_PreviewKeyDown">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="24"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [ProtectionDetailsTitle], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource TextBrush}"
+                                   FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        <Button x:Name="DetailsCloseButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
+                                Style="{StaticResource ProtectionGlyphButton}"
+                                Foreground="{DynamicResource SubTextBrush}" Cursor="Hand" FontSize="18" Click="DetailsCloseButton_Click"
+                                AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}">
+                            <Path Data="M 1 1 L 9 9 M 9 1 L 1 9" Width="10" Height="10" Stretch="Uniform"
+                                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"/>
+                        </Button>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+                        <TextBlock x:Name="DetailsText" Foreground="{DynamicResource TextBrush}" FontSize="12" TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

@@ -301,6 +301,7 @@ public partial class MainWindow : Window
             _alertsPauseExpiryTimer?.Stop();
             FloatingAlertsController.PauseStateChanged -= OnFloatingAlertsPauseStateChanged;
             TopBandwidthFlyout.Close();
+            ProtectionStatusPanel.CloseDetails();
             CloseUpdateFlow();
             _trayPinTipTimer?.Stop();
             try { _trayPinTipWindow?.Close(); } catch { }
@@ -1832,14 +1833,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Paints the protection line. The elevation warning is part of the line
-    /// instead of a one-off append: before this, the warning was added once at
-    /// startup and any later status refresh erased it, so a user without the
-    /// role saw it for a moment and then lost it.
+    /// Keeps the elevation explanation in the expanded status details on every refresh.
     /// </summary>
-    private void SetStatusLine(string status) => StatusText.Text = ComposeStatusLine(status, IsElevated);
-
-    /// <summary>The status line plus the elevation warning when the role is missing.</summary>
     internal static string ComposeStatusLine(string status, bool elevated) =>
         elevated ? status : status + "  ⚠️ " + Strings.T("RunAsAdminHint");
 
@@ -1848,15 +1843,14 @@ public partial class MainWindow : Window
         _updatingStatus = true;
         try
         {
+            ProtectionStatusPanel.ApplyPresentation(ProtectionStatusView.Resolve(
+                _isEnabling, _svc.OwnedByAnotherHost, _svc.IsMasterOn, _svc.Wfp.IsRealBlock, IsElevated, _svc.Mode));
             if (_isEnabling)
             {
                 MasterToggle.IsChecked = true;
                 MasterToggle.IsEnabled = false;
-                MasterLabel.Text = Strings.T("ProtectionEnabling");
-                StatusDot.Fill = (Brush)FindResource("AccentBrush");
                 ModeBox.IsEnabled = false;
                 _trafficWidget?.SetFirewallState(true, App.Settings.FirewallMode);
-                SetStatusLine(Strings.T("StatusEnabling"));
                 _tray?.UpdateState();
                 return;
             }
@@ -1868,35 +1862,18 @@ public partial class MainWindow : Window
                 // The Windows service owns the engine, this instance must not touch the firewall.
                 MasterToggle.IsChecked = false;
                 MasterToggle.IsEnabled = false;
-                MasterLabel.Text = Strings.T("ProtectionDisabled");
-                StatusDot.Fill = (Brush)FindResource("BadgeAllowFgBrush");
                 ModeBox.IsEnabled = false;
                 // The service does enforce the policy, so the traffic surfaces must report
                 // protection as active: traffic keeps flowing and speeds are real.
                 _trafficWidget?.SetFirewallState(true, _svc.Mode);
-                SetStatusLine(Strings.T("StatusServiceOwned"));
                 _tray?.UpdateState();
                 return;
             }
 
             var on = _svc.IsMasterOn;
             MasterToggle.IsChecked = on;
-            MasterLabel.Text = on ? Strings.T("ProtectionActive") : Strings.T("ProtectionDisabled");
-            StatusDot.Fill = (Brush)FindResource(on ? "BadgeAllowFgBrush" : "BadgeBlockFgBrush");
             ModeBox.IsEnabled = on;
             _trafficWidget?.SetFirewallState(on, _svc.Mode);
-            if (!on) SetStatusLine(Strings.T("StatusDisabled"));
-            else
-            {
-                var simSuffix = _svc.Wfp.IsRealBlock ? string.Empty : Strings.T("SimulatedSuffix");
-                var statusKey = _svc.Mode switch
-                {
-                    FirewallMode.BlockAll => "StatusEnabledBlock",
-                    FirewallMode.Killswitch => "StatusEnabledKillswitch",
-                    _ => "StatusEnabledAsk"
-                };
-                SetStatusLine(Strings.T(statusKey) + simSuffix);
-            }
             _tray?.UpdateState();
         }
         finally
@@ -1948,7 +1925,7 @@ public partial class MainWindow : Window
     private bool _isStatusDotPulsing;
     private void UpdateStatusDotAnimation(NetworkSpeedSnapshot snapshot)
     {
-        if (StatusDot == null) return;
+        if (ProtectionStatusPanel.StatusDot == null) return;
         var canAnimate = IsVisible && WindowState != WindowState.Minimized && !RenderStabilityManager.Instance.IsRenderPaused;
         var on = _svc.IsMasterOn;
         var hasActiveTraffic = canAnimate && on && (snapshot.DownloadBps > 500 || snapshot.UploadBps > 500);
@@ -1965,7 +1942,7 @@ public partial class MainWindow : Window
                 RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
                 EasingFunction = new System.Windows.Media.Animation.SineEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut }
             };
-            StatusDot.BeginAnimation(UIElement.OpacityProperty, anim);
+            ProtectionStatusPanel.StatusDot.BeginAnimation(UIElement.OpacityProperty, anim);
         }
         else if (!hasActiveTraffic && _isStatusDotPulsing)
         {
@@ -1975,10 +1952,10 @@ public partial class MainWindow : Window
 
     private void StopStatusDotAnimation()
     {
-        if (StatusDot == null || !_isStatusDotPulsing) return;
+        if (ProtectionStatusPanel.StatusDot == null || !_isStatusDotPulsing) return;
         _isStatusDotPulsing = false;
-        StatusDot.BeginAnimation(UIElement.OpacityProperty, null);
-        StatusDot.Opacity = 1.0;
+        ProtectionStatusPanel.StatusDot.BeginAnimation(UIElement.OpacityProperty, null);
+        ProtectionStatusPanel.StatusDot.Opacity = 1.0;
     }
 
     private void UpdateStatusDotState()
