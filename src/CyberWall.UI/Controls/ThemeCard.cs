@@ -265,11 +265,12 @@ public sealed class ThemeCard : RadioButton
         bool hover = IsMouseOver;
 
         // The caption sits on the settings panel, not on the metallic preview, so
-        // it follows the face the panel paints. Hardcoded near-white and slate
-        // grey read at 1.00:1 and 2.73:1 on the light face, which made the
-        // selected theme name disappear there.
-        var text = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.Text)!;
-        var subText = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.SubText)!;
+        // it follows the face the panel paints, which is the *active* one. Reading
+        // it from the card's own ThemeMode painted #94A0B4 and #9E9EA8 on the
+        // light panel at 2.41:1, since only the active face's tokens are on screen.
+        var panel = ThemeManager.Get(ThemeManager.CurrentTheme);
+        var text = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(panel.Text)!;
+        var subText = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(panel.SubText)!;
 
         if (selected)
         {
