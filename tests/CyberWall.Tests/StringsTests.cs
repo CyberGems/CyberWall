@@ -194,6 +194,44 @@ public class StringsTests
         Assert.Empty(offenders);
     }
 
+    /// <summary>
+    /// A close button drawn as a glyph announces nothing to a screen reader, so
+    /// it has to carry a name of its own. The XAML one is a binding; the code
+    /// path sets it on load. Either is fine, a bare "✕" is not.
+    /// </summary>
+    [Fact]
+    public void GlyphButtonsCarryAnAccessibleName()
+    {
+        var button = new Regex(@"<Button\b(?<attrs>[^>]*?)(/>|>)", RegexOptions.Compiled | RegexOptions.Singleline);
+        var offenders = new List<string>();
+
+        foreach (var file in SourceFiles().Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
+        {
+            var text = File.ReadAllText(file);
+            var codePath = Path.ChangeExtension(file, null) + ".xaml.cs";
+
+            foreach (Match match in button.Matches(text))
+            {
+                var attrs = match.Groups["attrs"].Value;
+                if (!attrs.Contains("Content=\"✕", StringComparison.Ordinal)) continue;
+                if (attrs.Contains("AutomationProperties.Name", StringComparison.Ordinal)) continue;
+
+                var name = Regex.Match(attrs, @"x:Name=""([^""]+)""");
+                if (name.Success && File.Exists(codePath))
+                {
+                    var code = File.ReadAllText(codePath);
+                    if (Regex.IsMatch(code, @"AutomationProperties\.SetName\(\s*" + Regex.Escape(name.Groups[1].Value) + @"\b"))
+                        continue;
+                }
+
+                var line = text.Take(match.Index).Count(c => c == '\n') + 1;
+                offenders.Add($"{Path.GetFileName(file)}:{line}");
+            }
+        }
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void UnknownKeysReturnTheKeyInsteadOfThrowing()
     {

@@ -421,7 +421,9 @@
                                     </Border>
                                 </StackPanel>
 
-                                <Button Grid.Column="2" Content="✕" Width="22" Height="22" Background="Transparent" Foreground="{DynamicResource SubTextBrush}" BorderThickness="0" Cursor="Hand" Click="CloseButton_Click"/>
+                                <Button Grid.Column="2" Content="✕" Width="22" Height="22" Background="Transparent" Foreground="{DynamicResource SubTextBrush}" BorderThickness="0" Cursor="Hand" Click="CloseButton_Click"
+                                        AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"
+                                        ToolTip="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"/>
                             </Grid>
 
                             <!-- 2. Protection Card with Master Switch -->
