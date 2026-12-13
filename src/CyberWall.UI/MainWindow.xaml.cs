@@ -1838,6 +1838,9 @@ public partial class MainWindow : Window
     internal static string ComposeStatusLine(string status, bool elevated) =>
         elevated ? status : status + "  ⚠️ " + Strings.T("RunAsAdminHint");
 
+    internal ProtectionState CurrentProtectionState => ProtectionStateResolver.Resolve(
+        _isEnabling, _svc.OwnedByAnotherHost, _svc.IsMasterOn, _svc.Wfp.IsRealBlock);
+
     private void UpdateStatus()
     {
         _updatingStatus = true;
@@ -1850,7 +1853,7 @@ public partial class MainWindow : Window
                 MasterToggle.IsChecked = true;
                 MasterToggle.IsEnabled = false;
                 ModeBox.IsEnabled = false;
-                _trafficWidget?.SetFirewallState(true, App.Settings.FirewallMode);
+                _trafficWidget?.SetFirewallState(CurrentProtectionState, App.Settings.FirewallMode);
                 _tray?.UpdateState();
                 return;
             }
@@ -1865,7 +1868,7 @@ public partial class MainWindow : Window
                 ModeBox.IsEnabled = false;
                 // The service does enforce the policy, so the traffic surfaces must report
                 // protection as active: traffic keeps flowing and speeds are real.
-                _trafficWidget?.SetFirewallState(true, _svc.Mode);
+                _trafficWidget?.SetFirewallState(CurrentProtectionState, _svc.Mode);
                 _tray?.UpdateState();
                 return;
             }
@@ -1873,7 +1876,7 @@ public partial class MainWindow : Window
             var on = _svc.IsMasterOn;
             MasterToggle.IsChecked = on;
             ModeBox.IsEnabled = on;
-            _trafficWidget?.SetFirewallState(on, _svc.Mode);
+            _trafficWidget?.SetFirewallState(CurrentProtectionState, _svc.Mode);
             _tray?.UpdateState();
         }
         finally
@@ -2619,13 +2622,13 @@ public partial class MainWindow : Window
                 _trafficWidget.ShowMainWindowRequested += ShowMainWindow;
             }
 
-            var (widgetActive, widgetMode) = ResolveWidgetFirewallState(
+            var (_, widgetMode) = ResolveWidgetFirewallState(
                 _isEnabling,
                 _svc.OwnedByAnotherHost,
                 _svc.IsMasterOn,
                 App.Settings.FirewallMode,
                 _svc.Mode);
-            _trafficWidget.SetFirewallState(widgetActive, widgetMode);
+            _trafficWidget.SetFirewallState(CurrentProtectionState, widgetMode);
             _trafficWidget.Show();
         }
         else

@@ -231,3 +231,15 @@ if (!aboutShell.includes('dialog.Activated += (_, _) => _updateNotice?.EnsureAbo
   process.exit(1);
 }
 console.log('SMOKE PASS CyberWall update notice modal layering');
+
+// Keep the real enforcement state wired through both background surfaces.
+const trayStateSource = fs.readFileSync('src/CyberWall.UI/Services/TrayService.cs', 'utf8');
+const widgetStateSource = fs.readFileSync('src/CyberWall.UI/Dialogs/FloatingTrafficWidget.xaml.cs', 'utf8');
+if (!mainWindow.includes('SetFirewallState(CurrentProtectionState') ||
+    !trayStateSource.includes('_win.CurrentProtectionState') ||
+    !trayStateSource.includes('CreateLimitedShieldIcon') ||
+    !widgetStateSource.includes('ProtectionState.Limited')) {
+  console.error('SMOKE FAIL CyberWall limited protection must reach the tray and widget');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall limited protection propagation');

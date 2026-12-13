@@ -11,7 +11,6 @@ using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
 using CyberWall.UI.Controls;
 using CyberWall.UI.Services;
-using MediaColor = System.Windows.Media.Color;
 using WPoint = System.Windows.Point;
 
 namespace CyberWall.UI.Dialogs;
@@ -32,30 +31,10 @@ public partial class FloatingTrafficWidget : Window
 
     private const int HistorySlots = 60;
 
-    private static readonly MediaColor OnlineColor = MediaColor.FromRgb(0x4A, 0xDE, 0x80);
-    private static readonly MediaColor WarningColor = MediaColor.FromRgb(0xFB, 0x92, 0x3C);
-    private static readonly MediaColor OfflineColor = MediaColor.FromRgb(0xEF, 0x44, 0x44);
-
-    // Status colors come from the theme palette so the dot stays legible on the
-    // Light face too. The static frozen brushes are only used before the window
-    // is initialized; UpdateStatusDot re-resolves the live brushes each paint.
-    private static SolidColorBrush ResolveStatusBrush(string resourceKey, MediaColor fallback)
-    {
-        if (System.Windows.Application.Current?.Resources[resourceKey] is SolidColorBrush resolved)
-            return resolved;
-        var brush = new SolidColorBrush(fallback);
-        brush.Freeze();
-        return brush;
-    }
-
-    private static SolidColorBrush OnlineDotBrush => ResolveStatusBrush("BadgeAllowFgBrush", OnlineColor);
-    private static SolidColorBrush WarningDotBrush => ResolveStatusBrush("BadgeWarnFgBrush", WarningColor);
-    private static SolidColorBrush OfflineDotBrush => ResolveStatusBrush("BadgeBlockFgBrush", OfflineColor);
-
     private readonly DispatcherTimer _timer;
     private IntPtr _windowHandle;
     private bool _positionApplied;
-    private bool _firewallActive = true;
+    private ProtectionState _protectionState = ProtectionState.Disabled;
     private FirewallMode _firewallMode = FirewallMode.Ask;
     private bool _online = true;
     private bool _compactMode;
@@ -144,6 +123,7 @@ public partial class FloatingTrafficWidget : Window
         WidgetAdapterMenu.Header = Strings.T("NetworkAdapterMenu");
         WidgetTrafficGraph.RefreshLanguage();
         MoreButton.ContextMenu = WidgetMenu;
+        UpdateStatusDotBrush();
     }
 
     public void ApplyAlwaysOnTop(bool onTop)
@@ -156,19 +136,19 @@ public partial class FloatingTrafficWidget : Window
     }
 
     /// <summary>
-    /// Pushes the current firewall state so the widget can mute readings during a killswitch
-    /// lockdown and report whether traffic is being filtered, mirroring the main window indicator.
+    /// Pushes real enforcement state, so an unavailable killswitch cannot hide live traffic.
     /// </summary>
-    public void SetFirewallState(bool active, FirewallMode mode)
+    public void SetFirewallState(ProtectionState state, FirewallMode mode)
     {
         if (!Dispatcher.CheckAccess())
         {
-            Dispatcher.BeginInvoke(() => SetFirewallState(active, mode));
+            Dispatcher.BeginInvoke(() => SetFirewallState(state, mode));
             return;
         }
 
-        _firewallActive = active;
+        _protectionState = state;
         _firewallMode = mode;
+        UpdateStatusDotBrush();
         RefreshData();
     }
 
@@ -264,10 +244,11 @@ public partial class FloatingTrafficWidget : Window
     }
 
     /// <summary>True while readings must display zero: offline adapter, no connectivity or killswitch lockdown.</summary>
-    private bool IsMuted =>
-        !_snapshot.IsConnected ||
-        !_online ||
-        _firewallMode == FirewallMode.Killswitch;
+    private bool IsMuted => ShouldMuteTraffic(_protectionState, _firewallMode, _snapshot.IsConnected, _online);
+
+    internal static bool ShouldMuteTraffic(ProtectionState state, FirewallMode mode, bool connected, bool online) =>
+        !connected || !online || (mode == FirewallMode.Killswitch && state is
+            ProtectionState.Active or ProtectionState.ServiceManaged or ProtectionState.Enabling);
 
     private void UpdateValues()
     {
@@ -279,23 +260,28 @@ public partial class FloatingTrafficWidget : Window
         SessionDownVal.Text = NetworkSpeedService.FormatBytes(_snapshot.TotalBytesReceived);
         SessionUpVal.Text = NetworkSpeedService.FormatBytes(_snapshot.TotalBytesSent);
         AdapterVal.Text = string.IsNullOrWhiteSpace(_snapshot.AdapterName) ? "-" : _snapshot.AdapterName;
-        // Red while readings are muted, amber while protection is off (traffic is real but
-        // unfiltered) and green while protection is active, mirroring the main indicator.
+        // Limited protection stays amber even when the adapter is offline.
         UpdateStatusDotBrush();
-    }
-
-    private static SolidColorBrush FreezeDotBrush(MediaColor color)
-    {
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
     }
 
     private void UpdateStatusDotBrush()
     {
         // Re-resolve on theme change so the dot follows the palette (Light face).
-        StatusDot.Fill = IsMuted ? OfflineDotBrush : !_firewallActive ? WarningDotBrush : OnlineDotBrush;
+        StatusDot.SetResourceReference(Shape.FillProperty, ResolveStatusBrushKey(_protectionState, IsMuted));
+        bool limited = _protectionState == ProtectionState.Limited;
+        HeaderText.Text = limited ? Strings.T("ProtectionLimited") : "CyberWall";
+        HeaderText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, limited ? "BadgeWarnFgBrush" : "SubTextBrush");
+        ProtectionWarningText.Text = Strings.T("StatusNoRealBlock");
+        ProtectionWarningText.Visibility = limited ? Visibility.Visible : Visibility.Collapsed;
+        var status = TrayService.ResolveTooltip(_protectionState);
+        AutomationProperties.SetName(StatusDot, status);
+        StatusDot.ToolTip = limited ? Strings.T("ProtectionDetailsLimited") : status;
     }
+
+    internal static string ResolveStatusBrushKey(ProtectionState state, bool muted) =>
+        state == ProtectionState.Limited ? "BadgeWarnFgBrush" : muted ? "BadgeBlockFgBrush" :
+        state == ProtectionState.Disabled ? "BadgeWarnFgBrush" :
+        state == ProtectionState.Enabling ? "AccentBrush" : "BadgeAllowFgBrush";
 
     private void OnThemeChangedForStatusDot() => UpdateStatusDotBrush();
 

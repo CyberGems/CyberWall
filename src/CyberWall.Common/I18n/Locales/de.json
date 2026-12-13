@@ -1,4 +1,5 @@
 {
+  "TrayTooltipLimited": "Schutz eingeschränkt, keine echte Blockierung",
   "ProtectionDetailsLimitedElevated": "Der Schutz ist eingeschaltet, aber CyberWall konnte den Datenverkehr trotz Administratorrechten nicht tatsächlich blockieren. Schalte den Schutz aus und wieder ein, um es erneut zu versuchen. Bis die Blockierung angewendet wird, setzt CyberWall den gewählten Filtermodus nicht durch.",
   "ProtectionDetailsLimited": "Der Schutz ist eingeschaltet, aber CyberWall konnte die tatsächliche Blockierung des Datenverkehrs nicht anwenden. CyberWall setzt den gewählten Filtermodus nicht durch.",
   "ProtectionDetailsKillswitch": "Die vollständige Sperre ist aktiv. CyberWall blockiert Netzwerkverbindungen, bis du einen anderen Modus auswählst oder den Schutz ausschaltest.",
