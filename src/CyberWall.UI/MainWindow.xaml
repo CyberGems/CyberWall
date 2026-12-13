@@ -1228,13 +1228,7 @@
                                         </Grid.ColumnDefinitions>
                                         <CheckBox x:Name="MasterToggle" Grid.Column="0" Style="{StaticResource MasterToggleSwitch}"
                                                   Checked="MasterToggle_Changed" Unchecked="MasterToggle_Changed" VerticalAlignment="Center"/>
-                                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource BadgeAllowFgBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="MasterLabel" Text="{Binding [ProtectionActive], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                            <TextBlock x:Name="StatusText" HorizontalAlignment="Left" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,2,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="190" Text="{Binding [StatusEnabledAsk], Source={x:Static i18n:Loc.Instance}}"/>
-                                        </StackPanel>
+                                        <ctrl:ProtectionStatusView x:Name="ProtectionStatusPanel" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     </Grid>
 
                                     <!-- Bottom: Mode Dropdown Selector -->
