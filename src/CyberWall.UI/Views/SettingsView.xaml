@@ -810,6 +810,7 @@
 
                                 <Border Grid.Column="0" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,0" Height="34" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <TextBox x:Name="BackupFolderBox"
+                                             AutomationProperties.LabeledBy="{Binding ElementName=BackupFolderTitleLbl}"
                                              Background="Transparent" BorderThickness="0"
                                              VerticalContentAlignment="Center" FontSize="12.5"
                                              Foreground="{DynamicResource TextBrush}"

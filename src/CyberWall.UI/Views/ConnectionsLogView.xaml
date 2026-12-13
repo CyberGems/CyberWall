@@ -125,7 +125,7 @@
                         <TextBlock Text="🔍" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <Grid Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock x:Name="SearchPlaceholder" Text="{Binding [SearchLogFull], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="11.5" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0.55"/>
-                            <TextBox x:Name="SearchBox" Background="Transparent" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" BorderThickness="0" VerticalAlignment="Center" FontSize="11.5" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" ctrl:TextFieldContextMenu.Enabled="True"/>
+                            <TextBox x:Name="SearchBox" Background="Transparent" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" BorderThickness="0" VerticalAlignment="Center" FontSize="11.5" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" ctrl:TextFieldContextMenu.Enabled="True" AutomationProperties.Name="{Binding [SearchLog], Source={x:Static i18n:Loc.Instance}}"/>
                         </Grid>
                         <Button x:Name="SearchClearBtn" Grid.Column="2" Width="20" Height="20"
                                 Background="Transparent" BorderThickness="0" Cursor="Hand"

@@ -37,7 +37,7 @@ public sealed class ThemeCard : RadioButton
 
     public static readonly DependencyProperty CaptionProperty =
         DependencyProperty.Register(nameof(Caption), typeof(string), typeof(ThemeCard),
-            new PropertyMetadata("CyberWall", OnVisualChanged));
+            new PropertyMetadata("CyberWall", OnCaptionChanged));
 
     public static readonly DependencyProperty CardWidthProperty =
         DependencyProperty.Register(nameof(CardWidth), typeof(double), typeof(ThemeCard),
@@ -111,10 +111,33 @@ public sealed class ThemeCard : RadioButton
         if (d is ThemeCard c) c.Rebuild();
     }
 
+    /// <summary>
+    /// XAML applies Caption after the constructor, so the name set in Build
+    /// would still be the default. This keeps the announced name equal to the
+    /// caption a user reads, including when a language change rebuilds it.
+    /// </summary>
+    private static void OnCaptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not ThemeCard c) return;
+
+        var caption = e.NewValue as string ?? string.Empty;
+        System.Windows.Automation.AutomationProperties.SetName(c, caption);
+        if (c._caption != null)
+        {
+            c._caption.Text = caption;
+            System.Windows.Automation.AutomationProperties.SetName(c._caption, caption);
+        }
+        c.UpdateSelectionVisual();
+    }
+
     public void RefreshCaption(string text)
     {
         Caption = text;
-        if (_caption != null) _caption.Text = text;
+        if (_caption != null)
+        {
+            _caption.Text = text;
+            System.Windows.Automation.AutomationProperties.SetName(this, text);
+        }
     }
 
     private void Rebuild()
@@ -158,6 +181,12 @@ public sealed class ThemeCard : RadioButton
             FontSize = 12,
             FontWeight = FontWeights.Medium
         };
+
+        // The card is a radio button with no text of its own; the caption under
+        // the preview is what a user reads, so it is what a screen reader must
+        // announce. Autom remember, not a binding: the caption is a DP.
+        System.Windows.Automation.AutomationProperties.SetName(_caption, Caption);
+        System.Windows.Automation.AutomationProperties.SetName(this, Caption);
 
         stack.Children.Add(cardHost);
         stack.Children.Add(_caption);
