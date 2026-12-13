@@ -1,4 +1,5 @@
 {
+  "TrayTooltipLimited": "Proteção limitada, sem bloqueio real",
   "ProtectionDetailsLimitedElevated": "A proteção está ativada, mas o CyberWall não conseguiu aplicar o bloqueio real do tráfego mesmo sendo executado como administrador. Desative e reative a proteção para tentar novamente. Até que o bloqueio seja aplicado, o CyberWall não está aplicando o modo de filtragem selecionado.",
   "ProtectionDetailsLimited": "A proteção está ativada, mas o CyberWall não conseguiu aplicar o bloqueio real do tráfego. O CyberWall não está aplicando o modo de filtragem selecionado.",
   "ProtectionDetailsKillswitch": "O bloqueio total está ativo. O CyberWall bloqueia as conexões de rede até que você selecione outro modo ou desative a proteção.",

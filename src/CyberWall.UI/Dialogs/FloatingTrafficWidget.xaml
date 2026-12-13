@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
         xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
+        xmlns:services="clr-namespace:CyberWall.UI.Services"
         Title="CyberWall"
         Width="330"
         SizeToContent="Height"
@@ -168,11 +169,26 @@
 
             <!-- Header: connectivity dot + brand + more/pin/close -->
             <Grid Grid.Row="0" Margin="0,0,0,8">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
                     <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                    <TextBlock x:Name="HeaderText" Text="CyberWall" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="HeaderText" Grid.Column="1" Text="CyberWall" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" services:TrimmedToolTip.Enable="True"/>
+                </Grid>
+                <TextBlock x:Name="ProtectionWarningText" Grid.Row="1" Grid.ColumnSpan="2" Margin="16,3,0,0" FontSize="10.5"
+                           Text="{Binding [StatusNoRealBlock], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource BadgeWarnFgBrush}" Visibility="Collapsed"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="MoreButton" Style="{StaticResource WidgetIconButton}"
                             Click="MoreButton_Click">
                         <Path Data="M 5,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 12,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 19,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3"

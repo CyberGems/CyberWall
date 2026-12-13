@@ -1,4 +1,5 @@
 {
+  "TrayTooltipLimited": "Limited protection, no real blocking",
   "ProtectionDetailsLimitedElevated": "Protection is switched on, but CyberWall could not apply real traffic blocking despite running as administrator. Turn protection off and on to retry. Until blocking is applied, CyberWall is not enforcing the selected filtering mode.",
   "ProtectionDetailsLimited": "Protection is switched on, but CyberWall could not apply real traffic blocking. CyberWall is not enforcing the selected filtering mode.",
   "ProtectionDetailsKillswitch": "Lockdown is active. CyberWall blocks network connections until you select another mode or turn off protection.",

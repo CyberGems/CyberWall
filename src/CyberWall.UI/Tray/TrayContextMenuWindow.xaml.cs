@@ -556,10 +556,14 @@ public partial class TrayContextMenuWindow : Window
     {
         _updatingUi = true;
         var on = _svc.IsMasterOn;
-        MasterSwitch.IsChecked = on;
-        ProtectionStatusText.Text = on ? Strings.T("ProtectionActive") : Strings.T("ProtectionDisabled");
-        StatusDot.Fill = (System.Windows.Media.Brush)FindResource(on ? "BadgeAllowFgBrush" : "BadgeBlockFgBrush");
-        ProtectionModeText.Text = _svc.Mode switch
+        var state = _mainWindow.CurrentProtectionState;
+        var presentation = Controls.ProtectionStatusView.Resolve(state == ProtectionState.Enabling,
+            _svc.OwnedByAnotherHost, on, _svc.Wfp.IsRealBlock, MainWindow.IsElevated, _svc.Mode);
+        MasterSwitch.IsChecked = on || state == ProtectionState.Enabling;
+        MasterSwitch.IsEnabled = state is not (ProtectionState.Enabling or ProtectionState.ServiceManaged);
+        ProtectionStatusText.Text = presentation.Title;
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, presentation.DotBrushKey);
+        ProtectionModeText.Text = state == ProtectionState.Limited ? Strings.T("StatusNoRealBlock") : _svc.Mode switch
         {
             FirewallMode.BlockAll => Strings.T("ModeBlockAll"),
             FirewallMode.Killswitch => Strings.T("ModeKillswitch"),
@@ -567,6 +571,8 @@ public partial class TrayContextMenuWindow : Window
         };
         _updatingUi = false;
     }
+
+    internal void RefreshProtectionState() => UpdateProtectionState();
 
     private void UpdateWidgetState()
     {

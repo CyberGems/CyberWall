@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
+using CyberWall.UI.Services;
 
 namespace CyberWall.UI.Controls;
 
@@ -33,22 +34,23 @@ public partial class ProtectionStatusView : System.Windows.Controls.UserControl
         string summaryKey;
         string detailKey;
         string brushKey;
-        bool limited = masterOn && !realBlocking && !serviceOwned && !enabling;
-        if (enabling)
+        var state = ProtectionStateResolver.Resolve(enabling, serviceOwned, masterOn, realBlocking);
+        bool limited = state == ProtectionState.Limited;
+        if (state == ProtectionState.Enabling)
         {
             titleKey = "ProtectionEnabling";
             summaryKey = "StatusEnabling";
             detailKey = "ProtectionDetailsEnabling";
             brushKey = "AccentBrush";
         }
-        else if (serviceOwned)
+        else if (state == ProtectionState.ServiceManaged)
         {
             titleKey = "ProtectionActive";
             summaryKey = "StatusServiceOwned";
             detailKey = "ProtectionDetailsServiceOwned";
             brushKey = "BadgeAllowFgBrush";
         }
-        else if (!masterOn)
+        else if (state == ProtectionState.Disabled)
         {
             titleKey = "ProtectionDisabled";
             summaryKey = "StatusDisabled";

@@ -86,6 +86,8 @@ public sealed class TrayService : IDisposable
         };
         _shellWatchdog.Tick += (_, _) => CheckShellRegistration();
         _shellWatchdog.Start();
+        ThemeManager.TintChanged += UpdateState;
+        UpdateState();
     }
 
     /// <summary>
@@ -96,18 +98,24 @@ public sealed class TrayService : IDisposable
     {
         try
         {
-            var active = _svc.OwnedByAnotherHost || _svc.IsMasterOn;
-            _icon.Icon = AppIconHelper.CreateShieldIcon(32, muted: !active);
-
-            var tooltip = _svc.OwnedByAnotherHost
-                ? Strings.T("TrayTooltipService")
-                : active
-                    ? Strings.T("TrayTooltipActive")
-                    : Strings.T("TrayTooltipOff");
-            _icon.Text = Common.TrayTooltipText.Format(tooltip);
+            var state = _win.CurrentProtectionState;
+            _icon.Icon = state == ProtectionState.Limited
+                ? AppIconHelper.CreateLimitedShieldIcon(32)
+                : AppIconHelper.CreateShieldIcon(32, muted: state is ProtectionState.Disabled or ProtectionState.Enabling);
+            _icon.Text = Common.TrayTooltipText.Format(ResolveTooltip(state));
+            _activeMenu?.RefreshProtectionState();
         }
         catch { }
     }
+
+    internal static string ResolveTooltip(ProtectionState state) => Strings.T(state switch
+    {
+        ProtectionState.Limited => "TrayTooltipLimited",
+        ProtectionState.ServiceManaged => "TrayTooltipService",
+        ProtectionState.Enabling => "ProtectionEnabling",
+        ProtectionState.Active => "TrayTooltipActive",
+        _ => "TrayTooltipOff"
+    });
 
     public void RefreshLanguage()
     {
@@ -353,6 +361,7 @@ public sealed class TrayService : IDisposable
 
     public void Dispose()
     {
+        ThemeManager.TintChanged -= UpdateState;
         _exit = true;
         _shellWatchdog.Stop();
         _icon.Visible = false;

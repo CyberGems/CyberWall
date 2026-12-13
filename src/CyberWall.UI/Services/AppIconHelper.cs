@@ -17,6 +17,43 @@ public static class AppIconHelper
     private static System.Drawing.Icon? _trayIcon;
     private static System.Drawing.Icon? _trayIconMuted;
     private static WpfImageSource? _cachedImageSource;
+    private static readonly Dictionary<(int Size, int Warning, int Background), Icon> LimitedIcons = new();
+
+    public static Icon CreateLimitedShieldIcon(int size = 32)
+    {
+        var palette = ThemeManager.Get(Common.Settings.AppTheme.CyberWall);
+        Color ThemeColor(string key, string fallback) =>
+            System.Windows.Application.Current?.TryFindResource(key) is System.Windows.Media.SolidColorBrush brush
+                ? Color.FromArgb(brush.Color.A, brush.Color.R, brush.Color.G, brush.Color.B)
+                : ColorTranslator.FromHtml(fallback);
+        var warning = ThemeColor("BadgeWarnFgBrush", palette.BadgeWarnFg);
+        var background = ThemeColor("BgBrush", palette.Bg);
+        var key = (size, warning.ToArgb(), background.ToArgb());
+        if (LimitedIcons.TryGetValue(key, out var cached)) return cached;
+
+        using var bitmap = GenerateShieldBitmap(size, muted: true);
+        using (var graphics = Graphics.FromImage(bitmap))
+        using (var fill = new SolidBrush(warning))
+        using (var outline = new Pen(background, Math.Max(1, size / 16f)))
+        using (var glyph = new Pen(background, Math.Max(1, size / 16f)))
+        {
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var badge = new RectangleF(size * .48f, size * .48f, size * .49f, size * .49f);
+            graphics.FillEllipse(fill, badge);
+            graphics.DrawEllipse(outline, badge);
+            float center = size * .725f;
+            graphics.DrawLine(glyph, center, size * .58f, center, size * .77f);
+            graphics.DrawLine(glyph, center, size * .83f, center, size * .87f);
+        }
+        var handle = bitmap.GetHicon();
+        try
+        {
+            var icon = (Icon)Icon.FromHandle(handle).Clone();
+            LimitedIcons[key] = icon;
+            return icon;
+        }
+        finally { DestroyIcon(handle); }
+    }
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool DestroyIcon(IntPtr hIcon);
