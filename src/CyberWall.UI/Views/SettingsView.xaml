@@ -98,6 +98,9 @@
 
         <Style x:Key="ModernComboBox" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBoxBase}">
             <Setter Property="FontSize" Value="12.5"/>
+            <!-- Settings labels sit next to body text, so this page keeps the
+                 lighter weight it always had instead of the base's Medium. -->
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Padding" Value="10,5"/>
         </Style>
 
