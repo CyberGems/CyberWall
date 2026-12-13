@@ -132,6 +132,14 @@ public static class ThemeManager
     /// <summary>The theme currently painted.</summary>
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberWall;
 
+    /// <summary>
+    /// The palette the screen is painted with. A control that draws on the live
+    /// surface must read this, not <c>Get(someTheme)</c>: ThemeCard used its own
+    /// face and painted #94A0B4 on the light panel at 2.41:1, because Settings
+    /// shows three cards while only one face is on screen.
+    /// </summary>
+    public static Palette ActivePalette => Palettes[CurrentTheme];
+
     /// <summary>The accent tint currently painted.</summary>
     public static string AccentTint { get; private set; } = AccentTints.DefaultId;
 

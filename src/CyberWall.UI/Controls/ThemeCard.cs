@@ -268,7 +268,7 @@ public sealed class ThemeCard : RadioButton
         // it follows the face the panel paints, which is the *active* one. Reading
         // it from the card's own ThemeMode painted #94A0B4 and #9E9EA8 on the
         // light panel at 2.41:1, since only the active face's tokens are on screen.
-        var panel = ThemeManager.Get(ThemeManager.CurrentTheme);
+        var panel = ThemeManager.ActivePalette;
         var text = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(panel.Text)!;
         var subText = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(panel.SubText)!;
 
