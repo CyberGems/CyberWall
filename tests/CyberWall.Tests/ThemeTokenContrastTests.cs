@@ -167,4 +167,56 @@ public class ThemeTokenContrastTests
             }
         });
     }
+
+    /// <summary>
+    /// Settings shows all three cards at once, so two of them always describe a
+    /// face other than the one the panel paints. Those captions must come from
+    /// the active face, not from the face they advertise: reading each card's own
+    /// palette put #94A0B4 and #9E9EA8 on the light panel at 2.41:1, which the
+    /// same-face theory above cannot see.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void EveryCardCaptionReadsOnWhicheverPanelIsActive(AppTheme active)
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var previous = ThemeManager.CurrentTheme;
+            try
+            {
+                ThemeManager.Apply(active);
+                var panel = ThemeManager.Get(active);
+
+                foreach (var cardFace in Enum.GetValues<AppTheme>())
+                foreach (var selected in new[] { true, false })
+                {
+                    var card = new CyberWall.UI.Controls.ThemeCard
+                    {
+                        ThemeMode = cardFace,
+                        Caption = "Preview",
+                        CardWidth = 120,
+                        IsChecked = selected,
+                    };
+                    card.Measure(new System.Windows.Size(140, 120));
+                    card.Arrange(new System.Windows.Rect(0, 0, 140, 120));
+
+                    var brush = Assert.IsType<System.Windows.Media.SolidColorBrush>(card.CaptionBrush);
+                    var painted = $"#{brush.Color.R:X2}{brush.Color.G:X2}{brush.Color.B:X2}";
+                    var expected = selected ? panel.Text : panel.SubText;
+
+                    Assert.Equal(expected, painted);
+                    var ratio = Contrast(painted, panel.CardSecondary);
+                    Assert.True(
+                        ratio >= 4.5,
+                        $"active={active}, card={cardFace}, selected={selected}: the caption is {ratio:F2}:1 on the panel");
+                }
+            }
+            finally
+            {
+                ThemeManager.Apply(previous);
+            }
+        });
+    }
 }
