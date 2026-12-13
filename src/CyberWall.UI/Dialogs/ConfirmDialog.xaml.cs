@@ -9,6 +9,7 @@ namespace CyberWall.UI.Dialogs;
 
 public enum ConfirmIconType
 {
+    /// <summary>Neutral prompt: the warning triangle.</summary>
     Default,
     Trash,
     Warning,
@@ -75,30 +76,39 @@ public partial class ConfirmDialog : Window
         TrashPath.Visibility = Visibility.Collapsed;
         AlertPath.Visibility = Visibility.Collapsed;
         CheckPath.Visibility = Visibility.Collapsed;
+        InfoPath.Visibility = Visibility.Collapsed;
 
-        if (iconType == ConfirmIconType.Check
-            || title.Contains("día", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("día", StringComparison.OrdinalIgnoreCase)
-            || title.Contains("up to date", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("up to date", StringComparison.OrdinalIgnoreCase)
-            || title.Contains("completa", StringComparison.OrdinalIgnoreCase)
-            || title.Contains("complete", StringComparison.OrdinalIgnoreCase)
-            || title.Contains("éxito", StringComparison.OrdinalIgnoreCase)
-            || title.Contains("success", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("descargó correctamente", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("successfully downloaded", StringComparison.OrdinalIgnoreCase))
+        switch (ResolveIcon(iconType))
         {
-            CheckPath.Visibility = Visibility.Visible;
-        }
-        else if (iconType == ConfirmIconType.Trash || title.Contains("Limpiar", StringComparison.OrdinalIgnoreCase) || title.Contains("Clear", StringComparison.OrdinalIgnoreCase) || title.Contains("Remove", StringComparison.OrdinalIgnoreCase) || title.Contains("Eliminar", StringComparison.OrdinalIgnoreCase))
-        {
-            TrashPath.Visibility = Visibility.Visible;
-        }
-        else
-        {
-            AlertPath.Visibility = Visibility.Visible;
+            case ConfirmIconType.Check:
+                CheckPath.Visibility = Visibility.Visible;
+                break;
+            case ConfirmIconType.Trash:
+                TrashPath.Visibility = Visibility.Visible;
+                break;
+            case ConfirmIconType.Info:
+                InfoPath.Visibility = Visibility.Visible;
+                break;
+            default:
+                AlertPath.Visibility = Visibility.Visible;
+                break;
         }
     }
+
+    /// <summary>
+    /// The caller names the glyph. The dialog used to guess it from the wording
+    /// in two languages ("Clear", "Limpiar", "success", "up to date"), so the
+    /// same action showed a trash can in English and a warning triangle in
+    /// German. Wording never decides which icon ships: a neutral prompt is a
+    /// warning, and anything else has to say so explicitly.
+    /// </summary>
+    internal static ConfirmIconType ResolveIcon(ConfirmIconType requested) => requested switch
+    {
+        ConfirmIconType.Check => ConfirmIconType.Check,
+        ConfirmIconType.Trash => ConfirmIconType.Trash,
+        ConfirmIconType.Info => ConfirmIconType.Info,
+        _ => ConfirmIconType.Warning,
+    };
 
     public static bool Show(Window? owner, string title, string message, string okText, string? cancelText = null, ConfirmIconType iconType = ConfirmIconType.Default)
     {

@@ -246,7 +246,9 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <Button Grid.Column="1" Content="✕" Style="{StaticResource TitleCloseButton}" Click="Cancel_Click"/>
+                        <Button Grid.Column="1" Content="✕" Style="{StaticResource TitleCloseButton}" Click="Cancel_Click"
+                                AutomationProperties.Name="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}"
+                                ToolTip="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}"/>
                     </Grid>
                 </Border>
 

@@ -109,8 +109,10 @@ public partial class StatisticsView : UserControl
 
         TopAppsTitle.Text = Strings.T("StatsTopApps");
         TrafficDirTitle.Text = Strings.T("StatsTrafficDirection");
-        OutboundLbl.Text = Strings.T("StatsOutbound") + " (Outbound)";
-        InboundLbl.Text = Strings.T("StatsInbound") + " (Inbound)";
+        // The labels are bound in XAML to StatsOutboundLabel/StatsInboundLabel.
+        // This used to overwrite them with the short key plus an English suffix,
+        // which painted "Saliente (Outbound)" in every language but English.
+        // Nothing to set here: Loc.Refresh() re-reads the bindings.
 
         TopCountriesTitle.Text = Strings.T("StatsTopCountries");
         ClearStatsBtnText.Text = Strings.T("StatsResetBtn");
@@ -307,7 +309,8 @@ public partial class StatisticsView : UserControl
             Strings.T("StatsResetTitle"),
             Strings.T("StatsResetConfirm"),
             Strings.T("StatsResetBtn"),
-            Strings.T("Cancel"));
+            Strings.T("Cancel"),
+            ConfirmIconType.Trash);
 
         if (res)
         {

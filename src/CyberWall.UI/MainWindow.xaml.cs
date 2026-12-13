@@ -1633,6 +1633,27 @@ public partial class MainWindow : Window
     private bool IsFirewallTelemetryVisible =>
         IsActivityGridVisible && !RenderStabilityManager.Instance.IsRenderPaused;
 
+    /// <summary>
+    /// True while one of the rules grids owns the keyboard focus. The window
+    /// sees the key first, so this is what lets Space reach the grid and toggle
+    /// the focused rule instead of pausing the chart. Both Space and P are
+    /// checked: the grid reserves the pair, so leaving P to the chart would make
+    /// two neighbouring keys do different things inside the same list.
+    /// </summary>
+    private bool IsRulesGridFocused() =>
+        (AllowedGrid?.IsKeyboardFocusWithin == true) || (BlockedGrid?.IsKeyboardFocusWithin == true);
+
+    /// <summary>
+    /// Whether Space or P should pause the live chart. Kept pure so the rule can
+    /// be pinned without building the window: a text field and the rules grid
+    /// both own Space, and the window handler runs before either of them.
+    /// </summary>
+    internal static bool ShouldToggleChartPause(Key key, ModifierKeys modifiers, bool isTextField, bool isRulesGrid) =>
+        (key is Key.Space or Key.P) &&
+        modifiers == ModifierKeys.None &&
+        !isTextField &&
+        !isRulesGrid;
+
     internal void OnActivityUpdated()
     {
         if (!Dispatcher.CheckAccess())
@@ -3216,23 +3237,23 @@ public partial class MainWindow : Window
         var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
         var modifiers = Keyboard.Modifiers;
 
-        if ((key == System.Windows.Input.Key.Space || key == System.Windows.Input.Key.P) && modifiers == ModifierKeys.None)
+        if (ShouldToggleChartPause(
+                key,
+                modifiers,
+                isTextField: e.OriginalSource is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox,
+                isRulesGrid: IsRulesGridFocused()))
         {
-            if (e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase &&
-                e.OriginalSource is not System.Windows.Controls.PasswordBox)
+            if (CurrentTab == MainTab.Firewall)
             {
-                if (CurrentTab == MainTab.Firewall)
-                {
-                    ToggleFirewallPause();
-                    e.Handled = true;
-                    return;
-                }
-                if (CurrentTab == MainTab.TrafficMonitor && TrafficMonitorTabContent != null)
-                {
-                    TrafficMonitorTabContent.TogglePause();
-                    e.Handled = true;
-                    return;
-                }
+                ToggleFirewallPause();
+                e.Handled = true;
+                return;
+            }
+            if (CurrentTab == MainTab.TrafficMonitor && TrafficMonitorTabContent != null)
+            {
+                TrafficMonitorTabContent.TogglePause();
+                e.Handled = true;
+                return;
             }
         }
 

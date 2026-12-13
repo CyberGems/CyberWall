@@ -175,6 +175,15 @@
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
                                 <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
                             </Trigger>
+                            <!-- A switch carries no visible label of its own, so the
+                                 ring is the only thing telling a keyboard user where
+                                 the focus is. It thickens the existing track border
+                                 instead of adding a colour, so it reads on every
+                                 theme and on both states. -->
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="BorderThickness" Value="2.4"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
