@@ -119,7 +119,7 @@ public class LimitedProtectionSurfacesTests
         });
     }
 
-    private static ResourceDictionary LoadApplicationResources()
+    internal static ResourceDictionary LoadApplicationResources()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "src", "CyberWall.UI", "App.xaml")))
@@ -130,6 +130,26 @@ public class LimitedProtectionSurfacesTests
         var dictionary = new XElement(presentation + "ResourceDictionary",
             new XAttribute(XNamespace.Xmlns + "x", "http://schemas.microsoft.com/winfx/2006/xaml"),
             source.Root!.Element(presentation + "Application.Resources")!.Elements().Select(element => new XElement(element)));
+
+        // The rebuilt root is a fresh element, so it does not inherit the prefix
+        // declarations of the <Application> it was cut from. Any resource that
+        // uses one of them (ctrl:SwitchGeometry, i18n:Loc) would fail to parse
+        // with "the prefix is not assigned to a namespace". Loose XAML also has
+        // no assembly to resolve a bare clr-namespace against, so each one is
+        // rewritten with the assembly that owns it.
+        foreach (var prefix in source.Root!.Attributes().Where(a => a.IsNamespaceDeclaration))
+        {
+            var value = prefix.Value;
+            if (value.StartsWith("clr-namespace:", StringComparison.Ordinal))
+            {
+                var ns = value["clr-namespace:".Length..];
+                value = ns.Contains("CyberWall.UI", StringComparison.Ordinal)
+                    ? $"clr-namespace:{ns};assembly={typeof(CyberWall.UI.MainWindow).Assembly.GetName().Name}"
+                    : $"clr-namespace:{ns};assembly={typeof(CyberWall.Common.I18n.Strings).Assembly.GetName().Name}";
+            }
+            dictionary.SetAttributeValue(prefix.Name, value);
+        }
+
         return (ResourceDictionary)XamlReader.Parse(dictionary.ToString());
     }
 
