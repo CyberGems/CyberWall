@@ -154,7 +154,9 @@ public partial class TrayContextMenuWindow : Window
 
         var verticalAlignment = alignBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
         MainCardHost.VerticalAlignment = verticalAlignment;
-        FlyoutSlot.VerticalAlignment = verticalAlignment;
+        // The slot always spans the full stage height so an opened flyout can
+        // align with its trigger row anywhere on the card, clamped inside it.
+        FlyoutSlot.VerticalAlignment = VerticalAlignment.Stretch;
         PauseAlertsFlyout.VerticalAlignment = verticalAlignment;
         HelpFlyout.VerticalAlignment = verticalAlignment;
         SuiteFlyout.VerticalAlignment = verticalAlignment;
@@ -163,6 +165,14 @@ public partial class TrayContextMenuWindow : Window
         PauseChevron.Tag = chevronTag;
         HelpChevron.Tag = chevronTag;
         SuiteChevron.Tag = chevronTag;
+    }
+
+    // Top edge for a flyout aligned with its trigger row, clamped so the panel
+    // never spills past the slot's bottom edge (or above its top).
+    internal static double ComputeFlyoutTop(double triggerTop, double slotHeight, double flyoutHeight)
+    {
+        double maxTop = Math.Max(0, slotHeight - flyoutHeight);
+        return Math.Clamp(triggerTop, 0, maxTop);
     }
 
     internal static (int LeftPx, int TopPx, TrayFlyoutSide FlyoutSide, bool AlignBottom) ComputeFlyoutLayout(
@@ -473,6 +483,22 @@ public partial class TrayContextMenuWindow : Window
         incoming.Visibility = Visibility.Visible;
         incoming.IsHitTestVisible = true;
 
+        // Align the flyout with the row that opened it (clamped inside the
+        // slot) instead of anchoring it to the stage edge.
+        var trigger = GetFlyoutTrigger(kind);
+        if (trigger != null)
+        {
+            incoming.UpdateLayout();
+            var triggerTop = trigger.TranslatePoint(new System.Windows.Point(0, 0), FlyoutSlot).Y;
+            incoming.VerticalAlignment = VerticalAlignment.Top;
+            incoming.Margin = new Thickness(
+                0,
+                ComputeFlyoutTop(triggerTop, FlyoutSlot.ActualHeight, incoming.ActualHeight),
+                0,
+                0);
+            FlyoutSlot.UpdateLayout();
+        }
+
         if (incoming.RenderTransform is not TranslateTransform translate)
         {
             translate = new TranslateTransform();
@@ -498,6 +524,7 @@ public partial class TrayContextMenuWindow : Window
         panel.Opacity = 0;
         panel.IsHitTestVisible = false;
         panel.Visibility = Visibility.Hidden;
+        panel.Margin = new Thickness(0);
     }
 
     private void PauseAlertsBtn_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
