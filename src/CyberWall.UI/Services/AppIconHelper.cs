@@ -14,10 +14,11 @@ namespace CyberWall.UI.Services;
 
 public static class AppIconHelper
 {
-    private static System.Drawing.Icon? _trayIcon;
-    private static System.Drawing.Icon? _trayIconMuted;
+    private static readonly Dictionary<int, Icon> ColoredIcons = new();
+    private static readonly Dictionary<int, Icon> MutedIcons = new();
     private static WpfImageSource? _cachedImageSource;
     private static readonly Dictionary<(int Size, int Warning, int Background), Icon> LimitedIcons = new();
+    private static readonly Uri OriginalIconUri = new("pack://application:,,,/CyberWall;component/Assets/CyberWall.ico", UriKind.Absolute);
 
     public static Icon CreateLimitedShieldIcon(int size = 32)
     {
@@ -31,7 +32,7 @@ public static class AppIconHelper
         var key = (size, warning.ToArgb(), background.ToArgb());
         if (LimitedIcons.TryGetValue(key, out var cached)) return cached;
 
-        using var bitmap = GenerateShieldBitmap(size, muted: true);
+        using var bitmap = CreateMutedBitmap(size);
         using (var graphics = Graphics.FromImage(bitmap))
         using (var fill = new SolidBrush(warning))
         using (var outline = new Pen(background, Math.Max(1, size / 16f)))
@@ -59,34 +60,106 @@ public static class AppIconHelper
     private static extern bool DestroyIcon(IntPtr hIcon);
 
     /// <summary>
-    /// Tray icon. The muted variant is used while the protection is off, so the state
-    /// of the firewall is visible at a glance in the notification area.
+    /// Tray icon. The muted variant keeps the original mark but drops its color, so the
+    /// protection state is visible at a glance without swapping the app for a generic glyph.
     /// </summary>
-    public static System.Drawing.Icon CreateShieldIcon(int size = 32, bool muted = false)
+    public static Icon CreateShieldIcon(int size = 32, bool muted = false)
     {
-        if (muted)
-        {
-            if (_trayIconMuted != null) return _trayIconMuted;
-            using var mutedBmp = GenerateShieldBitmap(size, muted: true);
-            var mutedHandle = mutedBmp.GetHicon();
-            var mutedIcon = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(mutedHandle).Clone();
-            DestroyIcon(mutedHandle);
-            _trayIconMuted = mutedIcon;
-            return mutedIcon;
-        }
+        var cache = muted ? MutedIcons : ColoredIcons;
+        if (cache.TryGetValue(size, out var cached)) return cached;
 
-        if (_trayIcon != null) return _trayIcon;
+        var icon = muted
+            ? CreateIconBitmap(CreateMutedBitmap(size))
+            : LoadOriginalIcon(size) ?? CreateIconBitmap(GenerateShieldBitmap(size));
+        cache[size] = icon;
+        return icon;
+    }
+
+    private static Icon CreateIconBitmap(Bitmap bitmap)
+    {
+        using (bitmap)
+        {
+            var handle = bitmap.GetHicon();
+            try { return (Icon)Icon.FromHandle(handle).Clone(); }
+            finally { DestroyIcon(handle); }
+        }
+    }
+
+    internal static Bitmap CreateMutedBitmap(int size)
+    {
+        var original = LoadOriginalBitmap(size);
+        if (original == null)
+            return GenerateShieldBitmap(size, muted: true);
 
         try
         {
-            var uri = new Uri("pack://application:,,,/Assets/CyberWall.ico", UriKind.Absolute);
-            var sri = System.Windows.Application.GetResourceStream(uri);
+            if (original.PixelFormat == PixelFormat.Format32bppArgb)
+                return Desaturate(original);
+
+            using var normalized = new Bitmap(original.Width, original.Height, PixelFormat.Format32bppArgb);
+            using (var graphics = Graphics.FromImage(normalized))
+                graphics.DrawImageUnscaled(original, 0, 0);
+            return Desaturate(normalized);
+        }
+        finally { original.Dispose(); }
+    }
+
+    /// <summary>
+    /// Copies the pixels of the original mark with their color removed. Alpha is kept as is,
+    /// so the silhouette and every anti-aliased edge stay identical to the branded icon.
+    /// </summary>
+    private static Bitmap Desaturate(Bitmap source)
+    {
+        var width = source.Width;
+        var height = source.Height;
+        var result = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+        var sourceData = source.LockBits(
+            new Rectangle(0, 0, width, height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        var resultData = result.LockBits(
+            new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        try
+        {
+            var sourceBytes = new byte[sourceData.Stride * height];
+            var resultBytes = new byte[resultData.Stride * height];
+            Marshal.Copy(sourceData.Scan0, sourceBytes, 0, sourceBytes.Length);
+
+            for (var row = 0; row < height; row++)
+            {
+                var offset = row * sourceData.Stride;
+                for (var column = 0; column < width; column++, offset += 4)
+                {
+                    var b = sourceBytes[offset];
+                    var g = sourceBytes[offset + 1];
+                    var r = sourceBytes[offset + 2];
+                    var a = sourceBytes[offset + 3];
+                    var luminance = (byte)((299 * r + 587 * g + 114 * b) / 1000);
+                    resultBytes[offset] = luminance;
+                    resultBytes[offset + 1] = luminance;
+                    resultBytes[offset + 2] = luminance;
+                    resultBytes[offset + 3] = a;
+                }
+            }
+
+            Marshal.Copy(resultBytes, 0, resultData.Scan0, resultBytes.Length);
+        }
+        finally
+        {
+            source.UnlockBits(sourceData);
+            result.UnlockBits(resultData);
+        }
+
+        return result;
+    }
+
+    private static Icon? LoadOriginalIcon(int size)
+    {
+        try
+        {
+            var sri = System.Windows.Application.GetResourceStream(OriginalIconUri);
             if (sri != null)
             {
                 using var stream = sri.Stream;
-                var icon = new System.Drawing.Icon(stream, size, size);
-                _trayIcon = icon;
-                return icon;
+                return new Icon(stream, size, size);
             }
         }
         catch { }
@@ -95,20 +168,21 @@ public static class AppIconHelper
         {
             var iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "CyberWall.ico");
             if (File.Exists(iconPath))
-            {
-                var icon = new System.Drawing.Icon(iconPath, size, size);
-                _trayIcon = icon;
-                return icon;
-            }
+                return new Icon(iconPath, size, size);
         }
         catch { }
 
-        using var bmp = GenerateShieldBitmap(size);
-        var hIcon = bmp.GetHicon();
-        var fallbackIcon = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(hIcon).Clone();
-        DestroyIcon(hIcon);
-        _trayIcon = fallbackIcon;
-        return fallbackIcon;
+        return null;
+    }
+
+    internal static Bitmap? LoadOriginalBitmap(int size)
+    {
+        try
+        {
+            using var icon = LoadOriginalIcon(size);
+            return icon?.ToBitmap();
+        }
+        catch { return null; }
     }
 
     public static WpfImageSource CreateShieldImageSource(int size = 256)
