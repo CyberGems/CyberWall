@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <AssemblyName>cyberwall-tray-capture</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CyberWall.UI\CyberWall.UI.csproj" />
+  </ItemGroup>
+
+  <!-- Unqualified pack URIs in the tray XAML (header icon) resolve against this
+       entry assembly, so mirror the UI asset at the same pack path. -->
+  <ItemGroup>
+    <Resource Include="..\..\src\CyberWall.UI\Assets\CyberWall.png">
+      <Link>Assets\CyberWall.png</Link>
+    </Resource>
+  </ItemGroup>
+
+</Project>
