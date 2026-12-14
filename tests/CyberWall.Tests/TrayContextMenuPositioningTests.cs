@@ -171,5 +171,26 @@ public class TrayContextMenuPositioningTests
         Assert.Equal(80, leftX);
         Assert.Equal(0, leftY);
     }
+
+    [Fact]
+    public void FlyoutTopAlignsWithTriggerRowInsideSlot()
+    {
+        Assert.Equal(120, TrayContextMenuWindow.ComputeFlyoutTop(120, 550, 300));
+        Assert.Equal(0, TrayContextMenuWindow.ComputeFlyoutTop(0, 550, 300));
+    }
+
+    [Fact]
+    public void FlyoutTopClampsInsideSlotBottom()
+    {
+        // Trigger near the slot bottom: the flyout bottom stays inside the slot.
+        Assert.Equal(250, TrayContextMenuWindow.ComputeFlyoutTop(480, 550, 300));
+    }
+
+    [Fact]
+    public void FlyoutTopIsZeroWhenFlyoutExceedsSlot()
+    {
+        Assert.Equal(0, TrayContextMenuWindow.ComputeFlyoutTop(200, 300, 550));
+        Assert.Equal(0, TrayContextMenuWindow.ComputeFlyoutTop(-40, 550, 300));
+    }
 }
 
