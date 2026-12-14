@@ -540,71 +540,7 @@
 
         <!-- Master Hero Toggle Switch -->
         <!-- Master Hero Toggle Switch -->
-        <Style x:Key="MasterToggleSwitch" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid>
-                            <Border x:Name="Track" Width="52" Height="28" CornerRadius="14" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.5">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="6" ShadowDepth="1"/>
-                                </Border.Effect>
-                            </Border>
-                            <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="4,0,0,0">
-                                <Ellipse.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="4" ShadowDepth="1"/>
-                                </Ellipse.Effect>
-                            </Ellipse>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,4,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Mini Toggle Switch for DataGrid Rows -->
-        <Style x:Key="MiniToggle" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
-            <Setter Property="ToolTipService.InitialShowDelay" Value="600"/>
-            <Setter Property="ToolTipService.BetweenShowDelay" Value="100"/>
-            <Setter Property="ToolTipService.ShowDuration" Value="4000"/>
-            <Setter Property="ToolTip" Value="{Binding [ToggleRuleTooltip], Source={x:Static i18n:Loc.Instance}}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Border x:Name="Track" Width="32" Height="16" CornerRadius="8" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
-                            <Ellipse x:Name="Thumb" Width="11" Height="11" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="2.5,0,0,0"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchActiveBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SwitchActiveBrush}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,2.5,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Context Menu for DataGrid Rows -->
         <ContextMenu x:Key="RuleRowContextMenu" Style="{StaticResource ModernContextMenu}">
             <MenuItem Header="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="ContextEditRule_Click">
@@ -1174,10 +1110,10 @@
 
                         <!-- Minimize, Maximize, Close Buttons -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="MinimizeBtn" Style="{StaticResource TitleWindowButton}" ToolTip="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}" Click="Minimize_Click" Margin="0,0,2,0">
+                            <Button x:Name="MinimizeBtn" Style="{StaticResource TitleWindowButton}" ToolTip="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}" Click="Minimize_Click" Margin="0,0,2,0">
                                 <Path Data="M 0 0 H 12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="MaximizeBtn" Style="{StaticResource TitleWindowButton}" ToolTip="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}" Click="Maximize_Click" Margin="0,0,2,0">
+                            <Button x:Name="MaximizeBtn" Style="{StaticResource TitleWindowButton}" ToolTip="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}" Click="Maximize_Click" Margin="0,0,2,0">
                                 <Path x:Name="MaximizeIconPath" Data="M 3 7 L 3 3 L 7 3 M 3 3 L 6.5 6.5 M 11 7 L 11 11 L 7 11 M 11 11 L 7.5 7.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" Width="9.5" Height="9.5" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                             <Button x:Name="CloseBtn" Content="✕" Style="{StaticResource TitleCloseButton}" ToolTip="{Binding [Close], Source={x:Static i18n:Loc.Instance}}" Click="Close_Click"/>
@@ -1227,7 +1163,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <CheckBox x:Name="MasterToggle" Grid.Column="0" Style="{StaticResource MasterToggleSwitch}"
-                                                  Checked="MasterToggle_Changed" Unchecked="MasterToggle_Changed" VerticalAlignment="Center"/>
+                                                  Checked="MasterToggle_Changed" Unchecked="MasterToggle_Changed" VerticalAlignment="Center"
+                                                  AutomationProperties.Name="{Binding [ProtectionActive], Source={x:Static i18n:Loc.Instance}}"/>
                                         <ctrl:ProtectionStatusView x:Name="ProtectionStatusPanel" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     </Grid>
 
@@ -1235,6 +1172,7 @@
                                     <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
                                         <TextBlock x:Name="ModeLbl" Text="{Binding [Mode], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <ComboBox x:Name="ModeBox" Height="28" Style="{StaticResource ModeComboBoxStyle}"
+                                                  AutomationProperties.Name="{Binding [Mode], Source={x:Static i18n:Loc.Instance}}"
                                                   IsTabStop="False" FocusVisualStyle="{x:Null}"
                                                   SelectionChanged="ModeBox_SelectionChanged">
                                             <ComboBoxItem Content="{Binding [ModeAsk], Source={x:Static i18n:Loc.Instance}}" Tag="Preguntar"/>
@@ -1347,6 +1285,7 @@
 
                                         <!-- Pause / Resume Button -->
                                         <Button x:Name="FirewallPauseChartBtn" Grid.Column="1" Style="{StaticResource ChartPauseButtonStyle}"
+                                                AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                                                 Click="FirewallPauseChartBtn_Click" ToolTipService.InitialShowDelay="200">
                                             <Path x:Name="FirewallPauseBtnIcon" Data="M 6 4 H 8 V 16 H 6 Z M 12 4 H 14 V 16 H 12 Z"
                                                   Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="9" Height="10"
@@ -1516,6 +1455,7 @@
                                             </Grid.ColumnDefinitions>
                                             <Button x:Name="SearchIconBtn" Grid.Column="0" Background="Transparent" BorderThickness="0"
                                                     Cursor="Hand" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
                                                     Click="SearchIconBtn_Click">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
@@ -1544,7 +1484,8 @@
                                                          VerticalAlignment="Center" FontSize="12"
                                                          ctrl:TextFieldContextMenu.Enabled="True"
                                                          TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                                         LostFocus="SearchBox_LostFocus"/>
+                                                         LostFocus="SearchBox_LostFocus"
+                                                         AutomationProperties.Name="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"/>
                                             </Grid>
                                             <!-- Quick Country Filter Chip (Dismissable) -->
                                             <Button x:Name="CountryFilterChip" Grid.Column="2" Visibility="Collapsed"
@@ -1577,7 +1518,7 @@
                                             </Border>
                                             <Button x:Name="SearchClearBtn" Grid.Column="4" Width="20" Height="20"
                                                     Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                    Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}">
+                                                    Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border x:Name="Bd" Background="Transparent" CornerRadius="10">
@@ -1627,7 +1568,7 @@
                                                 <DataGridTemplateColumn x:Name="AllowColState" Header="{Binding [State], Source={x:Static i18n:Loc.Instance}}" Width="56" CanUserSort="False" HeaderStyle="{StaticResource StateColumnHeader}">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
-                                                            <CheckBox IsChecked="{Binding Verdict, Converter={StaticResource VerdictToToggleConverter}, Mode=OneWay}" Style="{StaticResource MiniToggle}" HorizontalAlignment="Center" VerticalAlignment="Center" Click="RuleToggle_Click"/>
+                                                            <CheckBox IsChecked="{Binding Verdict, Converter={StaticResource VerdictToToggleConverter}, Mode=OneWay}" Style="{StaticResource MiniToggle}" AutomationProperties.Name="{Binding [ToggleRuleTooltip], Source={x:Static i18n:Loc.Instance}}" HorizontalAlignment="Center" VerticalAlignment="Center" Click="RuleToggle_Click"/>
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1653,10 +1594,10 @@
                                                                            services:TrimmedToolTip.Enable="True"
                                                                            FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                                            ToolTip="{Binding DisplayName}"/>
-                                                                <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
+                                                                <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
                                                                     <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Fill="Transparent" Stretch="Uniform" Width="10" Height="10" Data="M 12 4 L 14 6 L 6 14 L 4 14 L 4 12 L 12 4 Z M 13 3 L 15 5 L 14.5 5.5 L 12.5 3.5 Z"/>
                                                                 </Button>
-                                                                <Button x:Name="QuickSearchBtn" Grid.Column="3" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickSearch_Click" Margin="3,0,0,0">
+                                                                <Button x:Name="QuickSearchBtn" Grid.Column="3" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickSearch_Click" Margin="3,0,0,0">
                                                                     <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10">
                                                                         <Path.Data>
                                                                             <GeometryGroup FillRule="EvenOdd">
@@ -1666,11 +1607,11 @@
                                                                         </Path.Data>
                                                                     </Path>
                                                                 </Button>
-                                                                <Button x:Name="QuickCopyBtn" Grid.Column="4" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickCopy_Click" Margin="3,0,0,0">
+                                                                <Button x:Name="QuickCopyBtn" Grid.Column="4" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickCopy_Click" Margin="3,0,0,0">
                                                                     <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10"
                                                                           Data="M4.2,3.4 H9.6 V9.2 H4.2 Z M6.2,1.6 H11.6 V7.4 H10.2 V3 H6.2 Z"/>
                                                                 </Button>
-                                                                <Button x:Name="QuickFolderBtn" Grid.Column="5" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickFolder_Click" Margin="3,0,0,0">
+                                                                <Button x:Name="QuickFolderBtn" Grid.Column="5" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickFolder_Click" Margin="3,0,0,0">
                                                                     <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10" Data="M1,3 L1,10 L11,10 L11,5 L6.2,5 L5.2,3 Z"/>
                                                                 </Button>
                                                                 <Button x:Name="QuickRemoveBtn" Grid.Column="6" Content="✕" Style="{StaticResource RowDeleteButton}" ToolTip="{Binding [RemoveRuleTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [RemoveRuleTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickRemove_Click" Margin="3,0,0,0"/>
@@ -1863,7 +1804,7 @@
                                             <DataGridTemplateColumn x:Name="BlockColState" Header="{Binding [State], Source={x:Static i18n:Loc.Instance}}" Width="56" CanUserSort="False" HeaderStyle="{StaticResource StateColumnHeader}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding Verdict, Converter={StaticResource VerdictToToggleConverter}, Mode=OneWay}" Style="{StaticResource MiniToggle}" HorizontalAlignment="Center" VerticalAlignment="Center" Click="RuleToggle_Click"/>
+                                                        <CheckBox IsChecked="{Binding Verdict, Converter={StaticResource VerdictToToggleConverter}, Mode=OneWay}" Style="{StaticResource MiniToggle}" AutomationProperties.Name="{Binding [ToggleRuleTooltip], Source={x:Static i18n:Loc.Instance}}" HorizontalAlignment="Center" VerticalAlignment="Center" Click="RuleToggle_Click"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -1889,10 +1830,10 @@
                                                                        services:TrimmedToolTip.Enable="True"
                                                                        FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                                        ToolTip="{Binding DisplayName}"/>
-                                                            <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
+                                                            <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
                                                                 <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Fill="Transparent" Stretch="Uniform" Width="10" Height="10" Data="M 12 4 L 14 6 L 6 14 L 4 14 L 4 12 L 12 4 Z M 13 3 L 15 5 L 14.5 5.5 L 12.5 3.5 Z"/>
                                                             </Button>
-                                                            <Button x:Name="QuickSearchBtn" Grid.Column="3" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickSearch_Click" Margin="3,0,0,0">
+                                                            <Button x:Name="QuickSearchBtn" Grid.Column="3" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [SearchOnlineTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickSearch_Click" Margin="3,0,0,0">
                                                                 <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10">
                                                                     <Path.Data>
                                                                         <GeometryGroup FillRule="EvenOdd">
@@ -1902,11 +1843,11 @@
                                                                     </Path.Data>
                                                                 </Path>
                                                             </Button>
-                                                            <Button x:Name="QuickCopyBtn" Grid.Column="4" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickCopy_Click" Margin="3,0,0,0">
+                                                            <Button x:Name="QuickCopyBtn" Grid.Column="4" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CopyPathTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickCopy_Click" Margin="3,0,0,0">
                                                                 <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10"
                                                                       Data="M4.2,3.4 H9.6 V9.2 H4.2 Z M6.2,1.6 H11.6 V7.4 H10.2 V3 H6.2 Z"/>
                                                             </Button>
-                                                            <Button x:Name="QuickFolderBtn" Grid.Column="5" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickFolder_Click" Margin="3,0,0,0">
+                                                            <Button x:Name="QuickFolderBtn" Grid.Column="5" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [OpenFolderTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickFolder_Click" Margin="3,0,0,0">
                                                                 <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="10" Height="10" Data="M1,3 L1,10 L11,10 L11,5 L6.2,5 L5.2,3 Z"/>
                                                             </Button>
                                                             <Button x:Name="QuickRemoveBtn" Grid.Column="6" Content="✕" Style="{StaticResource RowDeleteButton}" ToolTip="{Binding [RemoveRuleTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [RemoveRuleTooltip], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickRemove_Click" Margin="3,0,0,0"/>

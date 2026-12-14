@@ -54,6 +54,101 @@ public class ThemeTokenContrastTests
     }
 
     /// <summary>
+    /// The token guard above measures #CBD5E1 against #CBD5E1 only if both come
+    /// from the palette. AboutView carried its own copy of the switch with
+    /// <c>Fill="#CBD5E1"</c>, which matched the light track exactly and made the
+    /// thumb vanish there. Nothing in the suite painted it, but a literal in a
+    /// template is invisible to every palette test, so the rule is checked at the
+    /// source: a switch thumb takes its colour from a resource.
+    /// </summary>
+    [Fact]
+    public void NoSwitchThumbPaintsAColourLiteral()
+    {
+        var root = StringsTests.RepositoryRoot();
+        var thumb = new System.Text.RegularExpressions.Regex(
+            @"<Ellipse\b[^>]*x:Name=""Thumb""[^>]*>",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+        var fill = new System.Text.RegularExpressions.Regex(
+            @"Fill=""(?<value>[^""]*)""",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.xaml", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase) ||
+                file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var text = File.ReadAllText(file);
+            foreach (System.Text.RegularExpressions.Match element in thumb.Matches(text))
+            {
+                var value = fill.Match(element.Value);
+                if (!value.Success || value.Groups["value"].Value.StartsWith('{')) continue;
+
+                var line = text.Take(element.Index).Count(c => c == '\n') + 1;
+                offenders.Add($"{Path.GetFileName(file)}:{line} Fill=\"{value.Groups["value"].Value}\"");
+            }
+        }
+
+        Assert.Empty(offenders);
+    }
+
+    /// <summary>
+    /// Controls that draw on the live surface must read the face on screen.
+    /// ThemeCard grabbed its own face and painted the caption at 2.41:1 on the
+    /// light panel; ActivePalette exists so the next control cannot repeat it.
+    /// </summary>
+    [Fact]
+    public void ActivePaletteFollowsWhateverThemeIsApplied()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var previous = ThemeManager.CurrentTheme;
+            try
+            {
+                foreach (var theme in Enum.GetValues<AppTheme>())
+                {
+                    ThemeManager.Apply(theme);
+                    Assert.Equal(theme, ThemeManager.CurrentTheme);
+                    Assert.Same(ThemeManager.Get(theme), ThemeManager.ActivePalette);
+                }
+            }
+            finally
+            {
+                ThemeManager.Apply(previous);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Settings paints its switch thumb with TextBrush and MainWindow, the tray
+    /// and the widget use SwitchThumbBrush. Both are measured here on every face
+    /// and on both states, because the two tokens differ and a swap would only
+    /// fail on one of the three faces.
+    /// </summary>
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void EverySwitchSurfaceKeepsItsThumbReadable(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+
+        var settings = Contrast(palette.Text, palette.SwitchTrack);
+        Assert.True(settings >= 3.0, $"{theme}: the settings thumb is {settings:F2}:1 on its track");
+
+        var compact = Contrast(palette.SwitchThumb, palette.SwitchTrack);
+        Assert.True(compact >= 3.0, $"{theme}: the compact thumb is {compact:F2}:1 on its track");
+
+        foreach (var tint in AccentTints.All)
+        {
+            var (accent, ink) = AccentTints.For(theme, tint.Id);
+            var ratio = Contrast(ink, accent);
+            Assert.True(ratio >= 3.0, $"{theme}/{tint.Id}: the checked thumb is {ratio:F2}:1 on the accent");
+        }
+    }
+
+    /// <summary>
     /// When the switch is on the thumb sits on the accent. ThemeManager.Apply
     /// repaints the accent and its ink from the active tint, so the palette
     /// defaults are not what ships; every tint on every face is measured here.

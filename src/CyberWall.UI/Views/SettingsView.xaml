@@ -104,44 +104,7 @@
             <Setter Property="Padding" Value="10,5"/>
         </Style>
 
-        <!-- CheckBox Switch Style -->
-        <Style x:Key="ModernToggleSwitch" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Border x:Name="Track" Width="40" Height="22" CornerRadius="11" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.2"/>
-                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="{DynamicResource TextBrush}" HorizontalAlignment="Left" Margin="3,0,0,0">
-                                <Ellipse.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="3" ShadowDepth="1"/>
-                                </Ellipse.Effect>
-                            </Ellipse>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                            <!-- A switch carries no visible label of its own, so the
-                                 ring is the only thing telling a keyboard user where
-                                 the focus is. It thickens the existing track border
-                                 instead of adding a colour, so it reads on every
-                                 theme and on both states. -->
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Track" Property="BorderThickness" Value="2.4"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
+        <!-- CheckBox Switch Style -->    </UserControl.Resources>
 
     <Grid Margin="0,4,0,0">
         <Grid.RowDefinitions>
@@ -185,7 +148,7 @@
                                 <TextBlock x:Name="LangDescLbl" Text="{Binding [LanguageDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <!-- Items come from the Languages registry in the code-behind. -->
-                            <ComboBox x:Name="LangBox" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="Lang_Changed"/>
+                            <ComboBox x:Name="LangBox" AutomationProperties.LabeledBy="{Binding ElementName=LangLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="Lang_Changed"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
@@ -324,7 +287,7 @@
                                 <TextBlock x:Name="MonDescLbl" Text="{Binding [NotificationMonitorDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <ComboBox x:Name="MonBox" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="MonBox_SelectionChanged"/>
+                            <ComboBox x:Name="MonBox" AutomationProperties.LabeledBy="{Binding ElementName=MonTitleLbl}" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="MonBox_SelectionChanged"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
@@ -391,7 +354,7 @@
 
                             <Button x:Name="BrowseSoundBtn" Grid.Column="1" Content="{Binding [BrowseSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="BrowseSound_Click" Margin="0,0,6,0"/>
                             <Button x:Name="ResetSoundBtn" Grid.Column="2" Content="{Binding [ResetSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="ResetSound_Click" Margin="0,0,6,0"/>
-                            <Button x:Name="PreviewSoundBtn" Grid.Column="3" Width="36" Height="34" Padding="0" ToolTip="{Binding [PreviewSound], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewSound_Click">
+                            <Button x:Name="PreviewSoundBtn" Grid.Column="3" Width="36" Height="34" Padding="0" ToolTip="{Binding [PreviewSound], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [PreviewSound], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewSound_Click">
                                 <Path Data="M 6 4 L 16 10 L 6 16 Z" Fill="{DynamicResource AccentBrush}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1.5,0,0,0"/>
                             </Button>
                         </Grid>
@@ -516,7 +479,7 @@
                                 <TextBlock x:Name="NetworkAdapterTitleLbl" Text="{Binding [NetworkAdapter], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="NetworkAdapterDescLbl" Text="{Binding [NetworkAdapterDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <ComboBox x:Name="NetworkAdapterBox" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="NetworkAdapterBox_SelectionChanged"/>
+                            <ComboBox x:Name="NetworkAdapterBox" AutomationProperties.LabeledBy="{Binding ElementName=NetworkAdapterTitleLbl}" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="NetworkAdapterBox_SelectionChanged"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -665,7 +628,7 @@
                                 <ColumnDefinition Width="220"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="AutoBlockWaitLbl" Text="{Binding [PopupAutoBlockWait], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                            <ComboBox x:Name="AutoBlockWaitBox" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="AutoBlockWaitBox_SelectionChanged"/>
+                            <ComboBox x:Name="AutoBlockWaitBox" AutomationProperties.LabeledBy="{Binding ElementName=AutoBlockWaitLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="AutoBlockWaitBox_SelectionChanged"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
@@ -814,7 +777,7 @@
                                     <TextBlock x:Name="BackupFreqLbl" Text="{Binding [AutoBackupFreq], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                     <TextBlock x:Name="BackupFreqDescLbl" Text="{Binding [AutoBackupFreqDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <ComboBox x:Name="BackupFreqBox" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupFreqBox_SelectionChanged"/>
+                                <ComboBox x:Name="BackupFreqBox" AutomationProperties.LabeledBy="{Binding ElementName=BackupFreqLbl}" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupFreqBox_SelectionChanged"/>
                             </Grid>
 
                             <Grid MinHeight="38">
@@ -826,7 +789,7 @@
                                     <TextBlock x:Name="BackupRetentionLbl" Text="{Binding [BackupRetentionCount], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                     <TextBlock x:Name="BackupRetentionDescLbl" Text="{Binding [BackupRetentionCountDescShort], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <ComboBox x:Name="BackupRetentionBox" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupRetentionBox_SelectionChanged"/>
+                                <ComboBox x:Name="BackupRetentionBox" AutomationProperties.LabeledBy="{Binding ElementName=BackupRetentionLbl}" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupRetentionBox_SelectionChanged"/>
                             </Grid>
                         </StackPanel>
 
@@ -847,6 +810,7 @@
 
                                 <Border Grid.Column="0" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,0" Height="34" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <TextBox x:Name="BackupFolderBox"
+                                             AutomationProperties.LabeledBy="{Binding ElementName=BackupFolderTitleLbl}"
                                              Background="Transparent" BorderThickness="0"
                                              VerticalContentAlignment="Center" FontSize="12.5"
                                              Foreground="{DynamicResource TextBrush}"
