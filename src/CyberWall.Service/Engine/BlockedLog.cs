@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using CyberWall.Common;
 using CyberWall.Common.IO;
 using CyberWall.Common.Models;
 
@@ -8,7 +9,7 @@ namespace CyberWall.Service.Engine;
 
 public static class BlockedLog
 {
-    private static readonly string Path = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall", "blocked.log");
+    private static readonly string Path = System.IO.Path.Combine(AppDataPaths.RootDirectory, "blocked.log");
     private static readonly object Lock = new();
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
