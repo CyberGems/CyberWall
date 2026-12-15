@@ -16,3 +16,20 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/smoke.mjs
+
+  # The desktop E2E launches the real WPF app and drives it through UI
+  # Automation, so it needs an interactive Windows desktop and its own job.
+  # A runner without one makes UI Automation unusable, which must fail the run
+  # rather than be reported as a skip.
+  desktop-e2e:
+    name: Desktop end-to-end
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and run the desktop end-to-end test
+        shell: pwsh
+        run: ./scripts/Test-DesktopE2E.ps1 -Configuration Debug

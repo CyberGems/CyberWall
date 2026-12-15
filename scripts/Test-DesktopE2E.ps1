@@ -1,0 +1,26 @@
+# Desktop end-to-end test for CyberWall
+#
+# Starts the built app over a throwaway profile and drives its real onboarding
+# window through UI Automation (FlaUI): it picks the Light theme, finishes the
+# guide, closes the main window through its own close button, then proves the
+# change reached settings.json and survives a relaunch. The isolated profile
+# pauses the firewall and leaves the real ProgramData profile untouched.
+#
+# Usage: pwsh -File scripts/Test-DesktopE2E.ps1 [-Configuration Debug]
+# Requires a prior build of src/CyberWall.UI (the script builds it by default).
+param(
+    [string]$Configuration = 'Debug',
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$project = Join-Path $repo 'tests/CyberWall.Desktop.E2E/CyberWall.Desktop.E2E.csproj'
+
+if (-not $SkipBuild) {
+    dotnet build (Join-Path $repo 'src/CyberWall.UI/CyberWall.UI.csproj') -c $Configuration -v m
+    if ($LASTEXITCODE -ne 0) { throw 'CyberWall build failed.' }
+}
+
+dotnet run --project $project -c $Configuration
+if ($LASTEXITCODE -ne 0) { throw 'Desktop E2E failed.' }
