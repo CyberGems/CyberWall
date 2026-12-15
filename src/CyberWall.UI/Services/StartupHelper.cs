@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Security;
+using CyberWall.Common;
 using Microsoft.Win32;
 
 namespace CyberWall.UI.Services;
@@ -13,6 +14,8 @@ public static class StartupHelper
 
     public static bool IsStartupEnabled()
     {
+        // A test profile reports no startup task and leaves the real one untouched.
+        if (AppDataPaths.UsesTestProfile) return false;
         try
         {
             // 1. Primary check: Task Scheduler task exists
@@ -38,6 +41,7 @@ public static class StartupHelper
 
     public static void SetStartupEnabled(bool enable, bool startMinimized = true)
     {
+        if (AppDataPaths.UsesTestProfile) return;
         try
         {
             // Clean up any legacy registry Run entries to avoid duplicate/conflicting startup attempts
@@ -66,6 +70,7 @@ public static class StartupHelper
     /// </summary>
     public static void EnsureTaskConfigured(bool startMinimized)
     {
+        if (AppDataPaths.UsesTestProfile) return;
         try
         {
             if (!IsStartupEnabled()) return;

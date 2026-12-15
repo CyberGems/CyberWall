@@ -4,7 +4,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using CyberWall.Common.I18n;
 using CyberWall.Common.IO;
-
 namespace CyberWall.Common.Settings;
 
 public enum AppTheme { CyberWall, Gray, Light }
@@ -225,7 +224,7 @@ public sealed class AppSettings
 
     public static event Action? Saved;
 
-    private static string Path => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall", "settings.json");
+    private static string Path => System.IO.Path.Combine(AppDataPaths.RootDirectory, "settings.json");
 
     /// <summary>
     /// Copies user preferences from a restored settings snapshot onto this live instance,

@@ -211,6 +211,37 @@ if (!onboardingDialog.includes('OnboardingWindow') || !mainWindow.includes('Onbo
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
+// The desktop E2E runs over a throwaway profile. Every shared data path must go
+// through AppDataPaths, the override must stay debug-only, and the machine-wide
+// firewall and startup seams must skip a test profile.
+const appDataPaths = fs.readFileSync(path.resolve('src/CyberWall.Common/AppDataPaths.cs'), 'utf8');
+const appSettingsSource = fs.readFileSync(path.resolve('src/CyberWall.Common/Settings/AppSettings.cs'), 'utf8');
+const startupHelperSource = fs.readFileSync(path.resolve('src/CyberWall.UI/Services/StartupHelper.cs'), 'utf8');
+const firewallServiceSource = fs.readFileSync(path.resolve('src/CyberWall.Service/Engine/FirewallService.cs'), 'utf8');
+const realFirewallSource = fs.readFileSync(path.resolve('src/CyberWall.Service/Wfp/RealFirewall.cs'), 'utf8');
+const sharedDataSources = [
+  'src/CyberWall.Common/Notifications/NotificationStore.cs',
+  'src/CyberWall.Common/Geo/GeoCountry.cs',
+  'src/CyberWall.Common/Backups/BackupService.cs',
+  'src/CyberWall.Service/Rules/RuleStore.cs',
+  'src/CyberWall.Service/Engine/BlockedLog.cs',
+  'src/CyberWall.Service/Wfp/PolicyRecovery.cs',
+];
+const debugIndex = appDataPaths.indexOf('#if DEBUG');
+const envIndex = appDataPaths.indexOf('GetEnvironmentVariable');
+if (!appDataPaths.includes('CYBERWALL_USER_DATA_DIR') ||
+    !appDataPaths.includes('UsesTestProfile') ||
+    debugIndex < 0 || envIndex < 0 || debugIndex > envIndex ||
+    !appSettingsSource.includes('AppDataPaths.RootDirectory') ||
+    sharedDataSources.some(rel => !fs.readFileSync(path.resolve(rel), 'utf8').includes('AppDataPaths.RootDirectory')) ||
+    !startupHelperSource.includes('AppDataPaths.UsesTestProfile') ||
+    !firewallServiceSource.includes('AppDataPaths.UsesTestProfile') ||
+    !realFirewallSource.includes('AppDataPaths.UsesTestProfile')) {
+  console.error('SMOKE FAIL CyberWall isolated test profile guards missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall isolated test profile guards');
+
 // Every shell entry point must open About without replacing the current view.
 const aboutShell = fs.readFileSync('src/CyberWall.UI/MainWindow.About.cs', 'utf8');
 const mainXaml = fs.readFileSync('src/CyberWall.UI/MainWindow.xaml', 'utf8');

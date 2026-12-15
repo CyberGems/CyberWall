@@ -40,6 +40,14 @@ public sealed class FirewallService : IDisposable
 
     public bool Enable(FirewallMode mode = FirewallMode.Ask)
     {
+        // A debug test profile must never touch the machine-wide WFP policy or take
+        // ownership away from a real CyberWall instance running beside it.
+        if (AppDataPaths.UsesTestProfile)
+        {
+            OwnedByAnotherHost = false;
+            return false;
+        }
+
         if (!EngineOwnership.TryAcquire())
         {
             OwnedByAnotherHost = true;
