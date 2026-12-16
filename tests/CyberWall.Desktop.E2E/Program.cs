@@ -26,10 +26,10 @@ namespace CyberWall.Desktop.E2E;
 /// context menu and the floating traffic widget, drags the widget away from its
 /// first spot and leaves it open so a third launch proves the accent tint and the
 /// main window position and size are restored and the widget comes back visible at
-/// the dragged position. On that third launch it switches the interface language
-/// to Spanish and proves a fourth launch restores the translated UI and setting,
-/// shows the floating widget labels and tray menu in Spanish and opens the About
-/// dialog with Spanish text.
+/// the dragged position. On that third launch it switches the widget always-on-top
+/// pin off and switches the interface language to Spanish; a fourth launch proves
+/// the translated UI and setting, the Spanish floating widget labels, tray menu and
+/// About dialog, and the restored always-on-top pin state.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -64,6 +64,8 @@ internal static class Program
     private const string SpanishAboutMenuItemName = "Acerca de CyberWall...";
     private const string SpanishAboutWindowTitle = "Acerca de";
     private const string SpanishAboutUpdatesLabel = "Actualizaciones y Mantenimiento";
+    private const string PinWidgetName = "Always on top";
+    private const string SpanishPinWidgetName = "Siempre encima";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
     private const uint SwpNoZOrder = 0x0004;
@@ -136,7 +138,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position and widget always-on-top preference changed and restored across the next launches, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -348,6 +350,22 @@ internal static class Program
                 Assert(ReadSettings(profile).GetProperty("TrafficWidgetVisible").GetBoolean(),
                     "settings.json should still report TrafficWidgetVisible=true after the relaunch");
 
+                // Turn off Always on top so the fourth launch must restore the pin
+                // state and the saved preference.
+                var pin = WaitForElementInProcessWindows(automation3, third.ProcessId, PinWidgetName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                WaitForToggleState(pin, true, "Widget pin 'Always on top'",
+                    TimeSpan.FromSeconds(5));
+                var widgetHandle = WaitForWidgetWindowHandle(automation3, third.ProcessId, mainHandle,
+                    TimeSpan.FromSeconds(10));
+                SetForegroundWindow(widgetHandle);
+                Thread.Sleep(250);
+                pin.Click();
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetAlwaysOnTop").GetBoolean() == false,
+                    "TrafficWidgetAlwaysOnTop=false", TimeSpan.FromSeconds(10));
+                Console.WriteLine("Changed: floating traffic widget always-on-top off");
+
                 Click(closeWidget);
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetVisible").GetBoolean() == false,
@@ -434,7 +452,13 @@ internal static class Program
                     TimeSpan.FromSeconds(10), ControlType.Button);
                 WaitForElementInProcessWindows(automation4, fourth.ProcessId, SpanishDownloadLabel,
                     TimeSpan.FromSeconds(10), ControlType.Text);
-                Console.WriteLine("Opened: floating traffic widget in Spanish");
+                var spanishPin = WaitForElementInProcessWindows(automation4, fourth.ProcessId, SpanishPinWidgetName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                WaitForToggleState(spanishPin, false, "Widget pin 'Siempre encima'",
+                    TimeSpan.FromSeconds(10));
+                Assert(ReadSettings(profile).GetProperty("TrafficWidgetAlwaysOnTop").GetBoolean() == false,
+                    "settings.json should still report TrafficWidgetAlwaysOnTop=false after the relaunch");
+                Console.WriteLine("Restored: floating traffic widget in Spanish with always-on-top off");
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
                     "TrafficWidgetVisible=true in the final launch", TimeSpan.FromSeconds(10));
@@ -475,6 +499,8 @@ internal static class Program
             "settings.json should keep AccentTint=rose after the final launch");
         Assert(ReadSettings(profile).GetProperty("Language").GetString() == "es",
             "settings.json should keep Language=es after the final launch");
+        Assert(ReadSettings(profile).GetProperty("TrafficWidgetAlwaysOnTop").GetBoolean() == false,
+            "settings.json should keep TrafficWidgetAlwaysOnTop=false after the final launch");
     }
 
     private static Application Launch(string exePath, string profile)
@@ -507,6 +533,32 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void WaitForToggleState(AutomationElement element, bool expectedOn,
+        string description, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        bool? last = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (element.Patterns.Toggle.PatternOrDefault is { } toggle)
+                    last = toggle.ToggleState.Value == ToggleState.On;
+                else if (element.Patterns.SelectionItem.PatternOrDefault is { } item)
+                    last = item.IsSelected.Value;
+                if (last is { } state && state == expectedOn)
+                    return;
+            }
+            catch (COMException)
+            {
+                // Re-query on the next pass while the control settles.
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException(
+            $"{description} should be {(expectedOn ? "on" : "off")} but was {(last is null ? "unknown" : last.Value ? "on" : "off")}.");
     }
 
     private static void MoveAndResizeMainWindow(IntPtr mainHandle)
