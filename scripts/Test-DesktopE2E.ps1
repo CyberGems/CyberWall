@@ -4,10 +4,11 @@
 # window through UI Automation (FlaUI): it picks the Light theme, finishes the
 # guide, closes the main window through its own close button, then proves the
 # change reached settings.json and survives a relaunch. On the second launch it
-# also opens and closes the floating traffic widget, the About dialog and the
-# tray menu, leaves the widget open and proves a third launch restores it at the
-# saved position. The isolated profile pauses the firewall and leaves the real
-# ProgramData profile untouched.
+# also picks the Rose accent tint and checks the next launch reloads it in
+# Settings, opens and closes the floating traffic widget, the About dialog and
+# the tray menu, leaves the widget open and proves a third launch restores it at
+# the saved position. The isolated profile pauses the firewall and leaves the
+# real ProgramData profile untouched.
 #
 # Run it from an elevated PowerShell session: CyberWall.exe requires Administrator.
 #
