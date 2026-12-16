@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds six-language interface and installer, a first-run wizard with tray pinning guide, stacked permission alerts, live speeds in the compact widget, restore-defaults and grouped System settings, theme-aware colors and accents, screen-reader labels, bilingual documentation and published checksums.
+Adds a taskbar protection badge, Silver palette and Gray accent tints, a compact About dialog and real land outlines, plus accessible control names, aligned tray flyouts, contrast fixes, installer corrections and refreshed screenshots.
 <!-- changelog-summary:end -->
 
 > **New to CyberWall?** A real-time Windows firewall for viewing per-app traffic and allowing or blocking connections with one click.
@@ -18,22 +18,23 @@ Adds six-language interface and installer, a first-run wizard with tray pinning 
 
 ### ✨ Key Features & Highlights
 
-- Interface and installer now ship in English, Spanish, German, French, Italian and Brazilian Portuguese, with live language switching and localized country names.
-- First-run onboarding wizard and animated tray pinning guide, plus direct access to the Windows 10 tray icon list and suite-style pin tips.
-- Permission prompts stack without overlapping, and the compact traffic widget shows live download and upload speeds only while protection is active.
-- Settings adds a confirmed restore-defaults action, grouped System options, safer-looking rule deletion, hardened shortcut fields and labels for every toggle.
-- Light theme repainted in cyan with accent tints, theme-aware semantic colors, palette-driven traffic graph and amber meter, plus a fixed cross-thread paint crash.
-- Titlebar update notice is now a fixed icon button shared with CyberManager, with version badges on the floating update notice.
-- GitHub Star action in the About and Help menus, with explicit status strings.
-- Bilingual screenshots and translation guidance in both READMEs, a featured desktop preview and links to website galleries.
-- SHA256SUMS.txt published with every release, clearer antivirus notes and winget manifests aligned with GPL-3.0-only.
+- Protection state now appears as a taskbar overlay badge that follows theme and accent changes, clears when healthy, and keeps the branded icon when protection is off.
+- Limited protection reaches the tray and the floating traffic widget, with concise states and accessible details.
+- Gray gains accent tints, a new Silver palette joins the theme cards, and the About dialog keeps its cyan brand mark.
+- About is now a compact modal dialog; update notices stay usable above it, and the old unreachable switch is gone.
+- The unknown-country map is replaced with real land outlines, and notification badges match the selected accent color.
+- Tray flyouts align with the row that opened them, and both READMEs gain refreshed main and floating widget screenshots.
+- Every control without text is now named for screen readers, including controls built at runtime, alongside keyboard, icon and label fixes.
+- Switch and theme-card contrast is improved, and the maximize button updates when a maximized window is restored.
+- Installer fixes correct the AppId brace and uninstall entry name and remove the stale Start Menu folder left by older builds.
+- The floating update notice shows every release highlight, and the release notes footer includes a donation link.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade interfaz e instalador en seis idiomas, asistente de primer arranque con guía para fijar la bandeja, avisos de permisos apilados, velocidades en vivo en el widget compacto, restaurar valores y Sistema agrupado, colores y acentos por tema, etiquetas para lectores de pantalla, documentación bilingüe y checksums publicados.
+Añade un badge de protección en la barra de tareas, paleta Silver y tintes de acento en Gris, un diálogo Acerca de compacto y mapas con contornos reales, además de nombres accesibles, flyouts alineados, correcciones de contraste, arreglos del instalador y capturas renovadas.
 
 > **¿Nuevo en CyberWall?** Un firewall de Windows en tiempo real para ver el tráfico por aplicación y permitir o bloquear conexiones con un clic.
 
@@ -41,15 +42,16 @@ Añade interfaz e instalador en seis idiomas, asistente de primer arranque con g
 
 ### ✨ Novedades destacadas
 
-- La interfaz y el instalador llegan en inglés, español, alemán, francés, italiano y portugués de Brasil, con cambio de idioma en vivo y nombres de país localizados.
-- Asistente de primer arranque y guía animada para fijar el icono en la bandeja, con acceso directo a la lista de iconos de Windows 10 y avisos con el estilo de la suite.
-- Los avisos de permisos se apilan sin solaparse y el widget compacto muestra velocidades de descarga y subida en vivo solo mientras la protección está activa.
-- Configuración añade una acción confirmada para restaurar valores, agrupa Sistema, hace que eliminar reglas parezca destructivo, refuerza los atajos y etiqueta cada interruptor.
-- Tema claro repintado en cian con tintes de acento, colores semánticos por tema, gráfica y medidor ámbar desde la paleta, y corregido un bloqueo entre hilos al pintar.
-- El aviso de actualización de la barra pasa a ser un botón de icono fijo compartido con CyberManager, con insignias de versión en el aviso flotante.
-- Acción de GitHub Star en los menús Acerca de y Ayuda, con cadenas de estado explícitas.
-- Capturas bilingües y guías de traducción en ambos README, vista previa destacada y enlaces a las galerías del sitio web.
-- SHA256SUMS.txt publicado con cada release, notas antivirus más claras y manifiestos winget alineados con GPL-3.0-only.
+- El estado de protección aparece ahora como un badge superpuesto en la barra de tareas que sigue los cambios de tema y acento, desaparece cuando todo está sano y conserva el icono de marca con la protección desactivada.
+- La protección limitada llega a la bandeja y al widget flotante de tráfico, con estados concisos y detalles accesibles.
+- Gris gana tintes de acento, se añade la paleta Silver a las tarjetas de tema y el diálogo Acerca de mantiene su marca cian.
+- Acerca de es ahora un diálogo modal compacto; los avisos de actualización siguen siendo utilizables por encima y el interruptor inalcanzable ha desaparecido.
+- El mapa de países desconocidos se sustituye por contornos terrestres reales y los badges de notificaciones usan el color de acento elegido.
+- Los flyouts de la bandeja se alinean con la fila que los abre y ambos README incorporan capturas principales y del widget renovadas.
+- Todos los controles sin texto propio tienen ahora nombre para lectores de pantalla, incluidos los creados en tiempo de ejecución, junto con correcciones de teclado, iconos y etiquetas.
+- Mejora el contraste de interruptores y tarjetas de tema, y el botón de maximizar se actualiza al restaurar una ventana maximizada.
+- El instalador corrige la llave del AppId y el nombre de la entrada de desinstalación, y elimina la carpeta obsoleta del menú Inicio.
+- El aviso flotante de actualización muestra todos los puntos destacados del release y el pie de notas incluye un enlace de donación.
 
 ### ℹ️ Antes de instalar
 
