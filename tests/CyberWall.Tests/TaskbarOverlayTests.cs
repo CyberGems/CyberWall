@@ -144,6 +144,32 @@ public class TaskbarOverlayTests
         });
     }
 
+    [Theory]
+    [InlineData(ProtectionState.Active)]
+    [InlineData(ProtectionState.ServiceManaged)]
+    public void HealthyProtectionClearsTheTaskbarOverlay(ProtectionState healthy)
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            ThemeManager.Apply(AppTheme.CyberWall);
+            System.Windows.Shell.TaskbarItemInfo? taskbarInfo = null;
+            var attachments = 0;
+            MainWindow.ApplyTaskbarOverlay(ProtectionState.Disabled, ref taskbarInfo, _ => attachments++);
+            Assert.NotNull(taskbarInfo);
+            Assert.Equal(1, attachments);
+            Assert.NotNull(taskbarInfo!.Overlay);
+
+            MainWindow.ApplyTaskbarOverlay(healthy, ref taskbarInfo, _ => attachments++);
+            Assert.Null(taskbarInfo!.Overlay);
+            Assert.Equal(1, attachments);
+
+            System.Windows.Shell.TaskbarItemInfo? untouched = null;
+            MainWindow.ApplyTaskbarOverlay(healthy, ref untouched, _ => attachments++);
+            Assert.Null(untouched);
+            Assert.Equal(1, attachments);
+        });
+    }
+
     [Fact]
     public void TrayServiceRegeneratesTheBadgeWhenTheThemeOrAccentChanges()
     {
@@ -154,15 +180,16 @@ public class TaskbarOverlayTests
                 ThemeManager.Apply(AppTheme.CyberWall, "cyan");
                 var state = ProtectionState.Enabling;
                 var updates = 0;
+                var attachments = 0;
+                System.Windows.Shell.TaskbarItemInfo? taskbarInfo = null;
                 RenderTargetBitmap? badge = null;
                 var tray = new TrayService(
                     () => state,
                     current =>
                     {
                         updates++;
-                        badge = MainWindow.TaskbarOverlayBrushKey(current) is { } key
-                            ? (RenderTargetBitmap)AppIconHelper.CreateStateBadgeImageSource(key)
-                            : null;
+                        MainWindow.ApplyTaskbarOverlay(current, ref taskbarInfo, _ => attachments++);
+                        badge = taskbarInfo?.Overlay as RenderTargetBitmap;
                     });
 
                 var disposed = false;
@@ -188,10 +215,25 @@ public class TaskbarOverlayTests
                     ThemeManager.Apply(AppTheme.Light, "rose");
                     Assert.Equal(3, updates);
 
+                    state = ProtectionState.Active;
+                    tray.UpdateState();
+                    Assert.Equal(4, updates);
+                    Assert.Null(badge);
+                    Assert.NotNull(taskbarInfo);
+                    Assert.Null(taskbarInfo!.Overlay);
+                    Assert.Equal(1, attachments);
+
+                    state = ProtectionState.ServiceManaged;
+                    tray.UpdateState();
+                    Assert.Equal(5, updates);
+                    Assert.Null(badge);
+                    Assert.Null(taskbarInfo.Overlay);
+                    Assert.Equal(1, attachments);
+
                     tray.Dispose();
                     disposed = true;
                     ThemeManager.Apply(AppTheme.Gray, "cyan");
-                    Assert.Equal(3, updates);
+                    Assert.Equal(5, updates);
                 }
                 finally
                 {
