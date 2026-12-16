@@ -7,8 +7,10 @@
 # also picks the Rose accent tint and checks the next launch reloads it in
 # Settings, opens and closes the floating traffic widget, the About dialog and
 # the tray menu, drags the widget away from its first spot, leaves it open and
-# proves a third launch restores it at the dragged position. The isolated profile
-# pauses the firewall and leaves the real ProgramData profile untouched.
+# proves a third launch restores it at the dragged position, then switches the
+# interface language to Spanish and proves a fourth launch restores the Spanish UI
+# and setting. The isolated profile pauses the firewall and leaves the real
+# ProgramData profile untouched.
 #
 # Run it from an elevated PowerShell session: CyberWall.exe requires Administrator.
 #
