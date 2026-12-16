@@ -144,6 +144,70 @@ public class TaskbarOverlayTests
         });
     }
 
+    [Fact]
+    public void TrayServiceRegeneratesTheBadgeWhenTheThemeOrAccentChanges()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            try
+            {
+                ThemeManager.Apply(AppTheme.CyberWall, "cyan");
+                var state = ProtectionState.Enabling;
+                var updates = 0;
+                RenderTargetBitmap? badge = null;
+                var tray = new TrayService(
+                    () => state,
+                    current =>
+                    {
+                        updates++;
+                        badge = MainWindow.TaskbarOverlayBrushKey(current) is { } key
+                            ? (RenderTargetBitmap)AppIconHelper.CreateStateBadgeImageSource(key)
+                            : null;
+                    });
+
+                var disposed = false;
+                try
+                {
+                    Assert.Equal(1, updates);
+                    Assert.NotNull(badge);
+                    var darkCyan = PixelAt(ReadPixels(badge!), 16, 16).Color;
+                    Assert.Equal(ResourceColor("AccentBrush"), darkCyan);
+
+                    ThemeManager.Apply(AppTheme.Light, "cyan");
+                    Assert.Equal(2, updates);
+                    var lightCyan = PixelAt(ReadPixels(badge!), 16, 16).Color;
+                    Assert.Equal(ResourceColor("AccentBrush"), lightCyan);
+                    Assert.NotEqual(darkCyan, lightCyan);
+
+                    ThemeManager.Apply(AppTheme.Light, "rose");
+                    Assert.Equal(3, updates);
+                    var lightRose = PixelAt(ReadPixels(badge!), 16, 16).Color;
+                    Assert.Equal(ResourceColor("AccentBrush"), lightRose);
+                    Assert.NotEqual(lightCyan, lightRose);
+
+                    ThemeManager.Apply(AppTheme.Light, "rose");
+                    Assert.Equal(3, updates);
+
+                    tray.Dispose();
+                    disposed = true;
+                    ThemeManager.Apply(AppTheme.Gray, "cyan");
+                    Assert.Equal(3, updates);
+                }
+                finally
+                {
+                    if (!disposed) tray.Dispose();
+                }
+            }
+            finally
+            {
+                ThemeManager.Apply(AppTheme.CyberWall, "cyan");
+            }
+        });
+    }
+
+    private static Color ResourceColor(string key) =>
+        ((SolidColorBrush)Application.Current.Resources[key]).Color;
+
     private static byte[] ReadPixels(BitmapSource bitmap)
     {
         var stride = bitmap.PixelWidth * 4;

@@ -287,7 +287,8 @@ console.log('SMOKE PASS CyberWall update notice modal layering');
 const trayStateSource = fs.readFileSync('src/CyberWall.UI/Services/TrayService.cs', 'utf8');
 const widgetStateSource = fs.readFileSync('src/CyberWall.UI/Dialogs/FloatingTrafficWidget.xaml.cs', 'utf8');
 if (!mainWindow.includes('SetFirewallState(CurrentProtectionState') ||
-    !trayStateSource.includes('_win.CurrentProtectionState') ||
+    !trayStateSource.includes('_currentState = () => win.CurrentProtectionState') ||
+    !trayStateSource.includes('_currentState()') ||
     !trayStateSource.includes('CreateLimitedShieldIcon') ||
     !widgetStateSource.includes('ProtectionState.Limited')) {
   console.error('SMOKE FAIL CyberWall limited protection must reach the tray and widget');
@@ -299,7 +300,8 @@ console.log('SMOKE PASS CyberWall limited protection propagation');
 const protectionStatusSource = fs.readFileSync('src/CyberWall.UI/Controls/ProtectionStatusView.xaml.cs', 'utf8');
 const iconHelperSource = fs.readFileSync('src/CyberWall.UI/Services/AppIconHelper.cs', 'utf8');
 if (!protectionStatusSource.includes('BrushKeyFor') ||
-    !trayStateSource.includes('_win.UpdateTaskbarOverlay(state)') ||
+    !trayStateSource.includes('_updateOverlay = win.UpdateTaskbarOverlay') ||
+    !trayStateSource.includes('_updateOverlay(state)') ||
     !mainWindow.includes('TaskbarOverlayBrushKey') ||
     !mainWindow.includes('_taskbarInfo.Overlay = null') ||
     !mainWindow.includes('TaskbarItemInfo = _taskbarInfo') ||
