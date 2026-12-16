@@ -99,4 +99,4 @@ The checksums are also available as a downloadable [SHA256SUMS.txt](https://gith
 
 📜 **Full changelog:** browse every version in [CHANGELOG.md](https://github.com/CyberGems/CyberWall/blob/master/CHANGELOG.md).
 
-*Crafted with precision by [CyberGems](https://cybergems.org)*
+*Crafted with precision by [CyberGems](https://cybergems.org) · 🇺🇸 Support the project: [Donate](https://cybergems.org/donate) · 🇪🇸 Apoya el proyecto: [Donar](https://cybergems.org/donate)*
