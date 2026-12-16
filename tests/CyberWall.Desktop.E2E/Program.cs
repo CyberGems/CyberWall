@@ -329,11 +329,7 @@ internal static class Program
 
                 // Switch the interface language from the Settings picker and prove
                 // the UI translates immediately while the choice reaches disk.
-                SelectComboBoxItem(automation3, third.ProcessId, ResolveMain,
-                    "Interface language", SpanishNativeName);
-                WaitForSettings(profile,
-                    root => root.GetProperty("Language").GetString() == "es",
-                    "Language=es", TimeSpan.FromSeconds(10));
+                SelectLanguage(automation3, third.ProcessId, ResolveMain, profile);
                 WaitForElement(automation3, ResolveMain, SpanishCloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button);
                 WaitForElement(automation3, ResolveMain, SpanishSettingsButtonName,
@@ -506,21 +502,83 @@ internal static class Program
         throw new TimeoutException("The floating widget window did not appear.");
     }
 
-    private static void SelectComboBoxItem(UIA3Automation automation, int processId,
-        Func<AutomationElement?> resolveMain, string comboName, string itemName)
+    private static void SelectLanguage(UIA3Automation automation, int processId,
+        Func<AutomationElement?> resolveMain, string profile)
     {
-        var combo = WaitForElement(automation, resolveMain, comboName,
-            TimeSpan.FromSeconds(10), ControlType.ComboBox);
-        if (combo.Patterns.ExpandCollapse.PatternOrDefault is not { } expand)
-            throw new InvalidOperationException($"ComboBox '{comboName}' does not support ExpandCollapse.");
-        expand.Expand();
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            var combo = WaitForElement(automation, resolveMain, "Interface language",
+                TimeSpan.FromSeconds(10), ControlType.ComboBox);
+            if (combo.Patterns.ExpandCollapse.PatternOrDefault is not { } expand)
+                throw new InvalidOperationException("The language picker does not support ExpandCollapse.");
+            try { expand.Collapse(); } catch { }
+            Thread.Sleep(150);
+            expand.Expand();
+            Thread.Sleep(250);
 
-        var item = WaitForElementInProcessWindows(automation, processId, itemName,
-            TimeSpan.FromSeconds(10), ControlType.ListItem);
-        if (item.Patterns.SelectionItem.PatternOrDefault is { } selection)
-            selection.Select();
-        else
-            Click(item);
+            var item = WaitForVisibleListItem(automation, processId, SpanishNativeName,
+                TimeSpan.FromSeconds(5));
+            if (item.Patterns.SelectionItem.PatternOrDefault is { } selection)
+                selection.Select();
+            else
+                item.Click();
+
+            try
+            {
+                WaitForSettings(profile,
+                    root => root.GetProperty("Language").GetString() == "es",
+                    "Language=es", TimeSpan.FromSeconds(3));
+                return;
+            }
+            catch (TimeoutException) when (attempt < 3)
+            {
+                Console.WriteLine("Retrying: interface language picker selection");
+            }
+        }
+        throw new TimeoutException("Language did not switch to Español.");
+    }
+
+    private static AutomationElement WaitForVisibleListItem(UIA3Automation automation,
+        int processId, string name, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            foreach (var window in automation.GetDesktop().FindAllChildren())
+            {
+                try
+                {
+                    var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                    _ = GetWindowThreadProcessId(handle, out var owner);
+                    if (owner != (uint)processId)
+                        continue;
+                    if (handle != IntPtr.Zero && !IsWindowVisible(handle))
+                        continue;
+                    foreach (var match in window.FindAllDescendants(cf => cf.ByName(name)))
+                    {
+                        try
+                        {
+                            if (match.ControlType != ControlType.ListItem || match.IsOffscreen)
+                                continue;
+                            var bounds = match.BoundingRectangle;
+                            if (bounds.Width <= 0 || bounds.Height <= 0)
+                                continue;
+                            return match;
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element can be rebuilt on the next pass.
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // A window that closed mid-enumeration is simply skipped.
+                }
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"No visible ListItem named '{name}' appeared in the process.");
     }
 
     private static void OpenAndCloseTrafficWidget(UIA3Automation automation, Application app,
