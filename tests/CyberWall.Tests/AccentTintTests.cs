@@ -54,7 +54,10 @@ public class AccentTintTests
     public void EveryTintIdIsUniqueAndTheDefaultIsFirst()
     {
         Assert.Equal(AccentTints.DefaultId, AccentTints.All[0].Id);
+        Assert.Contains(AccentTints.All, t => t.Id == "coral");
         Assert.Contains(AccentTints.All, t => t.Id == "silver");
+        Assert.DoesNotContain(AccentTints.All, t => t.Id == "teal");
+        Assert.Equal(AccentTints.DefaultId, AccentTints.Resolve("teal").Id);
         Assert.Equal(AccentTints.All.Length, AccentTints.All.Select(t => t.Id).Distinct().Count());
     }
 

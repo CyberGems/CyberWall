@@ -30,7 +30,7 @@ public static class AccentTints
         // The neon cyan is the app's identity and already reads at 9.6:1, so it
         // stays exactly as it shipped.
         Entry("cyan",   "#00E5FF", "#09A1AE", "#07727C"),
-        Entry("teal",   "#09A28E", "#09A590", "#067466"),
+        Entry("coral",  "#F9754E", "#F9754E", "#B13A16"),
         Entry("blue",   "#3B92F5", "#3D93F5", "#0B63C9"),
         Entry("violet", "#B172F8", "#B275F8", "#882AF4"),
         Entry("green",  "#09A74D", "#09A74D", "#067737"),
