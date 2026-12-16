@@ -2,6 +2,34 @@
 
 All notable changes to CyberWall are documented here.
 
+## [2.7.0] - 2026-12-16
+
+### 🇺🇸 English
+
+- Show the protection state as a taskbar overlay badge that rebuilds on theme and accent changes and clears when protection is healthy. Limited protection now reaches both the tray and the floating traffic widget, with concise states and accessible details, and the branded tray icon stays when protection is off.
+- Enable accent tints on the Gray theme, add a Silver monochrome tint, keep the About dialog's brand mark cyan, read the theme-card caption from the active face and share one switch template across surfaces.
+- Replace the About tab with a compact modal dialog, keep update notices usable above it, name the active palette and remove the unreachable About switch.
+- Replace the unknown-country map with real land outlines, and match the notification badge to the selected accent color.
+- Align tray flyouts with the row that opened them, refresh the tray gallery shots and add Floating Traffic Widget showcase screenshots plus refreshed English and Spanish main screenshots.
+- Name every control that had no text of its own, including controls built at runtime in the secondary windows, fix keyboard, icon and label bugs in the review pass, name the glyph buttons and keep the elevation warning visible.
+- Fix switch and theme-card contrast, remove unreachable dialogs, and update the maximize button after restoring a maximized window.
+- Fix the AppId brace and the uninstall entry name, and remove the stale Start Menu folder left by older builds.
+- Show every release highlight in the floating update notice, and add a donation link to the release notes footer.
+- Declare `GPL-3.0-only` in project metadata and update Microsoft.Extensions.Hosting.
+
+### 🇪🇸 Español
+
+- Muestra el estado de protección como un badge superpuesto en la barra de tareas que se reconstruye al cambiar tema o acento y desaparece cuando la protección está sana. La protección limitada llega ahora tanto a la bandeja como al widget flotante de tráfico, con estados concisos y detalles accesibles, y el icono de marca de la bandeja se conserva con la protección desactivada.
+- Activa los tintes de acento en el tema Gris, añade el tinte monocromo Silver, mantiene cian la marca del diálogo Acerca de, lee el título de la tarjeta de tema de la cara activa y comparte una sola plantilla de interruptor en todas las superficies.
+- Sustituye la pestaña Acerca de por un diálogo modal compacto, mantiene los avisos de actualización utilizables por encima, nombra la paleta activa y elimina el interruptor inalcanzable de Acerca de.
+- Sustituye el mapa de países desconocidos por contornos terrestres reales y hace que el badge de notificaciones use el color de acento elegido.
+- Alinea los flyouts de la bandeja con la fila que los abre, actualiza las capturas de la galería, añade capturas del Widget flotante de tráfico y renueva las capturas principales en inglés y español.
+- Nombra cada control que no tenía texto propio, incluidos los creados en tiempo de ejecución en las ventanas secundarias, corrige errores de teclado, iconos y etiquetas detectados en la revisión, nombra los botones de glifos y mantiene visible el aviso de elevación.
+- Corrige el contraste de interruptores y tarjetas de tema, elimina diálogos inalcanzables y actualiza el botón de maximizar al restaurar una ventana maximizada.
+- Corrige la llave del AppId y el nombre de la entrada de desinstalación, y elimina la carpeta obsoleta del menú Inicio que dejaban versiones anteriores.
+- Muestra todos los puntos destacados del release en el aviso flotante de actualización y añade un enlace de donación al pie de las notas.
+- Declara `GPL-3.0-only` en los metadatos del proyecto y actualiza Microsoft.Extensions.Hosting.
+
 ## [2.6.0] - 2026-12-09
 
 ### 🇺🇸 English

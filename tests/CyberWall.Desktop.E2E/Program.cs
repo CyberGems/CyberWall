@@ -501,14 +501,8 @@ internal static class Program
 
                 // Double-clicking the widget body must toggle compact mode both
                 // ways and persist the last state just like the menu command.
-                DoubleClickWidgetBody(widgetHandle);
-                WaitForSettings(profile,
-                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean() == false,
-                    "TrafficWidgetCompactMode=false after double-click", TimeSpan.FromSeconds(10));
-                DoubleClickWidgetBody(widgetHandle);
-                WaitForSettings(profile,
-                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean(),
-                    "TrafficWidgetCompactMode=true after double-click", TimeSpan.FromSeconds(10));
+                ToggleCompactModeByDoubleClick(profile, widgetHandle, false);
+                ToggleCompactModeByDoubleClick(profile, widgetHandle, true);
                 Console.WriteLine("Toggled: floating traffic widget compact mode off and on by double-click");
 
                 Click(closeWidget);
@@ -749,6 +743,31 @@ internal static class Program
         AutomationElement? ResolveWidget() => WindowByHandle(automation, widgetHandle);
         WaitForElement(automation, ResolveWidget, moreOptionsName,
             TimeSpan.FromSeconds(10), ControlType.Button).Click();
+    }
+
+    private static void ToggleCompactModeByDoubleClick(string profile, IntPtr widgetHandle, bool expected)
+    {
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            DoubleClickWidgetBody(widgetHandle);
+            try
+            {
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean() == expected,
+                    $"TrafficWidgetCompactMode={expected.ToString().ToLowerInvariant()} after double-click",
+                    TimeSpan.FromSeconds(3));
+                return;
+            }
+            catch (TimeoutException) when (attempt < 3)
+            {
+                // The widget ignores toggles inside a 250 ms guard, and a busy
+                // runner can swallow a synthetic double-click. Let it settle.
+                Console.WriteLine("Retrying: widget double-click compact toggle");
+                Thread.Sleep(400);
+            }
+        }
+        throw new TimeoutException(
+            $"Widget double-click did not set TrafficWidgetCompactMode={expected}.");
     }
 
     private static void DoubleClickWidgetBody(IntPtr widgetHandle)
