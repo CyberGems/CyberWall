@@ -1861,21 +1861,29 @@ public partial class MainWindow : Window
     {
         try
         {
-            var brushKey = TaskbarOverlayBrushKey(state);
-            if (brushKey is null)
-            {
-                if (_taskbarInfo != null) _taskbarInfo.Overlay = null;
-                return;
-            }
-
-            if (_taskbarInfo == null)
-            {
-                _taskbarInfo = new System.Windows.Shell.TaskbarItemInfo();
-                TaskbarItemInfo = _taskbarInfo;
-            }
-            _taskbarInfo.Overlay = AppIconHelper.CreateStateBadgeImageSource(brushKey);
+            ApplyTaskbarOverlay(state, ref _taskbarInfo, info => TaskbarItemInfo = info);
         }
         catch { }
+    }
+
+    internal static void ApplyTaskbarOverlay(
+        ProtectionState state,
+        ref System.Windows.Shell.TaskbarItemInfo? taskbarInfo,
+        Action<System.Windows.Shell.TaskbarItemInfo> attach)
+    {
+        var brushKey = TaskbarOverlayBrushKey(state);
+        if (brushKey is null)
+        {
+            if (taskbarInfo != null) taskbarInfo.Overlay = null;
+            return;
+        }
+
+        if (taskbarInfo == null)
+        {
+            taskbarInfo = new System.Windows.Shell.TaskbarItemInfo();
+            attach(taskbarInfo);
+        }
+        taskbarInfo.Overlay = AppIconHelper.CreateStateBadgeImageSource(brushKey);
     }
 
     private void UpdateStatus()

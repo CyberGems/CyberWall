@@ -303,8 +303,9 @@ if (!protectionStatusSource.includes('BrushKeyFor') ||
     !trayStateSource.includes('_updateOverlay = win.UpdateTaskbarOverlay') ||
     !trayStateSource.includes('_updateOverlay(state)') ||
     !mainWindow.includes('TaskbarOverlayBrushKey') ||
-    !mainWindow.includes('_taskbarInfo.Overlay = null') ||
-    !mainWindow.includes('TaskbarItemInfo = _taskbarInfo') ||
+    !mainWindow.includes('ApplyTaskbarOverlay(state, ref _taskbarInfo, info => TaskbarItemInfo = info)') ||
+    !mainWindow.includes('taskbarInfo.Overlay = null') ||
+    !mainWindow.includes('taskbarInfo.Overlay = AppIconHelper.CreateStateBadgeImageSource(brushKey)') ||
     !iconHelperSource.includes('CreateStateBadgeImageSource')) {
   console.error('SMOKE FAIL CyberWall taskbar overlay wiring missing');
   process.exit(1);
