@@ -40,7 +40,7 @@ internal static class Program
     private const string MainTitle = "CyberWall";
     private const string CloseApplicationName = "Close application";
     private const string TrayMenuTitle = "CyberWall Menu";
-    private const string ToggleWidgetName = "Toggle floating network widget";
+    private const string ToggleWidgetName = "Network widget...";
     private const string CloseWidgetName = "Close widget";
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
