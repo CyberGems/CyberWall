@@ -26,6 +26,8 @@ public sealed class TrayService : IDisposable
     private readonly WF.NotifyIcon _icon;
     private readonly MainWindow _win;
     private readonly FirewallService _svc;
+    private readonly Func<ProtectionState> _currentState;
+    private readonly Action<ProtectionState> _updateOverlay;
     private readonly DispatcherTimer _shellWatchdog;
     private readonly Stopwatch _runtime = Stopwatch.StartNew();
     private int _repairAttempts;
@@ -39,6 +41,8 @@ public sealed class TrayService : IDisposable
     {
         _win = win;
         _svc = svc;
+        _currentState = () => win.CurrentProtectionState;
+        _updateOverlay = win.UpdateTaskbarOverlay;
         _icon = new WF.NotifyIcon
         {
             Visible = true,
@@ -91,6 +95,25 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>
+    /// Test seam: observes the state and overlay updates without creating a shell
+    /// icon or touching the main window.
+    /// </summary>
+    internal TrayService(Func<ProtectionState> currentState, Action<ProtectionState> updateOverlay)
+    {
+        _win = null!;
+        _svc = null!;
+        _icon = null!;
+        _currentState = currentState;
+        _updateOverlay = updateOverlay;
+        _shellWatchdog = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = ShellWatchdogInterval
+        };
+        ThemeManager.TintChanged += UpdateState;
+        UpdateState();
+    }
+
+    /// <summary>
     /// Keeps the tray icon, its tooltip and the taskbar overlay in sync with the protection
     /// state, so the user can tell at a glance that the firewall is still filtering traffic.
     /// </summary>
@@ -98,12 +121,15 @@ public sealed class TrayService : IDisposable
     {
         try
         {
-            var state = _win.CurrentProtectionState;
-            _icon.Icon = state == ProtectionState.Limited
-                ? AppIconHelper.CreateLimitedShieldIcon(32)
-                : AppIconHelper.CreateShieldIcon(32, muted: state is ProtectionState.Disabled or ProtectionState.Enabling);
-            _icon.Text = Common.TrayTooltipText.Format(ResolveTooltip(state));
-            _win.UpdateTaskbarOverlay(state);
+            var state = _currentState();
+            if (_icon is not null)
+            {
+                _icon.Icon = state == ProtectionState.Limited
+                    ? AppIconHelper.CreateLimitedShieldIcon(32)
+                    : AppIconHelper.CreateShieldIcon(32, muted: state is ProtectionState.Disabled or ProtectionState.Enabling);
+                _icon.Text = Common.TrayTooltipText.Format(ResolveTooltip(state));
+            }
+            _updateOverlay(state);
             _activeMenu?.RefreshProtectionState();
         }
         catch { }
@@ -365,8 +391,11 @@ public sealed class TrayService : IDisposable
         ThemeManager.TintChanged -= UpdateState;
         _exit = true;
         _shellWatchdog.Stop();
-        _icon.Visible = false;
-        _icon.Dispose();
+        if (_icon is not null)
+        {
+            _icon.Visible = false;
+            _icon.Dispose();
+        }
     }
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
