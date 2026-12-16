@@ -22,8 +22,8 @@ namespace CyberWall.Desktop.E2E;
 /// prove the theme and the onboarding flag reached disk, and relaunches over the
 /// same profile to prove the theme is restored and onboarding does not appear again.
 /// On the second launch it also opens and closes the About dialog, the tray
-/// context menu and the floating traffic widget, checking that the widget state
-/// is written to settings.json.
+/// context menu and the floating traffic widget, leaving the widget open so a
+/// third launch proves it is restored visible at its saved position.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -86,7 +86,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, About, tray menu and floating widget opened and closed, widget restored at its saved position after the next launch, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -186,12 +186,11 @@ internal static class Program
         {
             try
             {
-                var main = WaitForWindow(automation2, second, TimeSpan.FromMilliseconds(StartupTimeoutMs),
-                    MainTitle, exact: true);
-                Console.WriteLine("Opened: " + main.Title);
+                var mainHandle = WaitForMainWindowHandle(automation2, second,
+                    TimeSpan.FromMilliseconds(StartupTimeoutMs));
+                Console.WriteLine("Opened: " + ReadWindowTitle(mainHandle));
 
-                AutomationElement? ResolveMain() =>
-                    WindowByTitle(automation2, second.ProcessId, MainTitle, exact: true);
+                AutomationElement? ResolveMain() => WindowByHandle(automation2, mainHandle);
                 var settingsButton = WaitForElement(automation2, ResolveMain, "Settings",
                     TimeSpan.FromSeconds(30), ControlType.Button);
                 // Give the dispatcher time to honor the pending onboarding request,
@@ -208,6 +207,9 @@ internal static class Program
                 OpenAndCloseAbout(automation2, second, ResolveMain);
                 OpenAndCloseTrayMenu(automation2, second, profile);
 
+                // Leave the widget open while closing the app, so the next launch
+                // has to restore it automatically.
+                OpenTrafficWidget(automation2, second, ResolveMain, profile);
                 Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(second, TimeSpan.FromSeconds(20));
@@ -218,6 +220,63 @@ internal static class Program
                     second.Kill();
             }
         }
+
+        var afterSecondExit = ReadSettings(profile);
+        Assert(afterSecondExit.GetProperty("TrafficWidgetVisible").GetBoolean(),
+            "settings.json should keep TrafficWidgetVisible=true while the widget stays open");
+        Assert(afterSecondExit.GetProperty("TrafficWidgetBoundsSaved").GetBoolean(),
+            "settings.json should store the widget position when the app closes with the widget open");
+        var savedLeft = afterSecondExit.GetProperty("TrafficWidgetLeft").GetDouble();
+        var savedTop = afterSecondExit.GetProperty("TrafficWidgetTop").GetDouble();
+
+        // Relaunch with the widget left open: it must come back visible at the
+        // saved position, and closing it must persist false again.
+        using (var third = Launch(exePath, profile))
+        using (var automation3 = new UIA3Automation())
+        {
+            try
+            {
+                var mainHandle = WaitForMainWindowHandle(automation3, third,
+                    TimeSpan.FromMilliseconds(StartupTimeoutMs));
+                Console.WriteLine("Opened: " + ReadWindowTitle(mainHandle));
+                AutomationElement? ResolveMain() => WindowByHandle(automation3, mainHandle);
+
+                WaitForVisibleWindowCount(third.ProcessId, MainTitle, exact: true, expected: 2,
+                    TimeSpan.FromSeconds(15));
+                var closeWidget = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    CloseWidgetName, TimeSpan.FromSeconds(15), ControlType.Button);
+                Console.WriteLine("Restored: floating traffic widget");
+                Assert(ReadSettings(profile).GetProperty("TrafficWidgetVisible").GetBoolean(),
+                    "settings.json should still report TrafficWidgetVisible=true after the relaunch");
+
+                Click(closeWidget);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetVisible").GetBoolean() == false,
+                    "TrafficWidgetVisible=false", TimeSpan.FromSeconds(10));
+                WaitForVisibleWindowCount(third.ProcessId, MainTitle, exact: true, expected: 1,
+                    TimeSpan.FromSeconds(15));
+
+                var restored = WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetBoundsSaved").GetBoolean(),
+                    "TrafficWidgetBoundsSaved=true", TimeSpan.FromSeconds(10));
+                var restoredLeft = restored.GetProperty("TrafficWidgetLeft").GetDouble();
+                var restoredTop = restored.GetProperty("TrafficWidgetTop").GetDouble();
+                Assert(Math.Abs(restoredLeft - savedLeft) <= 2.0 && Math.Abs(restoredTop - savedTop) <= 2.0,
+                    $"The restored widget should keep its saved position (saved {savedLeft},{savedTop}, restored {restoredLeft},{restoredTop}).");
+
+                Click(WaitForElement(automation3, ResolveMain, CloseApplicationName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForExit(third, TimeSpan.FromSeconds(20));
+            }
+            finally
+            {
+                if (!third.HasExited)
+                    third.Kill();
+            }
+        }
+
+        Assert(ReadSettings(profile).GetProperty("TrafficWidgetVisible").GetBoolean() == false,
+            "settings.json should keep TrafficWidgetVisible=false after closing the restored widget");
     }
 
     private static Application Launch(string exePath, string profile)
@@ -234,7 +293,7 @@ internal static class Program
 
     private static string CommandFile(string profile) => Path.Combine(profile, "e2e-command.txt");
 
-    private static void OpenAndCloseTrafficWidget(UIA3Automation automation, Application app,
+    private static void OpenTrafficWidget(UIA3Automation automation, Application app,
         Func<AutomationElement?> resolveMain, string profile)
     {
         // Open the widget from the title-bar button; it carries the same "CyberWall"
@@ -250,6 +309,12 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void OpenAndCloseTrafficWidget(UIA3Automation automation, Application app,
+        Func<AutomationElement?> resolveMain, string profile)
+    {
+        OpenTrafficWidget(automation, app, resolveMain, profile);
 
         Click(WaitForElementInProcessWindows(automation, app.ProcessId, CloseWidgetName,
             TimeSpan.FromSeconds(10), ControlType.Button));
@@ -526,6 +591,62 @@ internal static class Program
         }
     }
 
+    private static AutomationElement? WindowByHandle(UIA3Automation automation, IntPtr handle)
+    {
+        if (handle == IntPtr.Zero || !IsWindowVisible(handle))
+            return null;
+        try
+        {
+            return automation.FromHandle(handle);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Waits for the main window by looking for its close button, because the widget
+    /// shares the same "CyberWall" caption and can sit above it in Z-order.
+    /// </summary>
+    private static IntPtr WaitForMainWindowHandle(UIA3Automation automation, Application app, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (app.HasExited)
+                throw new InvalidOperationException("The app exited before its main window appeared.");
+
+            foreach (var handle in VisibleWindowHandles(app.ProcessId, MainTitle, exact: true))
+            {
+                try
+                {
+                    var root = automation.FromHandle(handle);
+                    if (root is null)
+                        continue;
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(CloseApplicationName)))
+                    {
+                        try
+                        {
+                            if (match.ControlType == ControlType.Button)
+                                return handle;
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element is rebuilt on the next pass.
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // The window may still be settling.
+                }
+            }
+            Thread.Sleep(300);
+        }
+        throw new TimeoutException("The main CyberWall window did not appear.");
+    }
+
     private static AutomationElement WaitForElement(UIA3Automation automation,
         Func<AutomationElement?> resolve, string name, TimeSpan timeout, ControlType? controlType = null)
     {
@@ -597,6 +718,8 @@ internal static class Program
                     var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
                     _ = GetWindowThreadProcessId(handle, out var owner);
                     if (owner != (uint)processId)
+                        continue;
+                    if (handle != IntPtr.Zero && !IsWindowVisible(handle))
                         continue;
                     foreach (var match in window.FindAllDescendants(cf => cf.ByName(name)))
                     {
@@ -725,27 +848,30 @@ internal static class Program
     /// <summary>Top-level visible window of the process whose caption matches the title or contains it.</summary>
     private static IntPtr FindWindowHandle(int processId, string title, bool exact)
     {
-        IntPtr found = IntPtr.Zero;
-        EnumWindows((hWnd, _) =>
-        {
-            if (!MatchesVisibleWindow(hWnd, processId, title, exact))
-                return true;
-            found = hWnd;
-            return false;
-        }, IntPtr.Zero);
-        return found;
+        var handles = VisibleWindowHandles(processId, title, exact);
+        return handles.Count > 0 ? handles[0] : IntPtr.Zero;
     }
 
-    private static int CountVisibleWindows(int processId, string title, bool exact)
+    private static List<IntPtr> VisibleWindowHandles(int processId, string title, bool exact)
     {
-        var count = 0;
+        var handles = new List<IntPtr>();
         EnumWindows((hWnd, _) =>
         {
             if (MatchesVisibleWindow(hWnd, processId, title, exact))
-                count++;
+                handles.Add(hWnd);
             return true;
         }, IntPtr.Zero);
-        return count;
+        return handles;
+    }
+
+    private static int CountVisibleWindows(int processId, string title, bool exact) =>
+        VisibleWindowHandles(processId, title, exact).Count;
+
+    private static string ReadWindowTitle(IntPtr hWnd)
+    {
+        var caption = new char[512];
+        var length = GetWindowText(hWnd, caption, caption.Length);
+        return length > 0 ? new string(caption, 0, length) : string.Empty;
     }
 
     private static bool MatchesVisibleWindow(IntPtr hWnd, int processId, string title, bool exact)
@@ -756,11 +882,9 @@ internal static class Program
         if (!IsWindowVisible(hWnd))
             return false;
 
-        var caption = new char[512];
-        var length = GetWindowText(hWnd, caption, caption.Length);
-        if (length <= 0)
+        var text = ReadWindowTitle(hWnd);
+        if (text.Length == 0)
             return false;
-        var text = new string(caption, 0, length);
         return exact
             ? string.Equals(text, title, StringComparison.OrdinalIgnoreCase)
             : text.Contains(title, StringComparison.OrdinalIgnoreCase);
