@@ -128,7 +128,7 @@
                 <Image x:Name="AppLogo" Source="pack://application:,,,/CyberWall;component/Assets/CyberWall.png" Width="76" Height="76"
                        Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,0,18"/>
                 <TextBlock x:Name="AboutTitleText" FontSize="30" FontWeight="Bold" FontFamily="Segoe UI Variable Display" HorizontalAlignment="Center">
-                    <Run Text="Cyber" Foreground="{DynamicResource TextBrush}"/><Run Text="Wall" Foreground="{DynamicResource AccentBrush}"/>
+                    <Run Text="Cyber" Foreground="{DynamicResource TextBrush}"/><Run Text="Wall" Foreground="{DynamicResource BrandAccentBrush}"/>
                 </TextBlock>
                 <TextBlock x:Name="AboutVersionText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}"
                            HorizontalAlignment="Center" Margin="0,8,0,0"/>

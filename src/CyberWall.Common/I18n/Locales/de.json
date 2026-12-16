@@ -647,12 +647,13 @@
   "ThemeGray": "Grau",
   "ThemeLight": "Hell",
   "AccentTintLabel": "Akzentfarbe",
-  "AccentTintDesc": "Wählt die Farbe, die die App für Hervorhebungen und Akzente verwendet.",
+  "AccentTintDesc": "Wählt die Farbe, die die App für Hervorhebungen und Akzente verwendet. Wähle Silber für reines Grau.",
   "cyan": "Türkis",
   "teal": "Blaugrün",
   "blue": "Blau",
   "violet": "Violett",
   "green": "Grün",
   "amber": "Bernstein",
-  "rose": "Rosé"
+  "rose": "Rosé",
+  "silver": "Silber"
 }

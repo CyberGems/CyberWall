@@ -14,6 +14,7 @@
         <SolidColorBrush x:Key="TextBrush" Color="#EEF2F6"/>
         <SolidColorBrush x:Key="SubTextBrush" Color="#94A0B4"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#00E5FF"/>
+        <SolidColorBrush x:Key="BrandAccentBrush" Color="#00E5FF"/>
         <SolidColorBrush x:Key="AccentGlowBrush" Color="#3300E5FF"/>
         <SolidColorBrush x:Key="AccentFgBrush" Color="#0B0E14"/>
         <SolidColorBrush x:Key="GridAltBrush" Color="#10141C"/>

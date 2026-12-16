@@ -54,7 +54,23 @@ public class AccentTintTests
     public void EveryTintIdIsUniqueAndTheDefaultIsFirst()
     {
         Assert.Equal(AccentTints.DefaultId, AccentTints.All[0].Id);
+        Assert.Contains(AccentTints.All, t => t.Id == "silver");
         Assert.Equal(AccentTints.All.Length, AccentTints.All.Select(t => t.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void AboutBrandWordmarkStaysCyanAndGrayKeepsTintsEnabled()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        var aboutXaml = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Views", "AboutView.xaml"));
+        Assert.Contains("<Run Text=\"Wall\" Foreground=\"{DynamicResource BrandAccentBrush}\"/>", aboutXaml);
+        Assert.DoesNotContain("<Run Text=\"Wall\" Foreground=\"{DynamicResource AccentBrush}\"/>", aboutXaml);
+
+        var settingsCs = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Views", "SettingsView.xaml.cs"));
+        Assert.DoesNotContain("_s.Theme != AppTheme.Gray", settingsCs);
+
+        var themeManagerCs = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Services", "ThemeManager.cs"));
+        Assert.Contains("Set(\"BrandAccentBrush\", brandAccent);", themeManagerCs);
     }
 
     [Fact]

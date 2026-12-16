@@ -647,12 +647,13 @@
   "ThemeGray": "Grigio",
   "ThemeLight": "Chiaro",
   "AccentTintLabel": "Tinta d'accento",
-  "AccentTintDesc": "Sceglie il colore usato per evidenziazioni e accenti.",
+  "AccentTintDesc": "Sceglie il colore usato per evidenziazioni e accenti. Scegli Argento per un grigio puro.",
   "cyan": "Ciano",
   "teal": "Verde acqua",
   "blue": "Blu",
   "violet": "Viola",
   "green": "Verde",
   "amber": "Ambra",
-  "rose": "Rosa"
+  "rose": "Rosa",
+  "silver": "Argento"
 }

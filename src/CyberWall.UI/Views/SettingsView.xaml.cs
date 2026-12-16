@@ -824,7 +824,6 @@ public partial class SettingsView : UserControl
             ThemeManager.Apply(_s.Theme, _s.AccentTint);
             _s.Save();
             SelectPositionUi(_s.NotificationPosition);
-            UpdateTintAvailability();
         }
     }
 
@@ -852,7 +851,6 @@ public partial class SettingsView : UserControl
             swatch.Checked += TintSwatch_Checked;
             TintSwatchHost.Children.Add(swatch);
         }
-        UpdateTintAvailability();
     }
 
     private void TintSwatch_Checked(object sender, RoutedEventArgs e)
@@ -864,21 +862,6 @@ public partial class SettingsView : UserControl
         _s.AccentTint = id;
         ThemeManager.Apply(_s.Theme, id);
         _s.Save();
-        UpdateTintAvailability();
-    }
-
-    /// <summary>Gray is monochrome; the row stays visible but is dimmed.</summary>
-    private void UpdateTintAvailability()
-    {
-        var available = _s.Theme != AppTheme.Gray;
-        foreach (var child in TintSwatchHost.Children)
-        {
-            if (child is TintSwatchControl swatch)
-            {
-                swatch.IsEnabled = available;
-                swatch.Opacity = available ? 1.0 : 0.45;
-            }
-        }
     }
 
     private void MonBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
