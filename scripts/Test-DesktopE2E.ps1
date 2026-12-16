@@ -9,9 +9,9 @@
 # the tray menu, drags the widget away from its first spot, leaves it open and
 # proves a third launch restores it at the dragged position, then switches the
 # interface language to Spanish and proves a fourth launch restores the Spanish UI
-# and setting and shows the floating widget and tray menu labels in Spanish. The
-# isolated profile pauses the firewall and leaves the real ProgramData profile
-# untouched.
+# and setting and shows the floating widget, tray menu and About dialog in
+# Spanish. The isolated profile pauses the firewall and leaves the real ProgramData
+# profile untouched.
 #
 # Run it from an elevated PowerShell session: CyberWall.exe requires Administrator.
 #
