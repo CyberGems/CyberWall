@@ -26,8 +26,8 @@ namespace CyberWall.Desktop.E2E;
 /// widget, drags the widget away from its first spot and leaves it open so a third
 /// launch proves the accent tint is restored and the widget comes back visible at
 /// the dragged position. On that third launch it switches the interface language
-/// to Spanish and proves a fourth launch restores the translated UI and setting
-/// and shows the floating widget labels in Spanish.
+/// to Spanish and proves a fourth launch restores the translated UI and setting,
+/// shows the floating widget labels in Spanish and opens the Spanish tray menu.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -56,6 +56,9 @@ internal static class Program
     private const string SpanishCloseWidgetName = "Cerrar widget";
     private const string SpanishMoreOptionsName = "Más opciones";
     private const string SpanishDownloadLabel = "Descarga";
+    private const string SpanishTrayMenuTitle = "Menú de CyberWall";
+    private const string SpanishHideCyberWallName = "Ocultar CyberWall";
+    private const string SpanishCloseName = "Cerrar";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
     private const int WidgetDragHorizontal = -160;
@@ -119,7 +122,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget and tray menu translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -405,6 +408,11 @@ internal static class Program
                 WaitForVisibleWindowCount(fourth.ProcessId, MainTitle, exact: true, expected: 1,
                     TimeSpan.FromSeconds(15));
 
+                // The tray menu action row must be translated as well.
+                OpenAndCloseTrayMenu(automation4, fourth, profile,
+                    SpanishTrayMenuTitle, SpanishHideCyberWallName, SpanishCloseName);
+                Console.WriteLine("Restored: tray menu in Spanish");
+
                 Click(WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(fourth, TimeSpan.FromSeconds(20));
@@ -674,7 +682,8 @@ internal static class Program
         WaitForWindowGone(app.ProcessId, "About", TimeSpan.FromSeconds(15));
     }
 
-    private static void OpenAndCloseTrayMenu(UIA3Automation automation, Application app, string profile)
+    private static void OpenAndCloseTrayMenu(UIA3Automation automation, Application app, string profile,
+        string menuTitle = TrayMenuTitle, string actionLabel = "Hide CyberWall", string closeLabel = "Close")
     {
         // The shell notification icon is not reliable to click on an automated
         // desktop, so the test asks the debug hook to open the same tray menu the
@@ -682,17 +691,17 @@ internal static class Program
         SetCursorToScreenCenter();
         SendTestCommand(CommandFile(profile), "open-tray-menu");
 
-        var menu = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), TrayMenuTitle);
+        var menu = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), menuTitle);
         Console.WriteLine("Opened: " + menu.Title);
         AutomationElement? ResolveMenu() =>
-            WindowByTitle(automation, app.ProcessId, TrayMenuTitle);
+            WindowByTitle(automation, app.ProcessId, menuTitle);
         // With the main window visible the tray row offers Hide CyberWall; it
         // flips to Show CyberWall when the window is hidden.
-        WaitForElement(automation, ResolveMenu, "Hide CyberWall",
+        WaitForElement(automation, ResolveMenu, actionLabel,
             TimeSpan.FromSeconds(10), ControlType.Text);
-        Click(WaitForElement(automation, ResolveMenu, "Close",
+        Click(WaitForElement(automation, ResolveMenu, closeLabel,
             TimeSpan.FromSeconds(10), ControlType.Button));
-        WaitForWindowGone(app.ProcessId, TrayMenuTitle, TimeSpan.FromSeconds(15));
+        WaitForWindowGone(app.ProcessId, menuTitle, TimeSpan.FromSeconds(15));
     }
 
     private static void SetCursorToScreenCenter()
