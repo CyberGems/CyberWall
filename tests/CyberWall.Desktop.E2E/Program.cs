@@ -26,10 +26,11 @@ namespace CyberWall.Desktop.E2E;
 /// context menu and the floating traffic widget, drags the widget away from its
 /// first spot and leaves it open so a third launch proves the accent tint and the
 /// main window position and size are restored and the widget comes back visible at
-/// the dragged position. On that third launch it switches the widget always-on-top
-/// pin off and switches the interface language to Spanish; a fourth launch proves
-/// the translated UI and setting, the Spanish floating widget labels, tray menu and
-/// About dialog, and the restored always-on-top pin state.
+/// the dragged position. On that third launch it fills the work area with the
+/// custom maximize action, turns off the widget always-on-top pin and switches the
+/// interface language to Spanish; a fourth launch proves the translated UI and
+/// setting, the Spanish floating widget labels, tray menu and About dialog, the
+/// restored maximized window and the restored always-on-top pin state.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -66,6 +67,9 @@ internal static class Program
     private const string SpanishAboutUpdatesLabel = "Actualizaciones y Mantenimiento";
     private const string PinWidgetName = "Always on top";
     private const string SpanishPinWidgetName = "Siempre encima";
+    private const string MaximizeWindowName = "Maximize";
+    private const string RestoreWindowName = "Restore";
+    private const string SpanishRestoreWindowName = "Restaurar";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
     private const uint SwpNoZOrder = 0x0004;
@@ -104,6 +108,12 @@ internal static class Program
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MonitorInfo lpmi);
+
+    [DllImport("user32.dll")]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -113,6 +123,15 @@ internal static class Program
         public int Top;
         public int Right;
         public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public uint Size;
+        public WindowRect Monitor;
+        public WindowRect Work;
+        public uint Flags;
     }
 
     private static int Main()
@@ -138,7 +157,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position and widget always-on-top preference changed and restored across the next launches, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position and widget always-on-top preference changed and restored across the next launches, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -342,6 +361,15 @@ internal static class Program
                 Console.WriteLine("Restored: main window position and size");
                 AutomationElement? ResolveMain() => WindowByHandle(automation3, mainHandle);
 
+                // Maximize through the custom work-area fill so the fourth launch
+                // must restore both MainWindowMaximized and the normal bounds.
+                Click(WaitForElement(automation3, ResolveMain, MaximizeWindowName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForWorkAreaFilled(mainHandle, TimeSpan.FromSeconds(10));
+                WaitForElement(automation3, ResolveMain, RestoreWindowName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                Console.WriteLine("Maximized: main window fills the work area");
+
                 WaitForVisibleWindowCount(third.ProcessId, MainTitle, exact: true, expected: 2,
                     TimeSpan.FromSeconds(15));
                 var closeWidget = WaitForElementInProcessWindows(automation3, third.ProcessId,
@@ -414,6 +442,15 @@ internal static class Program
             }
         }
 
+        var afterThirdExit = ReadSettings(profile);
+        Assert(afterThirdExit.GetProperty("MainWindowMaximized").GetBoolean(),
+            "settings.json should store MainWindowMaximized=true when the app closes filled");
+        Assert(Math.Abs(afterThirdExit.GetProperty("MainWindowLeft").GetDouble() - savedMainLeft) <= 2 &&
+               Math.Abs(afterThirdExit.GetProperty("MainWindowTop").GetDouble() - savedMainTop) <= 2 &&
+               Math.Abs(afterThirdExit.GetProperty("MainWindowWidth").GetDouble() - savedMainWidth) <= 2 &&
+               Math.Abs(afterThirdExit.GetProperty("MainWindowHeight").GetDouble() - savedMainHeight) <= 2,
+            "Maximizing should keep the saved normal bounds available for restoring");
+
         // Relaunch once more: the Spanish UI and Language=es must come back from
         // disk, while the accent tint picked earlier remains selected.
         using (var fourth = Launch(exePath, profile))
@@ -424,7 +461,18 @@ internal static class Program
                 var mainHandle = WaitForMainWindowHandle(automation4, fourth,
                     TimeSpan.FromMilliseconds(StartupTimeoutMs), SpanishCloseApplicationName);
                 Console.WriteLine("Opened: " + ReadWindowTitle(mainHandle));
+                WaitForWorkAreaFilled(mainHandle, TimeSpan.FromSeconds(10));
                 AutomationElement? ResolveMain() => WindowByHandle(automation4, mainHandle);
+                WaitForElement(automation4, ResolveMain, SpanishRestoreWindowName,
+                    TimeSpan.FromSeconds(15), ControlType.Button);
+                Console.WriteLine("Restored: main window maximized filling the work area");
+
+                Click(WaitForElement(automation4, ResolveMain, SpanishRestoreWindowName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForRestoredWindowBounds(mainHandle,
+                    savedMainLeft, savedMainTop, savedMainWidth, savedMainHeight,
+                    TimeSpan.FromSeconds(10));
+                Console.WriteLine("Restored: main window normal bounds after unmaximizing");
 
                 WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
                     TimeSpan.FromSeconds(15), ControlType.Button);
@@ -533,6 +581,35 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void WaitForWorkAreaFilled(IntPtr mainHandle, TimeSpan timeout)
+    {
+        var monitor = MonitorFromWindow(mainHandle, 2 /* MONITOR_DEFAULTTONEAREST */);
+        var info = new MonitorInfo { Size = (uint)Marshal.SizeOf<MonitorInfo>() };
+        Assert(monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info),
+            "Could not read the monitor work area.");
+        var work = info.Work;
+        var deadline = DateTime.UtcNow + timeout;
+        WindowRect actual = default;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (GetWindowRect(mainHandle, out actual) &&
+                Math.Abs(actual.Left - work.Left) <= 4 &&
+                Math.Abs(actual.Top - work.Top) <= 4 &&
+                Math.Abs(actual.Right - work.Right) <= 4 &&
+                Math.Abs(actual.Bottom - work.Bottom) <= 4)
+            {
+                Console.WriteLine(
+                    $"Filled: main window covers work area {work.Left},{work.Top} {work.Right - work.Left}x{work.Bottom - work.Top}");
+                return;
+            }
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException(
+            "The main window should fill the monitor work area "
+            + $"(work {work.Left},{work.Top} {work.Right - work.Left}x{work.Bottom - work.Top}, "
+            + $"got {actual.Left},{actual.Top} {actual.Right - actual.Left}x{actual.Bottom - actual.Top}).");
     }
 
     private static void WaitForToggleState(AutomationElement element, bool expectedOn,
