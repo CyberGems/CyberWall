@@ -24,15 +24,18 @@ namespace CyberWall.Desktop.E2E;
 /// On the second launch it also picks a non-default accent tint in Settings,
 /// moves and resizes the main window, opens and closes the About dialog, the tray
 /// context menu and the floating traffic widget, drags the widget away from its
-/// first spot and leaves it open so a third launch proves the accent tint and the
-/// main window position and size are restored and the widget comes back visible at
-/// the dragged position. On that third launch it fills the work area with the
-/// custom maximize action, turns off the widget always-on-top pin, turns on the
-/// widget compact mode from its More options menu and switches the interface
-/// language to Spanish; a fourth launch proves the translated UI and setting, the
-/// Spanish floating widget labels, tray menu and About dialog, the restored
-/// maximized window, always-on-top pin state and compact mode preference checked
-/// in the widget menu.
+/// first spot, changes its graph and session visibility preferences and leaves it
+/// open so a third launch proves the accent tint and the main window position and
+/// size are restored and the widget comes back visible at the dragged position.
+/// On that third launch it checks the restored graph and session preferences, fills
+/// the work area with the custom maximize action, turns off the widget
+/// always-on-top pin, turns on the widget compact mode from its More options menu,
+/// verifies the graph and session entries are disabled while compact mode is active
+/// and switches the interface language to Spanish; a fourth launch proves the
+/// translated UI and setting, the Spanish floating widget labels, tray menu and
+/// About dialog, the restored maximized window, always-on-top pin state and compact
+/// mode preference checked in the widget menu with graph and session entries
+/// disabled.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -71,7 +74,11 @@ internal static class Program
     private const string SpanishPinWidgetName = "Siempre encima";
     private const string MoreOptionsName = "More options";
     private const string CompactModeMenuItemName = "Compact mode";
+    private const string WidgetGraphMenuItemName = "Show live graph";
+    private const string WidgetSessionMenuItemName = "Show session totals";
     private const string SpanishCompactModeName = "Modo compacto";
+    private const string SpanishWidgetGraphMenuItemName = "Mostrar gráfico en vivo";
+    private const string SpanishWidgetSessionMenuItemName = "Mostrar totales de sesión";
     private const string MaximizeWindowName = "Maximize";
     private const string RestoreWindowName = "Restore";
     private const string SpanishRestoreWindowName = "Restaurar";
@@ -162,7 +169,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget compact mode and widget always-on-top preference changed and restored across the next launches, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget graph and session visibility preferences, widget compact mode and widget always-on-top preference changed and restored across the next launches, disabled widget graph and session entries in compact mode, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -311,6 +318,37 @@ internal static class Program
                 // closing the app, so the next launch has to restore it at the
                 // dragged position.
                 OpenTrafficWidget(automation2, second, ResolveMain, profile);
+                var secondWidgetHandle = WaitForWidgetWindowHandle(automation2, second.ProcessId,
+                    mainHandle, TimeSpan.FromSeconds(10));
+                OpenWidgetMenu(automation2, secondWidgetHandle, MoreOptionsName);
+                var graphItem = WaitForElementInProcessWindows(automation2, second.ProcessId,
+                    WidgetGraphMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(graphItem, true, "Widget graph 'Show live graph'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(graphItem, true, "Widget graph menu item", TimeSpan.FromSeconds(5));
+                var sessionItem = WaitForElementInProcessWindows(automation2, second.ProcessId,
+                    WidgetSessionMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(sessionItem, false, "Widget session 'Show session totals'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(sessionItem, true, "Widget session menu item", TimeSpan.FromSeconds(5));
+                Click(graphItem);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetShowGraph").GetBoolean() == false,
+                    "TrafficWidgetShowGraph=false", TimeSpan.FromSeconds(10));
+                WaitForElementGoneInProcessWindows(automation2, second.ProcessId,
+                    WidgetGraphMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
+                OpenWidgetMenu(automation2, secondWidgetHandle, MoreOptionsName);
+                sessionItem = WaitForElementInProcessWindows(automation2, second.ProcessId,
+                    WidgetSessionMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(sessionItem, false, "Widget session 'Show session totals'",
+                    TimeSpan.FromSeconds(5));
+                Click(sessionItem);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetShowSession").GetBoolean(),
+                    "TrafficWidgetShowSession=true", TimeSpan.FromSeconds(10));
+                WaitForElementGoneInProcessWindows(automation2, second.ProcessId,
+                    WidgetSessionMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
+                Console.WriteLine("Changed: floating traffic widget graph off and session totals on");
                 DragTrafficWidget(automation2, second.ProcessId, mainHandle);
                 MoveAndResizeMainWindow(mainHandle);
                 Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
@@ -329,6 +367,10 @@ internal static class Program
             "settings.json should store AccentTint=rose");
         Assert(afterSecondExit.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "settings.json should keep TrafficWidgetVisible=true while the widget stays open");
+        Assert(afterSecondExit.GetProperty("TrafficWidgetShowGraph").GetBoolean() == false,
+            "settings.json should store TrafficWidgetShowGraph=false");
+        Assert(afterSecondExit.GetProperty("TrafficWidgetShowSession").GetBoolean(),
+            "settings.json should store TrafficWidgetShowSession=true");
         Assert(afterSecondExit.GetProperty("TrafficWidgetBoundsSaved").GetBoolean(),
             "settings.json should store the widget position when the app closes with the widget open");
         var savedLeft = afterSecondExit.GetProperty("TrafficWidgetLeft").GetDouble();
@@ -399,11 +441,26 @@ internal static class Program
                     "TrafficWidgetAlwaysOnTop=false", TimeSpan.FromSeconds(10));
                 Console.WriteLine("Changed: floating traffic widget always-on-top off");
 
+                // The graph and session visibility preferences changed on the
+                // previous launch must be restored in the widget menu.
+                AutomationElement? ResolveWidget() => WindowByHandle(automation3, widgetHandle);
+                OpenWidgetMenu(automation3, widgetHandle, MoreOptionsName);
+                var widgetGraphItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    WidgetGraphMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(widgetGraphItem, false, "Widget graph 'Show live graph'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(widgetGraphItem, true, "Widget graph menu item",
+                    TimeSpan.FromSeconds(5));
+                var widgetSessionItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    WidgetSessionMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(widgetSessionItem, true, "Widget session 'Show session totals'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(widgetSessionItem, true, "Widget session menu item",
+                    TimeSpan.FromSeconds(5));
+                Console.WriteLine("Restored: floating traffic widget graph and session preferences");
+
                 // Turn on compact mode from the widget's own More options menu and
                 // prove it reaches disk, so the fourth launch must restore it.
-                AutomationElement? ResolveWidget() => WindowByHandle(automation3, widgetHandle);
-                Click(WaitForElement(automation3, ResolveWidget, MoreOptionsName,
-                    TimeSpan.FromSeconds(10), ControlType.Button));
                 var compactItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
                     CompactModeMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
                 WaitForToggleState(compactItem, false, "Widget compact mode 'Compact mode'",
@@ -415,6 +472,32 @@ internal static class Program
                 WaitForElementGoneInProcessWindows(automation3, third.ProcessId,
                     CompactModeMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
                 Console.WriteLine("Changed: floating traffic widget compact mode on");
+
+                // Compact mode disables the graph and session entries without
+                // changing their saved checked states.
+                OpenWidgetMenu(automation3, widgetHandle, MoreOptionsName);
+                widgetGraphItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    WidgetGraphMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(widgetGraphItem, false, "Widget graph 'Show live graph'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(widgetGraphItem, false, "Widget graph menu item in compact mode",
+                    TimeSpan.FromSeconds(5));
+                widgetSessionItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    WidgetSessionMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(widgetSessionItem, true, "Widget session 'Show session totals'",
+                    TimeSpan.FromSeconds(5));
+                WaitForEnabledState(widgetSessionItem, false, "Widget session menu item in compact mode",
+                    TimeSpan.FromSeconds(5));
+                var compactMenuItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    CompactModeMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(compactMenuItem, true, "Widget compact mode 'Compact mode'",
+                    TimeSpan.FromSeconds(5));
+                Console.WriteLine("Disabled: widget graph and session menu entries in compact mode");
+                var widgetMore = WaitForElement(automation3, ResolveWidget, MoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                widgetMore.Click();
+                WaitForElementGoneInProcessWindows(automation3, third.ProcessId,
+                    CompactModeMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
 
                 Click(closeWidget);
                 WaitForSettings(profile,
@@ -539,17 +622,26 @@ internal static class Program
                 var spanishWidgetHandle = WaitForWidgetWindowHandle(automation4, fourth.ProcessId,
                     mainHandle, TimeSpan.FromSeconds(10), SpanishCloseWidgetName);
                 AutomationElement? ResolveWidget() => WindowByHandle(automation4, spanishWidgetHandle);
-                SetForegroundWindow(spanishWidgetHandle);
-                Thread.Sleep(250);
-                var spanishMore = WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
-                    TimeSpan.FromSeconds(10), ControlType.Button);
-                spanishMore.Click();
+                OpenWidgetMenu(automation4, spanishWidgetHandle, SpanishMoreOptionsName);
                 var spanishCompact = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
                     SpanishCompactModeName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
                 WaitForToggleState(spanishCompact, true, "Widget compact mode 'Modo compacto'",
                     TimeSpan.FromSeconds(10));
+                var spanishGraph = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
+                    SpanishWidgetGraphMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(spanishGraph, false, "Widget graph 'Mostrar gráfico en vivo'",
+                    TimeSpan.FromSeconds(10));
+                WaitForEnabledState(spanishGraph, false, "Widget graph menu item in compact mode",
+                    TimeSpan.FromSeconds(5));
+                var spanishSession = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
+                    SpanishWidgetSessionMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(spanishSession, true, "Widget session 'Mostrar totales de sesión'",
+                    TimeSpan.FromSeconds(10));
+                WaitForEnabledState(spanishSession, false, "Widget session menu item in compact mode",
+                    TimeSpan.FromSeconds(5));
                 Console.WriteLine("Restored: floating traffic widget compact mode on");
-                spanishMore = WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
+                Console.WriteLine("Disabled: widget graph and session menu entries in compact mode");
+                var spanishMore = WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
                     TimeSpan.FromSeconds(10), ControlType.Button);
                 spanishMore.Click();
                 WaitForElementGoneInProcessWindows(automation4, fourth.ProcessId,
@@ -599,6 +691,10 @@ internal static class Program
             "settings.json should keep TrafficWidgetAlwaysOnTop=false after the final launch");
         Assert(ReadSettings(profile).GetProperty("TrafficWidgetCompactMode").GetBoolean(),
             "settings.json should keep TrafficWidgetCompactMode=true after the final launch");
+        Assert(ReadSettings(profile).GetProperty("TrafficWidgetShowGraph").GetBoolean() == false,
+            "settings.json should keep TrafficWidgetShowGraph=false after the final launch");
+        Assert(ReadSettings(profile).GetProperty("TrafficWidgetShowSession").GetBoolean(),
+            "settings.json should keep TrafficWidgetShowSession=true after the final launch");
     }
 
     private static Application Launch(string exePath, string profile)
@@ -631,6 +727,16 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void OpenWidgetMenu(UIA3Automation automation, IntPtr widgetHandle,
+        string moreOptionsName)
+    {
+        SetForegroundWindow(widgetHandle);
+        Thread.Sleep(250);
+        AutomationElement? ResolveWidget() => WindowByHandle(automation, widgetHandle);
+        WaitForElement(automation, ResolveWidget, moreOptionsName,
+            TimeSpan.FromSeconds(10), ControlType.Button).Click();
     }
 
     private static void WaitForWorkAreaFilled(IntPtr mainHandle, TimeSpan timeout)
@@ -686,6 +792,29 @@ internal static class Program
         }
         throw new TimeoutException(
             $"{description} should be {(expectedOn ? "on" : "off")} but was {(last is null ? "unknown" : last.Value ? "on" : "off")}.");
+    }
+
+    private static void WaitForEnabledState(AutomationElement element, bool expectedEnabled,
+        string description, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        bool? last = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                last = element.IsEnabled;
+                if (last == expectedEnabled)
+                    return;
+            }
+            catch (COMException)
+            {
+                // Re-query on the next pass while the menu settles.
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException(
+            $"{description} should be {(expectedEnabled ? "enabled" : "disabled")} but was {(last is null ? "unknown" : last.Value ? "enabled" : "disabled")}.");
     }
 
     private static void MoveAndResizeMainWindow(IntPtr mainHandle)
@@ -1030,6 +1159,8 @@ internal static class Program
             ["PlaySoundOnPrompt"] = false,
             ["GlobalHotkey"] = "",
             ["WidgetHotkey"] = "",
+            ["TrafficWidgetShowGraph"] = true,
+            ["TrafficWidgetShowSession"] = false,
             ["PopupAutoBlockEnabled"] = false,
             ["ManualBlockDefaultApplied"] = true,
             ["ToastAppInfoEnabled"] = false,
