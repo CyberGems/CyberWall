@@ -27,7 +27,8 @@ namespace CyberWall.Desktop.E2E;
 /// launch proves the accent tint is restored and the widget comes back visible at
 /// the dragged position. On that third launch it switches the interface language
 /// to Spanish and proves a fourth launch restores the translated UI and setting,
-/// shows the floating widget labels in Spanish and opens the Spanish tray menu.
+/// shows the floating widget labels and tray menu in Spanish and opens the About
+/// dialog with Spanish text.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -59,6 +60,9 @@ internal static class Program
     private const string SpanishTrayMenuTitle = "Menú de CyberWall";
     private const string SpanishHideCyberWallName = "Ocultar CyberWall";
     private const string SpanishCloseName = "Cerrar";
+    private const string SpanishAboutMenuItemName = "Acerca de CyberWall...";
+    private const string SpanishAboutWindowTitle = "Acerca de";
+    private const string SpanishAboutUpdatesLabel = "Actualizaciones y Mantenimiento";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
     private const int WidgetDragHorizontal = -160;
@@ -122,7 +126,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget and tray menu translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -413,6 +417,12 @@ internal static class Program
                     SpanishTrayMenuTitle, SpanishHideCyberWallName, SpanishCloseName);
                 Console.WriteLine("Restored: tray menu in Spanish");
 
+                // The About dialog is a modal surface and must translate too.
+                OpenAndCloseAbout(automation4, fourth, ResolveMain,
+                    SpanishMoreOptionsName, SpanishAboutMenuItemName,
+                    SpanishAboutWindowTitle, SpanishCloseName, SpanishAboutUpdatesLabel);
+                Console.WriteLine("Restored: About dialog in Spanish");
+
                 Click(WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(fourth, TimeSpan.FromSeconds(20));
@@ -662,24 +672,32 @@ internal static class Program
     }
 
     private static void OpenAndCloseAbout(UIA3Automation automation, Application app,
-        Func<AutomationElement?> resolveMain)
+        Func<AutomationElement?> resolveMain,
+        string moreOptionsName = "More options",
+        string aboutItemName = "About CyberWall...",
+        string windowTitle = "About",
+        string closeLabel = "Close",
+        string? expectedTextLabel = null)
     {
         // Open About from the title-bar More menu, the same path a user takes.
-        Click(WaitForElement(automation, resolveMain, "More options",
+        Click(WaitForElement(automation, resolveMain, moreOptionsName,
             TimeSpan.FromSeconds(10), ControlType.Button));
         var aboutItem = WaitForElementInProcessWindows(automation, app.ProcessId,
-            "About CyberWall...", TimeSpan.FromSeconds(15), ControlType.MenuItem);
+            aboutItemName, TimeSpan.FromSeconds(15), ControlType.MenuItem);
         ClickModal(aboutItem);
 
-        var about = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), "About");
+        var about = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), windowTitle);
         Console.WriteLine("Opened: " + about.Title);
         AutomationElement? ResolveAbout() =>
-            WindowByTitle(automation, app.ProcessId, "About");
-        WaitForElement(automation, ResolveAbout, "Close",
+            WindowByTitle(automation, app.ProcessId, windowTitle);
+        WaitForElement(automation, ResolveAbout, closeLabel,
             TimeSpan.FromSeconds(15), ControlType.Button);
-        Click(WaitForElement(automation, ResolveAbout, "Close",
+        if (expectedTextLabel is not null)
+            WaitForElement(automation, ResolveAbout, expectedTextLabel,
+                TimeSpan.FromSeconds(10), ControlType.Text);
+        Click(WaitForElement(automation, ResolveAbout, closeLabel,
             TimeSpan.FromSeconds(10), ControlType.Button));
-        WaitForWindowGone(app.ProcessId, "About", TimeSpan.FromSeconds(15));
+        WaitForWindowGone(app.ProcessId, windowTitle, TimeSpan.FromSeconds(15));
     }
 
     private static void OpenAndCloseTrayMenu(UIA3Automation automation, Application app, string profile,
