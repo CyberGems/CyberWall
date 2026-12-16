@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using CyberWall.Common;
 
 namespace CyberWall.Common.Geo;
 
@@ -161,7 +162,7 @@ public static class GeoCountry
     {
         try
         {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall", "geo");
+            var dir = Path.Combine(AppDataPaths.RootDirectory, "geo");
             Directory.CreateDirectory(dir);
             var v4Path = Path.Combine(dir, "v4.bin");
             var v6Path = Path.Combine(dir, "v6.bin");

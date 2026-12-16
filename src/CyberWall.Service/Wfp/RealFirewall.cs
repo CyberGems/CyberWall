@@ -330,7 +330,7 @@ public static class RealFirewall
 
     public static void EnsureSelfAllowed()
     {
-        if (!IsAdmin) return;
+        if (!IsAdmin || AppDataPaths.UsesTestProfile) return;
         try
         {
             var selfExe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;

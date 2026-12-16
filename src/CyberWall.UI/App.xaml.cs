@@ -20,7 +20,9 @@ public partial class App : System.Windows.Application
     public static AppSettings Settings { get; private set; } = null!;
 
     private static Mutex? _singleInstanceMutex;
-    private const string MutexName = "Global\\CyberWall_SingleInstance_Mutex";
+    private static string MutexName => CyberWall.Common.AppDataPaths.UsesTestProfile
+        ? @"Local\CyberWall_SingleInstance_Mutex_Test"
+        : @"Global\CyberWall_SingleInstance_Mutex";
     public const string ShowWindowMessageName = "CyberWall_RestoreMainWindowMessage";
     public static readonly uint WM_SHOW_MAIN_WINDOW = RegisterWindowMessage(ShowWindowMessageName);
 

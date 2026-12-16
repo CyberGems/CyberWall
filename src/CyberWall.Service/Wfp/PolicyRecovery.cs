@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security;
 using System.Text;
+using CyberWall.Common;
 
 namespace CyberWall.Service.Wfp;
 
@@ -26,8 +27,7 @@ public static class PolicyRecovery
     /// <summary>How long a heartbeat stays valid. The recovery task runs every 2 minutes.</summary>
     private static readonly TimeSpan HeartbeatMaxAge = TimeSpan.FromMinutes(3);
 
-    public static string DataDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall");
+    public static string DataDirectory => AppDataPaths.RootDirectory;
 
     public static string HeartbeatPath => Path.Combine(DataDirectory, HeartbeatFileName);
     public static string ScriptPath => Path.Combine(DataDirectory, ScriptFileName);

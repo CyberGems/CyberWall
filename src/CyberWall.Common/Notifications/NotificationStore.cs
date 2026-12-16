@@ -18,8 +18,8 @@ public sealed class NotificationStore
     public NotificationStore(string? path = null)
     {
         _path = path ?? System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "CyberWall", "notifications.json");
+            AppDataPaths.RootDirectory,
+            "notifications.json");
         Load();
     }
 

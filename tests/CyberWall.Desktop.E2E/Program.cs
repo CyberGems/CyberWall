@@ -1,0 +1,612 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using FlaUI.Core;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
+using FlaUI.UIA3;
+
+namespace CyberWall.Desktop.E2E;
+
+/// <summary>
+/// Desktop end-to-end test for CyberWall.
+///
+/// It starts the real built application over a throwaway profile
+/// (<c>CYBERWALL_USER_DATA_DIR</c>), walks the first-run onboarding window through
+/// UI Automation (FlaUI), picks the Light theme and finishes the guide. It then
+/// closes the main window through its own close button, reads settings.json to
+/// prove the theme and the onboarding flag reached disk, and relaunches over the
+/// same profile to prove the theme is restored and onboarding does not appear again.
+///
+/// The test profile also switches off the firewall, the global hotkeys, the
+/// startup task and automatic backups, and the app's test-profile guards skip
+/// the machine-wide firewall and startup side effects. The real ProgramData
+/// profile is snapshotted before the run and compared afterwards, so a leak in
+/// that isolation seam fails the test instead of touching the user's settings.
+/// </summary>
+internal static class Program
+{
+    private const string UserDataVariable = "CYBERWALL_USER_DATA_DIR";
+    private const int StartupTimeoutMs = 60_000;
+    private const string OnboardingTitle = "Welcome to CyberWall";
+    private const string MainTitle = "CyberWall";
+    private const string CloseApplicationName = "Close application";
+
+    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+
+    /// <summary>DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, as the app itself declares.</summary>
+    private static readonly IntPtr DpiAwarenessContextPerMonitorV2 = new(-4);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    private static int Main()
+    {
+        // FlaUI turns an element's bounding rectangle into a screen point, so the
+        // host must agree with the app on the DPI scale. Without this an unscaled
+        // click lands off the control and is silently swallowed.
+        SetThreadDpiAwarenessContext(DpiAwarenessContextPerMonitorV2);
+
+        var repoRoot = ResolveRepoRoot();
+        var exePath = Path.Combine(repoRoot, "src", "CyberWall.UI", "bin", "Debug",
+            "net10.0-windows", "CyberWall.exe");
+        if (!File.Exists(exePath))
+        {
+            Fail($"CyberWall.exe not found at {exePath}. Build src/CyberWall.UI first.");
+            return 1;
+        }
+
+        var profile = Path.Combine(Path.GetTempPath(), "cyberwall-desktop-e2e-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(profile);
+        var realProfileBefore = SnapshotRealProfile();
+        try
+        {
+            RunScenario(exePath, profile);
+            AssertRealProfileUntouched(realProfileBefore);
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, real profile untouched");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("E2E FAIL: " + ex);
+            return 1;
+        }
+        finally
+        {
+            TryDelete(profile);
+        }
+    }
+
+    private static void RunScenario(string exePath, string profile)
+    {
+        // A profile that has not completed onboarding, starts in English on the
+        // signature theme and keeps every machine-wide integration off. The
+        // firewall is paused so the UI test never touches the WFP policy, the
+        // hotkeys are empty so it never steals the user's shortcuts, and closing
+        // the window exits instead of hiding to the tray.
+        WriteSeedSettings(profile);
+
+        using (var app = Launch(exePath, profile))
+        using (var automation = new UIA3Automation())
+        {
+            try
+            {
+                var onboarding = WaitForWindow(automation, app, TimeSpan.FromMilliseconds(StartupTimeoutMs),
+                    OnboardingTitle);
+                Console.WriteLine("Opened: " + onboarding.Title);
+
+                // Real input: pick Light on a theme card, then walk the two
+                // remaining steps to finish the guide.
+                AutomationElement? ResolveOnboarding() =>
+                    WindowByTitle(automation, app.ProcessId, OnboardingTitle);
+                var light = WaitForElement(automation, ResolveOnboarding, "Light",
+                    TimeSpan.FromSeconds(30), ControlType.RadioButton);
+                var onboardingRoot = ResolveOnboarding()
+                    ?? throw new InvalidOperationException("The onboarding window disappeared.");
+                ClickCard(onboardingRoot, light);
+                WaitForSelected(automation, ResolveOnboarding, "Light", TimeSpan.FromSeconds(10));
+
+                var afterLightClick = WaitForSettings(profile,
+                    root => root.GetProperty("OnboardingCompleted").GetBoolean() == false
+                        && root.GetProperty("Theme").GetInt32() == 2,
+                    "Theme=2 with onboarding still open", TimeSpan.FromSeconds(10));
+                Assert(afterLightClick.GetProperty("OnboardingCompleted").GetBoolean() == false,
+                    "Onboarding should still be unfinished after only picking the theme.");
+
+                Click(WaitForElement(automation, ResolveOnboarding, "Next",
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForElement(automation, ResolveOnboarding, "Protection and startup",
+                    TimeSpan.FromSeconds(10), ControlType.Text);
+
+                Click(WaitForElement(automation, ResolveOnboarding, "Next",
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForElement(automation, ResolveOnboarding, "Get started",
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+
+                Click(WaitForElement(automation, ResolveOnboarding, "Get started",
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForWindowGone(app.ProcessId, OnboardingTitle, TimeSpan.FromSeconds(15));
+
+                WaitForSettings(profile,
+                    root => root.GetProperty("OnboardingCompleted").GetBoolean(),
+                    "OnboardingCompleted=true", TimeSpan.FromSeconds(15));
+
+                // Close through the real title-bar button. MinimizeToTrayOnClose is
+                // false in the seeded profile, so the app exits and flushes settings.
+                AutomationElement? ResolveMain() =>
+                    WindowByTitle(automation, app.ProcessId, MainTitle, exact: true);
+                Click(WaitForElement(automation, ResolveMain, CloseApplicationName,
+                    TimeSpan.FromSeconds(15), ControlType.Button));
+                WaitForExit(app, TimeSpan.FromSeconds(20));
+            }
+            finally
+            {
+                if (!app.HasExited)
+                    app.Kill();
+            }
+        }
+
+        // Provenance: the values must be in settings.json, not only in the UI.
+        var saved = ReadSettings(profile);
+        Assert(saved.GetProperty("Theme").GetInt32() == 2,
+            $"settings.json should store Light (2) but stores {saved.GetProperty("Theme").GetInt32()}");
+        Assert(saved.GetProperty("OnboardingCompleted").GetBoolean(),
+            "settings.json should store OnboardingCompleted=true");
+        Assert(saved.GetProperty("FirewallEnabled").GetBoolean() == false,
+            "settings.json should keep FirewallEnabled=false in the test profile");
+
+        // Relaunch over the same profile: the main window must come up without
+        // onboarding and with the Light card selected in Settings, which can only
+        // happen if Theme was read back from disk.
+        using (var second = Launch(exePath, profile))
+        using (var automation2 = new UIA3Automation())
+        {
+            try
+            {
+                var main = WaitForWindow(automation2, second, TimeSpan.FromMilliseconds(StartupTimeoutMs),
+                    MainTitle, exact: true);
+                Console.WriteLine("Opened: " + main.Title);
+
+                AutomationElement? ResolveMain() =>
+                    WindowByTitle(automation2, second.ProcessId, MainTitle, exact: true);
+                var settingsButton = WaitForElement(automation2, ResolveMain, "Settings",
+                    TimeSpan.FromSeconds(30), ControlType.Button);
+                // Give the dispatcher time to honor the pending onboarding request,
+                // so a regression cannot slip past this check.
+                Thread.Sleep(1500);
+                AssertNoWindow(second.ProcessId, OnboardingTitle);
+                Click(settingsButton);
+
+                WaitForElement(automation2, ResolveMain, "Light",
+                    TimeSpan.FromSeconds(20), ControlType.RadioButton);
+                WaitForSelected(automation2, ResolveMain, "Light", TimeSpan.FromSeconds(10));
+
+                Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForExit(second, TimeSpan.FromSeconds(20));
+            }
+            finally
+            {
+                if (!second.HasExited)
+                    second.Kill();
+            }
+        }
+    }
+
+    private static Application Launch(string exePath, string profile)
+    {
+        var startInfo = new ProcessStartInfo(exePath)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(exePath)!,
+        };
+        startInfo.Environment[UserDataVariable] = profile;
+        return Application.Launch(startInfo);
+    }
+
+    private static void WriteSeedSettings(string directory)
+    {
+        var settings = new Dictionary<string, object?>
+        {
+            ["Language"] = "en",
+            ["Theme"] = 0,
+            ["AccentTint"] = "cyan",
+            ["FirewallEnabled"] = false,
+            ["FirewallMode"] = "Ask",
+            ["AutoCheckForUpdates"] = false,
+            ["RunAtStartup"] = false,
+            ["StartMinimized"] = false,
+            ["MinimizeToTrayOnClose"] = false,
+            ["PlaySoundOnPrompt"] = false,
+            ["GlobalHotkey"] = "",
+            ["WidgetHotkey"] = "",
+            ["PopupAutoBlockEnabled"] = false,
+            ["ManualBlockDefaultApplied"] = true,
+            ["ToastAppInfoEnabled"] = false,
+            ["ToastInternetEventsEnabled"] = false,
+            ["ToastProtectionEventsEnabled"] = false,
+            ["ToastAutoBlockEnabled"] = false,
+            ["HasSeenTrayPinTip"] = true,
+            ["AutoBackupEnabled"] = false,
+            ["ShowAppRecommendations"] = false,
+            ["OnboardingCompleted"] = false,
+            ["AllowedRulesExpanded"] = false,
+            ["BlockedRulesExpanded"] = false,
+        };
+        File.WriteAllText(Path.Combine(directory, "settings.json"),
+            JsonSerializer.Serialize(settings, WriteOptions));
+    }
+
+    private static JsonElement ReadSettings(string directory)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "settings.json")));
+        return document.RootElement.Clone();
+    }
+
+    private static JsonElement WaitForSettings(string directory, Func<JsonElement, bool> predicate,
+        string description, TimeSpan timeout)
+    {
+        var path = Path.Combine(directory, "settings.json");
+        var deadline = DateTime.UtcNow + timeout;
+        string? lastError = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    var root = ReadSettings(directory);
+                    if (predicate(root))
+                        return root;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or JsonException)
+            {
+                // The app may be midway through an atomic replace.
+                lastError = ex.Message;
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"settings.json did not reach {description}."
+            + (lastError is null ? "" : $" Last error: {lastError}"));
+    }
+
+    private static bool IsSelected(AutomationElement element)
+    {
+        if (element.Patterns.SelectionItem.PatternOrDefault is { } item)
+            return item.IsSelected.Value;
+        return element.Patterns.Toggle.PatternOrDefault is { } toggle
+            && toggle.ToggleState.Value == ToggleState.On;
+    }
+
+    private static void Click(AutomationElement element)
+    {
+        if (element.Patterns.Invoke.PatternOrDefault is { } invoke)
+        {
+            invoke.Invoke();
+            return;
+        }
+        if (element.Patterns.Toggle.PatternOrDefault is { } toggle)
+        {
+            toggle.Toggle();
+            return;
+        }
+        element.Click();
+    }
+
+    /// <summary>
+    /// The theme cards are RadioButtons whose template is a bare ContentPresenter, so
+    /// a real mouse click is the faithful input for the Checked handler. The click
+    /// lands at a screen point, so the owning window has to be foreground first.
+    /// </summary>
+    private static void ClickCard(AutomationElement windowRoot, AutomationElement card)
+    {
+        var handle = windowRoot.Properties.NativeWindowHandle.ValueOrDefault;
+        if (handle != IntPtr.Zero)
+            SetForegroundWindow(handle);
+        Thread.Sleep(250);
+        card.Click();
+    }
+
+    private static Window WaitForWindow(UIA3Automation automation, Application app, TimeSpan timeout,
+        string title, bool exact = false)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        string? lastError = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (app.HasExited)
+                throw new InvalidOperationException("The app exited before its window appeared.");
+
+            try
+            {
+                var handle = FindWindowHandle(app.ProcessId, title, exact);
+                if (handle == IntPtr.Zero)
+                {
+                    Thread.Sleep(300);
+                    continue;
+                }
+                var element = automation.FromHandle(handle);
+                if (element is not null)
+                {
+                    var window = element.AsWindow();
+                    window.WaitUntilClickable(TimeSpan.FromSeconds(10));
+                    return window;
+                }
+            }
+            catch (Exception ex)
+            {
+                // The window may exist but not be ready for automation yet.
+                lastError = ex.Message;
+            }
+            Thread.Sleep(300);
+        }
+        throw new TimeoutException(
+            $"Window '{title}' did not appear." + (lastError is null ? "" : $" Last error: {lastError}"));
+    }
+
+    private static void WaitForWindowGone(int processId, string title, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (FindWindowHandle(processId, title, exact: false) == IntPtr.Zero)
+                return;
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"Window '{title}' did not close.");
+    }
+
+    private static void AssertNoWindow(int processId, string title)
+    {
+        Assert(FindWindowHandle(processId, title, exact: false) == IntPtr.Zero,
+            $"Window '{title}' should not appear after onboarding completed.");
+    }
+
+    private static AutomationElement? WindowByTitle(UIA3Automation automation, int processId, string title,
+        bool exact = false)
+    {
+        var handle = FindWindowHandle(processId, title, exact);
+        if (handle == IntPtr.Zero)
+            return null;
+        try
+        {
+            return automation.FromHandle(handle);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static AutomationElement WaitForElement(UIA3Automation automation,
+        Func<AutomationElement?> resolve, string name, TimeSpan timeout, ControlType? controlType = null)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                var root = resolve();
+                if (root is not null)
+                {
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(name)))
+                    {
+                        try
+                        {
+                            if (controlType is null || match.ControlType == controlType.Value)
+                                return match;
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element can be rebuilt on the next pass.
+                        }
+                    }
+                }
+            }
+            catch (COMException)
+            {
+                // The window is still settling; retry on the next pass.
+            }
+            Thread.Sleep(300);
+        }
+
+        var seen = new List<string>();
+        try
+        {
+            var root = resolve();
+            if (root is not null)
+            {
+                seen = root.FindAllDescendants()
+                    .Select(e => e.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct()
+                    .Take(40)
+                    .ToList();
+            }
+        }
+        catch (Exception)
+        {
+            // Diagnostics must not mask the real timeout.
+        }
+        throw new TimeoutException($"Element '{name}' not found. Visible names: {string.Join(", ", seen)}");
+    }
+
+    private static void WaitForSelected(UIA3Automation automation, Func<AutomationElement?> resolve,
+        string name, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                var root = resolve();
+                if (root is not null)
+                {
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(name)))
+                    {
+                        try
+                        {
+                            if (match.ControlType == ControlType.RadioButton && IsSelected(match))
+                                return;
+                        }
+                        catch (COMException)
+                        {
+                            // Re-resolve on the next pass.
+                        }
+                    }
+                }
+            }
+            catch (COMException)
+            {
+                // The window is still settling; retry on the next pass.
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"Radio button '{name}' did not become selected.");
+    }
+
+    private static void WaitForExit(Application app, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (app.HasExited)
+                return;
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException("The app did not exit after Close.");
+    }
+
+    /// <summary>Snapshot of the real ProgramData profile, used to prove the test never touches it.</summary>
+    private static Dictionary<string, string> SnapshotRealProfile()
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "CyberWall");
+        var snapshot = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(root))
+            return snapshot;
+
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        {
+            try
+            {
+                var info = new FileInfo(file);
+                using var stream = new FileStream(file, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
+                var hash = Convert.ToHexString(SHA256.HashData(stream));
+                snapshot[Path.GetRelativePath(root, file)] =
+                    $"{info.Length}:{info.LastWriteTimeUtc.Ticks}:{hash}";
+            }
+            catch (Exception)
+            {
+                // A locked file still counts as present; record it without a hash.
+                snapshot[Path.GetRelativePath(root, file)] = "present";
+            }
+        }
+        return snapshot;
+    }
+
+    private static void AssertRealProfileUntouched(Dictionary<string, string> before)
+    {
+        var after = SnapshotRealProfile();
+        var added = after.Keys.Except(before.Keys, StringComparer.OrdinalIgnoreCase).ToList();
+        var removed = before.Keys.Except(after.Keys, StringComparer.OrdinalIgnoreCase).ToList();
+        var changed = before.Keys
+            .Intersect(after.Keys, StringComparer.OrdinalIgnoreCase)
+            .Where(key => !string.Equals(before[key], after[key], StringComparison.Ordinal))
+            .ToList();
+        Assert(added.Count == 0 && removed.Count == 0 && changed.Count == 0,
+            "The isolated profile changed the real ProgramData profile. "
+            + $"Added: [{string.Join(", ", added)}], removed: [{string.Join(", ", removed)}], "
+            + $"changed: [{string.Join(", ", changed)}]");
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, [Out] char[] text, int count);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    /// <summary>Top-level window of the process whose caption matches the title or contains it.</summary>
+    private static IntPtr FindWindowHandle(int processId, string title, bool exact)
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((hWnd, _) =>
+        {
+            _ = GetWindowThreadProcessId(hWnd, out var owner);
+            if (owner != processId)
+                return true;
+
+            var caption = new char[512];
+            var length = GetWindowText(hWnd, caption, caption.Length);
+            if (length <= 0)
+                return true;
+            var text = new string(caption, 0, length);
+            var matches = exact
+                ? string.Equals(text, title, StringComparison.OrdinalIgnoreCase)
+                : text.Contains(title, StringComparison.OrdinalIgnoreCase);
+            if (matches)
+            {
+                found = hWnd;
+                return false;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    private static string ResolveRepoRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (Directory.Exists(Path.Combine(directory.FullName, ".git")) ||
+                File.Exists(Path.Combine(directory.FullName, "CyberWall.slnx")))
+                return directory.FullName;
+            directory = directory.Parent;
+        }
+        throw new InvalidOperationException("Could not locate the repository root from " + AppContext.BaseDirectory);
+    }
+
+    private static void TryDelete(string directory)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (Directory.Exists(directory))
+                    Directory.Delete(directory, recursive: true);
+                return;
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(250);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Thread.Sleep(250);
+            }
+        }
+    }
+
+    private static void Assert(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private static void Fail(string message) => Console.Error.WriteLine("E2E FAIL: " + message);
+}

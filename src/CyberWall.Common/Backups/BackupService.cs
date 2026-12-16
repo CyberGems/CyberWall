@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using CyberWall.Common;
 using CyberWall.Common.IO;
 using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
@@ -34,7 +35,7 @@ public static partial class BackupService
     private static partial Regex SafetyBackupNameRegex();
 
     public static string DefaultBackupDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "CyberWall", "backups");
+        Path.Combine(AppDataPaths.RootDirectory, "backups");
 
     public static string GetEffectiveDirectory(AppSettings settings)
     {
