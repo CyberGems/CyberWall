@@ -21,10 +21,11 @@ namespace CyberWall.Desktop.E2E;
 /// closes the main window through its own close button, reads settings.json to
 /// prove the theme and the onboarding flag reached disk, and relaunches over the
 /// same profile to prove the theme is restored and onboarding does not appear again.
-/// On the second launch it also picks a non-default accent tint in Settings and
-/// opens and closes the About dialog, the tray context menu and the floating traffic
-/// widget, drags the widget away from its first spot and leaves it open so a third
-/// launch proves the accent tint is restored and the widget comes back visible at
+/// On the second launch it also picks a non-default accent tint in Settings,
+/// moves and resizes the main window, opens and closes the About dialog, the tray
+/// context menu and the floating traffic widget, drags the widget away from its
+/// first spot and leaves it open so a third launch proves the accent tint and the
+/// main window position and size are restored and the widget comes back visible at
 /// the dragged position. On that third launch it switches the interface language
 /// to Spanish and proves a fourth launch restores the translated UI and setting,
 /// shows the floating widget labels and tray menu in Spanish and opens the About
@@ -65,6 +66,8 @@ internal static class Program
     private const string SpanishAboutUpdatesLabel = "Actualizaciones y Mantenimiento";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
     private const int WidgetDragHorizontal = -160;
     private const int WidgetDragVertical = -120;
 
@@ -90,6 +93,13 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out WindowRect rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+        int x, int y, int cx, int cy, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
@@ -126,7 +136,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -217,6 +227,12 @@ internal static class Program
             "settings.json should store OnboardingCompleted=true");
         Assert(saved.GetProperty("FirewallEnabled").GetBoolean() == false,
             "settings.json should keep FirewallEnabled=false in the test profile");
+        Assert(saved.GetProperty("MainWindowBoundsSaved").GetBoolean(),
+            "settings.json should store MainWindowBoundsSaved=true after closing the main window");
+        var initialMainLeft = saved.GetProperty("MainWindowLeft").GetDouble();
+        var initialMainTop = saved.GetProperty("MainWindowTop").GetDouble();
+        var initialMainWidth = saved.GetProperty("MainWindowWidth").GetDouble();
+        var initialMainHeight = saved.GetProperty("MainWindowHeight").GetDouble();
 
         // Relaunch over the same profile: the main window must come up without
         // onboarding and with the Light card selected in Settings, which can only
@@ -270,6 +286,7 @@ internal static class Program
                 // dragged position.
                 OpenTrafficWidget(automation2, second, ResolveMain, profile);
                 DragTrafficWidget(automation2, second.ProcessId, mainHandle);
+                MoveAndResizeMainWindow(mainHandle);
                 Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(second, TimeSpan.FromSeconds(20));
@@ -292,6 +309,20 @@ internal static class Program
         var savedTop = afterSecondExit.GetProperty("TrafficWidgetTop").GetDouble();
         Assert(Math.Abs(savedLeft - initialWidgetLeft) >= 20 || Math.Abs(savedTop - initialWidgetTop) >= 20,
             $"The dragged widget should persist a new position (initial {initialWidgetLeft},{initialWidgetTop}, saved {savedLeft},{savedTop}).");
+        Assert(afterSecondExit.GetProperty("MainWindowBoundsSaved").GetBoolean(),
+            "settings.json should store MainWindowBoundsSaved=true after the resize");
+        Assert(afterSecondExit.GetProperty("MainWindowMaximized").GetBoolean() == false,
+            "settings.json should keep MainWindowMaximized=false after the resize");
+        var savedMainLeft = afterSecondExit.GetProperty("MainWindowLeft").GetDouble();
+        var savedMainTop = afterSecondExit.GetProperty("MainWindowTop").GetDouble();
+        var savedMainWidth = afterSecondExit.GetProperty("MainWindowWidth").GetDouble();
+        var savedMainHeight = afterSecondExit.GetProperty("MainWindowHeight").GetDouble();
+        Assert(Math.Abs(savedMainWidth - initialMainWidth) >= 40 &&
+               Math.Abs(savedMainHeight - initialMainHeight) >= 40,
+            $"The resized main window should persist new width and height (initial {initialMainWidth}x{initialMainHeight}, saved {savedMainWidth}x{savedMainHeight}).");
+        Assert(Math.Abs(savedMainLeft - initialMainLeft) >= 10 ||
+               Math.Abs(savedMainTop - initialMainTop) >= 10,
+            $"The moved main window should persist a new position (initial {initialMainLeft},{initialMainTop}, saved {savedMainLeft},{savedMainTop}).");
 
         // Relaunch with the widget left open: it must come back visible at the
         // saved position, and closing it must persist false again.
@@ -303,6 +334,10 @@ internal static class Program
                 var mainHandle = WaitForMainWindowHandle(automation3, third,
                     TimeSpan.FromMilliseconds(StartupTimeoutMs));
                 Console.WriteLine("Opened: " + ReadWindowTitle(mainHandle));
+                WaitForRestoredWindowBounds(mainHandle,
+                    savedMainLeft, savedMainTop, savedMainWidth, savedMainHeight,
+                    TimeSpan.FromSeconds(10));
+                Console.WriteLine("Restored: main window position and size");
                 AutomationElement? ResolveMain() => WindowByHandle(automation3, mainHandle);
 
                 WaitForVisibleWindowCount(third.ProcessId, MainTitle, exact: true, expected: 2,
@@ -472,6 +507,69 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void MoveAndResizeMainWindow(IntPtr mainHandle)
+    {
+        Assert(GetWindowRect(mainHandle, out var before),
+            "Could not read the main window bounds.");
+        var targetWidth = Math.Max(820, (before.Right - before.Left) - 120);
+        var targetHeight = Math.Max(560, (before.Bottom - before.Top) - 80);
+        var targetLeft = before.Left + 40;
+        var targetTop = before.Top + 30;
+        Assert(SetWindowPos(mainHandle, IntPtr.Zero, targetLeft, targetTop, targetWidth, targetHeight,
+                SwpNoZOrder | SwpNoActivate),
+            "Could not move or resize the main window.");
+
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        WindowRect after = default;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (GetWindowRect(mainHandle, out after) &&
+                Math.Abs(after.Left - targetLeft) <= 2 &&
+                Math.Abs(after.Top - targetTop) <= 2 &&
+                Math.Abs((after.Right - after.Left) - targetWidth) <= 2 &&
+                Math.Abs((after.Bottom - after.Top) - targetHeight) <= 2)
+            {
+                Console.WriteLine(
+                    $"Moved: main window to {targetLeft},{targetTop} {targetWidth}x{targetHeight}");
+                return;
+            }
+            Thread.Sleep(100);
+        }
+        throw new InvalidOperationException(
+            "The main window did not reach the target bounds "
+            + $"(expected {targetLeft},{targetTop} {targetWidth}x{targetHeight}, "
+            + $"got {after.Left},{after.Top} {after.Right - after.Left}x{after.Bottom - after.Top}).");
+    }
+
+    private static void WaitForRestoredWindowBounds(IntPtr mainHandle, double left, double top,
+        double width, double height, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        var actual = "<none>";
+        while (DateTime.UtcNow < deadline)
+        {
+            if (GetWindowRect(mainHandle, out var rect))
+            {
+                var dpi = GetDpiForWindow(mainHandle);
+                var scale = dpi > 0 ? dpi / 96.0 : 1.0;
+                var actualLeft = rect.Left / scale;
+                var actualTop = rect.Top / scale;
+                var actualWidth = (rect.Right - rect.Left) / scale;
+                var actualHeight = (rect.Bottom - rect.Top) / scale;
+                actual = $"{actualLeft:0.##},{actualTop:0.##} {actualWidth:0.##}x{actualHeight:0.##}";
+                if (Math.Abs(actualLeft - left) <= 6 &&
+                    Math.Abs(actualTop - top) <= 6 &&
+                    Math.Abs(actualWidth - width) <= 6 &&
+                    Math.Abs(actualHeight - height) <= 6)
+                    return;
+            }
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException(
+            "The main window should restore its saved bounds "
+            + $"(saved {left},{top} {width}x{height}, actual {actual}).");
     }
 
     private static void DragTrafficWidget(UIA3Automation automation, int processId, IntPtr mainHandle)
