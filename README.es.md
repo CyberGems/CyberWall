@@ -261,7 +261,7 @@ dotnet test
 
 > **Nota**: El filtrado de red real a nivel de kernel y la aplicación de las reglas del cortafuegos requieren privilegios de Administrador.
 
-> **Prueba E2E de escritorio**: `scripts/Test-DesktopE2E.ps1` arranca la app real con un perfil aislado, recorre el onboarding, comprueba que el tema persiste tras relanzar, elige el tinte de acento Rose y comprueba que se recarga en Ajustes, abre y cierra el widget flotante de tráfico, el diálogo Acerca de y el menú de la bandeja, y comprueba que el widget se restaura en su posición guardada tras otro relanzamiento. Necesita una sesión de PowerShell elevada porque `CyberWall.exe` requiere Administrador; el perfil aislado deja intacto el perfil real de ProgramData.
+> **Prueba E2E de escritorio**: `scripts/Test-DesktopE2E.ps1` arranca la app real con un perfil aislado, recorre el onboarding, comprueba que el tema persiste tras relanzar, elige el tinte de acento Rose y comprueba que se recarga en Ajustes, abre y cierra el widget flotante de tráfico, el diálogo Acerca de y el menú de la bandeja, arrastra el widget y comprueba que se restaura en la posición arrastrada tras otro relanzamiento. Necesita una sesión de PowerShell elevada porque `CyberWall.exe` requiere Administrador; el perfil aislado deja intacto el perfil real de ProgramData.
 
 > **Configuración de firma**: el alta en SignPath, las configuraciones de artefactos y los pasos del flujo de trabajo para mantenedores están documentados en [`.github/SIGNING.md`](.github/SIGNING.md). Consulta también la [política de firma de código](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy-es).
 

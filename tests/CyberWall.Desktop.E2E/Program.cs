@@ -23,8 +23,9 @@ namespace CyberWall.Desktop.E2E;
 /// same profile to prove the theme is restored and onboarding does not appear again.
 /// On the second launch it also picks a non-default accent tint in Settings and
 /// opens and closes the About dialog, the tray context menu and the floating traffic
-/// widget, leaving the widget open so a third launch proves the accent tint is
-/// restored and the widget comes back visible at its saved position.
+/// widget, drags the widget away from its first spot and leaves it open so a third
+/// launch proves the accent tint is restored and the widget comes back visible at
+/// the dragged position.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -43,6 +44,10 @@ internal static class Program
     private const string TrayMenuTitle = "CyberWall Menu";
     private const string ToggleWidgetName = "Network widget...";
     private const string CloseWidgetName = "Close widget";
+    private const uint MouseEventLeftDown = 0x0002;
+    private const uint MouseEventLeftUp = 0x0004;
+    private const int WidgetDragHorizontal = -160;
+    private const int WidgetDragVertical = -120;
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
@@ -63,6 +68,21 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out WindowRect rect);
+
+    [DllImport("user32.dll")]
+    private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
 
     private static int Main()
     {
@@ -87,7 +107,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint changed and restored across the next launch, About, tray menu and floating widget opened and closed, widget restored at its saved position after the next launch, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -182,6 +202,8 @@ internal static class Program
         // Relaunch over the same profile: the main window must come up without
         // onboarding and with the Light card selected in Settings, which can only
         // happen if Theme was read back from disk.
+        double initialWidgetLeft = 0;
+        double initialWidgetTop = 0;
         using (var second = Launch(exePath, profile))
         using (var automation2 = new UIA3Automation())
         {
@@ -216,12 +238,19 @@ internal static class Program
                     "AccentTint=rose", TimeSpan.FromSeconds(10));
 
                 OpenAndCloseTrafficWidget(automation2, second, ResolveMain, profile);
+                var initialWidget = WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetBoundsSaved").GetBoolean(),
+                    "TrafficWidgetBoundsSaved=true before the drag", TimeSpan.FromSeconds(10));
+                initialWidgetLeft = initialWidget.GetProperty("TrafficWidgetLeft").GetDouble();
+                initialWidgetTop = initialWidget.GetProperty("TrafficWidgetTop").GetDouble();
                 OpenAndCloseAbout(automation2, second, ResolveMain);
                 OpenAndCloseTrayMenu(automation2, second, profile);
 
-                // Leave the widget open while closing the app, so the next launch
-                // has to restore it automatically.
+                // Drag the widget away from its first spot, leave it open while
+                // closing the app, so the next launch has to restore it at the
+                // dragged position.
                 OpenTrafficWidget(automation2, second, ResolveMain, profile);
+                DragTrafficWidget(automation2, second.ProcessId, mainHandle);
                 Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(second, TimeSpan.FromSeconds(20));
@@ -242,6 +271,8 @@ internal static class Program
             "settings.json should store the widget position when the app closes with the widget open");
         var savedLeft = afterSecondExit.GetProperty("TrafficWidgetLeft").GetDouble();
         var savedTop = afterSecondExit.GetProperty("TrafficWidgetTop").GetDouble();
+        Assert(Math.Abs(savedLeft - initialWidgetLeft) >= 20 || Math.Abs(savedTop - initialWidgetTop) >= 20,
+            $"The dragged widget should persist a new position (initial {initialWidgetLeft},{initialWidgetTop}, saved {savedLeft},{savedTop}).");
 
         // Relaunch with the widget left open: it must come back visible at the
         // saved position, and closing it must persist false again.
@@ -277,6 +308,8 @@ internal static class Program
                 var restoredTop = restored.GetProperty("TrafficWidgetTop").GetDouble();
                 Assert(Math.Abs(restoredLeft - savedLeft) <= 2.0 && Math.Abs(restoredTop - savedTop) <= 2.0,
                     $"The restored widget should keep its saved position (saved {savedLeft},{savedTop}, restored {restoredLeft},{restoredTop}).");
+                Assert(Math.Abs(restoredLeft - initialWidgetLeft) >= 20 || Math.Abs(restoredTop - initialWidgetTop) >= 20,
+                    $"The restored widget should keep the dragged position, not its initial one (initial {initialWidgetLeft},{initialWidgetTop}, restored {restoredLeft},{restoredTop}).");
 
                 // The accent tint picked on the previous launch must be selected
                 // in Settings, which can only happen if it was read back from disk.
@@ -334,6 +367,83 @@ internal static class Program
         WaitForSettings(profile,
             root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "TrafficWidgetVisible=true", TimeSpan.FromSeconds(10));
+    }
+
+    private static void DragTrafficWidget(UIA3Automation automation, int processId, IntPtr mainHandle)
+    {
+        var widgetHandle = WaitForWidgetWindowHandle(automation, processId, mainHandle,
+            TimeSpan.FromSeconds(10));
+        Assert(GetWindowRect(widgetHandle, out var before),
+            "Could not read the floating widget window bounds.");
+        var startX = before.Left + 40;
+        var startY = before.Top + 28;
+        SetForegroundWindow(widgetHandle);
+        Thread.Sleep(250);
+        Assert(SetCursorPos(startX, startY),
+            "Could not move the cursor over the floating traffic widget.");
+        mouse_event(MouseEventLeftDown, 0, 0, 0, UIntPtr.Zero);
+        Thread.Sleep(150);
+
+        const int steps = 10;
+        for (var step = 1; step <= steps; step++)
+        {
+            Assert(SetCursorPos(
+                    startX + WidgetDragHorizontal * step / steps,
+                    startY + WidgetDragVertical * step / steps),
+                "Could not move the cursor while dragging the floating traffic widget.");
+            Thread.Sleep(25);
+        }
+        mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
+
+        var expectedLeft = before.Left + WidgetDragHorizontal;
+        var expectedTop = before.Top + WidgetDragVertical;
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        WindowRect after = default;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (GetWindowRect(widgetHandle, out after) &&
+                Math.Abs(after.Left - expectedLeft) <= 12 &&
+                Math.Abs(after.Top - expectedTop) <= 12)
+            {
+                Console.WriteLine(
+                    $"Moved: floating traffic widget from {before.Left},{before.Top} to {after.Left},{after.Top}");
+                return;
+            }
+            Thread.Sleep(100);
+        }
+        throw new InvalidOperationException(
+            $"The floating widget did not follow the drag (expected {expectedLeft},{expectedTop}, got {after.Left},{after.Top}).");
+    }
+
+    private static IntPtr WaitForWidgetWindowHandle(UIA3Automation automation, int processId,
+        IntPtr mainHandle, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            foreach (var handle in VisibleWindowHandles(processId, MainTitle, exact: true))
+            {
+                if (handle == mainHandle)
+                    continue;
+                try
+                {
+                    var root = automation.FromHandle(handle);
+                    if (root is null)
+                        continue;
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(CloseWidgetName)))
+                    {
+                        if (match.ControlType == ControlType.Button)
+                            return handle;
+                    }
+                }
+                catch (Exception)
+                {
+                    // The window may still be settling.
+                }
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException("The floating widget window did not appear.");
     }
 
     private static void OpenAndCloseTrafficWidget(UIA3Automation automation, Application app,
