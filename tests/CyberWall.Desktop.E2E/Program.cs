@@ -25,7 +25,8 @@ namespace CyberWall.Desktop.E2E;
 /// opens and closes the About dialog, the tray context menu and the floating traffic
 /// widget, drags the widget away from its first spot and leaves it open so a third
 /// launch proves the accent tint is restored and the widget comes back visible at
-/// the dragged position.
+/// the dragged position. On that third launch it switches the interface language
+/// to Spanish and proves a fourth launch restores the translated UI and setting.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -44,6 +45,12 @@ internal static class Program
     private const string TrayMenuTitle = "CyberWall Menu";
     private const string ToggleWidgetName = "Network widget...";
     private const string CloseWidgetName = "Close widget";
+    private const string SpanishNativeName = "Español";
+    private const string SpanishCloseApplicationName = "Cerrar aplicación";
+    private const string SpanishSettingsButtonName = "Configuración";
+    private const string SpanishSettingsTitle = "Ajustes";
+    private const string SpanishLanguageLabel = "Idioma de la interfaz";
+    private const string SpanishRoseName = "Rosa";
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
     private const int WidgetDragHorizontal = -160;
@@ -107,7 +114,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint and dragged widget position changed and restored across the next launch, interface language changed to Spanish and restored after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -320,7 +327,22 @@ internal static class Program
                 WaitForSelected(automation3, ResolveMain, "Rose", TimeSpan.FromSeconds(10));
                 Console.WriteLine("Restored: accent tint Rose");
 
-                Click(WaitForElement(automation3, ResolveMain, CloseApplicationName,
+                // Switch the interface language from the Settings picker and prove
+                // the UI translates immediately while the choice reaches disk.
+                SelectComboBoxItem(automation3, third.ProcessId, ResolveMain,
+                    "Interface language", SpanishNativeName);
+                WaitForSettings(profile,
+                    root => root.GetProperty("Language").GetString() == "es",
+                    "Language=es", TimeSpan.FromSeconds(10));
+                WaitForElement(automation3, ResolveMain, SpanishCloseApplicationName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                WaitForElement(automation3, ResolveMain, SpanishSettingsButtonName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                WaitForElement(automation3, ResolveMain, SpanishSettingsTitle,
+                    TimeSpan.FromSeconds(10), ControlType.Text);
+                Console.WriteLine("Changed: interface language to Español");
+
+                Click(WaitForElement(automation3, ResolveMain, SpanishCloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(third, TimeSpan.FromSeconds(20));
             }
@@ -331,10 +353,48 @@ internal static class Program
             }
         }
 
+        // Relaunch once more: the Spanish UI and Language=es must come back from
+        // disk, while the accent tint picked earlier remains selected.
+        using (var fourth = Launch(exePath, profile))
+        using (var automation4 = new UIA3Automation())
+        {
+            try
+            {
+                var mainHandle = WaitForMainWindowHandle(automation4, fourth,
+                    TimeSpan.FromMilliseconds(StartupTimeoutMs), SpanishCloseApplicationName);
+                Console.WriteLine("Opened: " + ReadWindowTitle(mainHandle));
+                AutomationElement? ResolveMain() => WindowByHandle(automation4, mainHandle);
+
+                WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
+                    TimeSpan.FromSeconds(15), ControlType.Button);
+                Click(WaitForElement(automation4, ResolveMain, SpanishSettingsButtonName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForElement(automation4, ResolveMain, SpanishSettingsTitle,
+                    TimeSpan.FromSeconds(20), ControlType.Text);
+                WaitForElement(automation4, ResolveMain, SpanishLanguageLabel,
+                    TimeSpan.FromSeconds(10), ControlType.Text);
+                WaitForSelected(automation4, ResolveMain, SpanishRoseName, TimeSpan.FromSeconds(10));
+                Assert(ReadSettings(profile).GetProperty("Language").GetString() == "es",
+                    "settings.json should still report Language=es after the relaunch");
+                Console.WriteLine("Restored: interface language Español");
+
+                Click(WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForExit(fourth, TimeSpan.FromSeconds(20));
+            }
+            finally
+            {
+                if (!fourth.HasExited)
+                    fourth.Kill();
+            }
+        }
+
         Assert(ReadSettings(profile).GetProperty("TrafficWidgetVisible").GetBoolean() == false,
             "settings.json should keep TrafficWidgetVisible=false after closing the restored widget");
         Assert(ReadSettings(profile).GetProperty("AccentTint").GetString() == "rose",
             "settings.json should keep AccentTint=rose after the final launch");
+        Assert(ReadSettings(profile).GetProperty("Language").GetString() == "es",
+            "settings.json should keep Language=es after the final launch");
     }
 
     private static Application Launch(string exePath, string profile)
@@ -444,6 +504,23 @@ internal static class Program
             Thread.Sleep(200);
         }
         throw new TimeoutException("The floating widget window did not appear.");
+    }
+
+    private static void SelectComboBoxItem(UIA3Automation automation, int processId,
+        Func<AutomationElement?> resolveMain, string comboName, string itemName)
+    {
+        var combo = WaitForElement(automation, resolveMain, comboName,
+            TimeSpan.FromSeconds(10), ControlType.ComboBox);
+        if (combo.Patterns.ExpandCollapse.PatternOrDefault is not { } expand)
+            throw new InvalidOperationException($"ComboBox '{comboName}' does not support ExpandCollapse.");
+        expand.Expand();
+
+        var item = WaitForElementInProcessWindows(automation, processId, itemName,
+            TimeSpan.FromSeconds(10), ControlType.ListItem);
+        if (item.Patterns.SelectionItem.PatternOrDefault is { } selection)
+            selection.Select();
+        else
+            Click(item);
     }
 
     private static void OpenAndCloseTrafficWidget(UIA3Automation automation, Application app,
@@ -744,7 +821,8 @@ internal static class Program
     /// Waits for the main window by looking for its close button, because the widget
     /// shares the same "CyberWall" caption and can sit above it in Z-order.
     /// </summary>
-    private static IntPtr WaitForMainWindowHandle(UIA3Automation automation, Application app, TimeSpan timeout)
+    private static IntPtr WaitForMainWindowHandle(UIA3Automation automation, Application app, TimeSpan timeout,
+        string closeName = CloseApplicationName)
     {
         var deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline)
@@ -759,7 +837,7 @@ internal static class Program
                     var root = automation.FromHandle(handle);
                     if (root is null)
                         continue;
-                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(CloseApplicationName)))
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(closeName)))
                     {
                         try
                         {
