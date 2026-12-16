@@ -357,7 +357,7 @@ public partial class MainWindow : Window
             RefreshUiVisibilityFlags();
             if (!_layoutRestored)
             {
-                WindowLayoutPersistence.Restore(this, App.Settings);
+                WindowLayoutPersistence.Restore(this, App.Settings, UpdateMaximizeButtonIcon);
                 _layoutRestored = true;
             }
             UpdateFirewallTelemetry();
@@ -407,7 +407,7 @@ public partial class MainWindow : Window
 
         if (!_layoutRestored)
         {
-            WindowLayoutPersistence.Restore(this, App.Settings);
+            WindowLayoutPersistence.Restore(this, App.Settings, UpdateMaximizeButtonIcon);
             _layoutRestored = true;
         }
     }

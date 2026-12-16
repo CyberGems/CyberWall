@@ -8,11 +8,12 @@ namespace CyberWall.UI.Services;
 
 internal static class WindowLayoutPersistence
 {
-    public static void Restore(Window window, AppSettings settings)
+    public static void Restore(Window window, AppSettings settings, Action? onRestored = null)
     {
         if (!settings.MainWindowBoundsSaved)
         {
             CenterOnCurrentMonitor(window, Rect.Empty);
+            onRestored?.Invoke();
             return;
         }
 
@@ -46,7 +47,12 @@ internal static class WindowLayoutPersistence
                 {
                     if (window.IsVisible)
                         WorkAreaMaximize.Fill(window);
+                    onRestored?.Invoke();
                 }));
+            }
+            else
+            {
+                onRestored?.Invoke();
             }
         }
         catch
