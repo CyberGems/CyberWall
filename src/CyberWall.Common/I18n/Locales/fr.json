@@ -647,12 +647,13 @@
   "ThemeGray": "Gris",
   "ThemeLight": "Clair",
   "AccentTintLabel": "Teinte d'accent",
-  "AccentTintDesc": "Choisit la couleur utilisée pour les surbrillances et les accents.",
+  "AccentTintDesc": "Choisit la couleur utilisée pour les surbrillances et les accents. Choisissez Argent pour un gris pur.",
   "cyan": "Cyan",
   "teal": "Bleu-vert",
   "blue": "Bleu",
   "violet": "Violet",
   "green": "Vert",
   "amber": "Ambre",
-  "rose": "Rose"
+  "rose": "Rose",
+  "silver": "Argent"
 }
