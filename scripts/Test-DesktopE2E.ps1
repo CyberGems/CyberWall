@@ -12,8 +12,9 @@
 # at the dragged position, checks the restored graph and session menu preferences,
 # maximizes the main window over the work area, switches the widget always-on-top
 # pin off, enables widget compact mode from its More options menu and verifies the
-# graph and session entries are disabled, then switches the interface language to
-# Spanish and proves a fourth launch restores the Spanish UI, setting, maximized
+# graph and session entries are disabled, double-clicks the widget to toggle compact
+# mode off and on, then switches the interface language to Spanish and proves a
+# fourth launch restores the Spanish UI, setting, maximized
 # window over the work area, always-on-top pin state and compact mode check with
 # graph and session entries disabled, restores the normal bounds when unmaximized
 # and shows the floating widget, tray menu and About dialog in Spanish. The isolated
