@@ -91,8 +91,8 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>
-    /// Keeps the tray icon and its tooltip in sync with the protection state, so the
-    /// user can tell at a glance that the firewall is still filtering traffic.
+    /// Keeps the tray icon, its tooltip and the taskbar overlay in sync with the protection
+    /// state, so the user can tell at a glance that the firewall is still filtering traffic.
     /// </summary>
     public void UpdateState()
     {
@@ -103,6 +103,7 @@ public sealed class TrayService : IDisposable
                 ? AppIconHelper.CreateLimitedShieldIcon(32)
                 : AppIconHelper.CreateShieldIcon(32, muted: state is ProtectionState.Disabled or ProtectionState.Enabling);
             _icon.Text = Common.TrayTooltipText.Format(ResolveTooltip(state));
+            _win.UpdateTaskbarOverlay(state);
             _activeMenu?.RefreshProtectionState();
         }
         catch { }

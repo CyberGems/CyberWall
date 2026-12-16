@@ -170,6 +170,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, string> _lastRemoteByApp = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<string>> _recentCountriesByApp = new(StringComparer.OrdinalIgnoreCase);
     private TrayService? _tray;
+    private System.Windows.Shell.TaskbarItemInfo? _taskbarInfo;
     private Dialogs.TrayPinTipWindow? _trayPinTipWindow;
     private DispatcherTimer? _trayPinTipTimer;
     private Dialogs.OnboardingWindow? _onboardingWindow;
@@ -1840,6 +1841,42 @@ public partial class MainWindow : Window
 
     internal ProtectionState CurrentProtectionState => ProtectionStateResolver.Resolve(
         _isEnabling, _svc.OwnedByAnotherHost, _svc.IsMasterOn, _svc.Wfp.IsRealBlock);
+
+    /// <summary>
+    /// Brush key for the taskbar overlay, or null when the overlay stays hidden.
+    /// Healthy protection, owned here or by the service, keeps the plain app icon;
+    /// every other state paints its badge.
+    /// </summary>
+    internal static string? TaskbarOverlayBrushKey(ProtectionState state) =>
+        state is ProtectionState.Active or ProtectionState.ServiceManaged
+            ? null
+            : ProtectionStatusView.BrushKeyFor(state);
+
+    /// <summary>
+    /// Paints the protection state on the taskbar button. Windows shows an overlay there, so
+    /// a minimized window still reports whether the firewall is enforcing the policy. The
+    /// overlay is cleared while protection is healthy to keep the plain app icon.
+    /// </summary>
+    internal void UpdateTaskbarOverlay(ProtectionState state)
+    {
+        try
+        {
+            var brushKey = TaskbarOverlayBrushKey(state);
+            if (brushKey is null)
+            {
+                if (_taskbarInfo != null) _taskbarInfo.Overlay = null;
+                return;
+            }
+
+            if (_taskbarInfo == null)
+            {
+                _taskbarInfo = new System.Windows.Shell.TaskbarItemInfo();
+                TaskbarItemInfo = _taskbarInfo;
+            }
+            _taskbarInfo.Overlay = AppIconHelper.CreateStateBadgeImageSource(brushKey);
+        }
+        catch { }
+    }
 
     private void UpdateStatus()
     {

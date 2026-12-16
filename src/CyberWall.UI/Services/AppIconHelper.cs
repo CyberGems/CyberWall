@@ -56,6 +56,42 @@ public static class AppIconHelper
         finally { DestroyIcon(handle); }
     }
 
+    /// <summary>
+    /// Taskbar overlay badge: a small disc painted with the same brush the status panel
+    /// uses for the protection state. Windows draws it over the bottom-right corner of the
+    /// taskbar button, so the canvas stays transparent outside the disc and the thin ring
+    /// keeps it legible on both light and dark taskbars.
+    /// </summary>
+    public static WpfImageSource CreateStateBadgeImageSource(string brushKey, int size = 32)
+    {
+        var fallback = (System.Windows.Media.Color)System.Windows.Media.ColorConverter
+            .ConvertFromString(ThemeManager.ActivePalette.Accent)!;
+        var fill = System.Windows.Application.Current?.TryFindResource(brushKey)
+            is System.Windows.Media.SolidColorBrush brush
+                ? brush.Color
+                : fallback;
+        var ink = (System.Windows.Media.Color)System.Windows.Media.ColorConverter
+            .ConvertFromString(ThemeManager.ActivePalette.Bg)!;
+
+        var visual = new System.Windows.Media.DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            var center = size / 2.0;
+            var radius = size * 0.40;
+            var ring = new System.Windows.Media.Pen(
+                new System.Windows.Media.SolidColorBrush(ink),
+                Math.Max(1, size / 16.0));
+            context.DrawEllipse(new System.Windows.Media.SolidColorBrush(fill), ring,
+                new System.Windows.Point(center, center), radius, radius);
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(size, size, 96, 96,
+            System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool DestroyIcon(IntPtr hIcon);
 
