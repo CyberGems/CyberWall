@@ -27,10 +27,12 @@ namespace CyberWall.Desktop.E2E;
 /// first spot and leaves it open so a third launch proves the accent tint and the
 /// main window position and size are restored and the widget comes back visible at
 /// the dragged position. On that third launch it fills the work area with the
-/// custom maximize action, turns off the widget always-on-top pin and switches the
-/// interface language to Spanish; a fourth launch proves the translated UI and
-/// setting, the Spanish floating widget labels, tray menu and About dialog, the
-/// restored maximized window and the restored always-on-top pin state.
+/// custom maximize action, turns off the widget always-on-top pin, turns on the
+/// widget compact mode from its More options menu and switches the interface
+/// language to Spanish; a fourth launch proves the translated UI and setting, the
+/// Spanish floating widget labels, tray menu and About dialog, the restored
+/// maximized window, always-on-top pin state and compact mode preference checked
+/// in the widget menu.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -67,6 +69,9 @@ internal static class Program
     private const string SpanishAboutUpdatesLabel = "Actualizaciones y Mantenimiento";
     private const string PinWidgetName = "Always on top";
     private const string SpanishPinWidgetName = "Siempre encima";
+    private const string MoreOptionsName = "More options";
+    private const string CompactModeMenuItemName = "Compact mode";
+    private const string SpanishCompactModeName = "Modo compacto";
     private const string MaximizeWindowName = "Maximize";
     private const string RestoreWindowName = "Restore";
     private const string SpanishRestoreWindowName = "Restaurar";
@@ -157,7 +162,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position and widget always-on-top preference changed and restored across the next launches, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget compact mode and widget always-on-top preference changed and restored across the next launches, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -394,6 +399,23 @@ internal static class Program
                     "TrafficWidgetAlwaysOnTop=false", TimeSpan.FromSeconds(10));
                 Console.WriteLine("Changed: floating traffic widget always-on-top off");
 
+                // Turn on compact mode from the widget's own More options menu and
+                // prove it reaches disk, so the fourth launch must restore it.
+                AutomationElement? ResolveWidget() => WindowByHandle(automation3, widgetHandle);
+                Click(WaitForElement(automation3, ResolveWidget, MoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                var compactItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    CompactModeMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(compactItem, false, "Widget compact mode 'Compact mode'",
+                    TimeSpan.FromSeconds(5));
+                Click(compactItem);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean(),
+                    "TrafficWidgetCompactMode=true", TimeSpan.FromSeconds(10));
+                WaitForElementGoneInProcessWindows(automation3, third.ProcessId,
+                    CompactModeMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
+                Console.WriteLine("Changed: floating traffic widget compact mode on");
+
                 Click(closeWidget);
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetVisible").GetBoolean() == false,
@@ -443,6 +465,8 @@ internal static class Program
         }
 
         var afterThirdExit = ReadSettings(profile);
+        Assert(afterThirdExit.GetProperty("TrafficWidgetCompactMode").GetBoolean(),
+            "settings.json should store TrafficWidgetCompactMode=true when compact mode was enabled");
         Assert(afterThirdExit.GetProperty("MainWindowMaximized").GetBoolean(),
             "settings.json should store MainWindowMaximized=true when the app closes filled");
         Assert(Math.Abs(afterThirdExit.GetProperty("MainWindowLeft").GetDouble() - savedMainLeft) <= 2 &&
@@ -507,6 +531,26 @@ internal static class Program
                 Assert(ReadSettings(profile).GetProperty("TrafficWidgetAlwaysOnTop").GetBoolean() == false,
                     "settings.json should still report TrafficWidgetAlwaysOnTop=false after the relaunch");
                 Console.WriteLine("Restored: floating traffic widget in Spanish with always-on-top off");
+
+                // Compact mode enabled on the previous launch must be checked in the
+                // widget menu again, which only happens when it was read from disk.
+                Assert(ReadSettings(profile).GetProperty("TrafficWidgetCompactMode").GetBoolean(),
+                    "settings.json should still report TrafficWidgetCompactMode=true after the relaunch");
+                var spanishWidgetHandle = WaitForWidgetWindowHandle(automation4, fourth.ProcessId,
+                    mainHandle, TimeSpan.FromSeconds(10), SpanishCloseWidgetName);
+                AutomationElement? ResolveWidget() => WindowByHandle(automation4, spanishWidgetHandle);
+                Click(WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                var spanishCompact = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
+                    SpanishCompactModeName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                WaitForToggleState(spanishCompact, true, "Widget compact mode 'Modo compacto'",
+                    TimeSpan.FromSeconds(10));
+                Console.WriteLine("Restored: floating traffic widget compact mode on");
+                Click(WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForElementGoneInProcessWindows(automation4, fourth.ProcessId,
+                    SpanishCompactModeName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
+
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetVisible").GetBoolean(),
                     "TrafficWidgetVisible=true in the final launch", TimeSpan.FromSeconds(10));
@@ -549,6 +593,8 @@ internal static class Program
             "settings.json should keep Language=es after the final launch");
         Assert(ReadSettings(profile).GetProperty("TrafficWidgetAlwaysOnTop").GetBoolean() == false,
             "settings.json should keep TrafficWidgetAlwaysOnTop=false after the final launch");
+        Assert(ReadSettings(profile).GetProperty("TrafficWidgetCompactMode").GetBoolean(),
+            "settings.json should keep TrafficWidgetCompactMode=true after the final launch");
     }
 
     private static Application Launch(string exePath, string profile)
@@ -748,7 +794,7 @@ internal static class Program
     }
 
     private static IntPtr WaitForWidgetWindowHandle(UIA3Automation automation, int processId,
-        IntPtr mainHandle, TimeSpan timeout)
+        IntPtr mainHandle, TimeSpan timeout, string closeButtonName = CloseWidgetName)
     {
         var deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline)
@@ -762,7 +808,7 @@ internal static class Program
                     var root = automation.FromHandle(handle);
                     if (root is null)
                         continue;
-                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(CloseWidgetName)))
+                    foreach (var match in root.FindAllDescendants(cf => cf.ByName(closeButtonName)))
                     {
                         if (match.ControlType == ControlType.Button)
                             return handle;
@@ -1324,6 +1370,53 @@ internal static class Program
             Thread.Sleep(300);
         }
         throw new TimeoutException($"No window of process {processId} exposes '{name}'.");
+    }
+
+    private static void WaitForElementGoneInProcessWindows(UIA3Automation automation,
+        int processId, string name, ControlType? controlType, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            var found = false;
+            foreach (var window in automation.GetDesktop().FindAllChildren())
+            {
+                try
+                {
+                    var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                    _ = GetWindowThreadProcessId(handle, out var owner);
+                    if (owner != (uint)processId)
+                        continue;
+                    if (handle != IntPtr.Zero && !IsWindowVisible(handle))
+                        continue;
+                    foreach (var match in window.FindAllDescendants(cf => cf.ByName(name)))
+                    {
+                        try
+                        {
+                            if (controlType is null || match.ControlType == controlType.Value)
+                            {
+                                found = true;
+                                break;
+                            }
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element is rebuilt on the next pass.
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // A window that closed mid-enumeration is simply skipped.
+                }
+                if (found)
+                    break;
+            }
+            if (!found)
+                return;
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException($"Process {processId} still exposes '{name}'.");
     }
 
     private static void WaitForSelected(UIA3Automation automation, Func<AutomationElement?> resolve,
