@@ -20,6 +20,9 @@ public partial class App : System.Windows.Application
     public static AppSettings Settings { get; private set; } = null!;
 
     private static Mutex? _singleInstanceMutex;
+#if DEBUG
+    private TestCommandWatcher? _testCommands;
+#endif
     private static string MutexName => CyberWall.Common.AppDataPaths.UsesTestProfile
         ? @"Local\CyberWall_SingleInstance_Mutex_Test"
         : @"Global\CyberWall_SingleInstance_Mutex";
@@ -113,6 +116,14 @@ public partial class App : System.Windows.Application
 
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
+
+#if DEBUG
+        _testCommands = TestCommandWatcher.TryStart(command =>
+        {
+            if (command.Equals("open-tray-menu", StringComparison.OrdinalIgnoreCase))
+                mainWindow.OpenTrayMenuForTest();
+        });
+#endif
 
         if (isStartingMinimized)
         {
@@ -229,6 +240,10 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         RenderStabilityManager.Instance.Detach();
+#if DEBUG
+        _testCommands?.Dispose();
+        _testCommands = null;
+#endif
         try
         {
             _singleInstanceMutex?.ReleaseMutex();

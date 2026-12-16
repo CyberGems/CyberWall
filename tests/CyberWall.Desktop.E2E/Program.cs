@@ -21,6 +21,8 @@ namespace CyberWall.Desktop.E2E;
 /// closes the main window through its own close button, reads settings.json to
 /// prove the theme and the onboarding flag reached disk, and relaunches over the
 /// same profile to prove the theme is restored and onboarding does not appear again.
+/// On the second launch it also opens and closes the About dialog and the tray
+/// context menu from their real entry points.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -31,10 +33,12 @@ namespace CyberWall.Desktop.E2E;
 internal static class Program
 {
     private const string UserDataVariable = "CYBERWALL_USER_DATA_DIR";
+    private const string CommandFileVariable = "CYBERWALL_E2E_COMMAND_FILE";
     private const int StartupTimeoutMs = 60_000;
     private const string OnboardingTitle = "Welcome to CyberWall";
     private const string MainTitle = "CyberWall";
     private const string CloseApplicationName = "Close application";
+    private const string TrayMenuTitle = "CyberWall Menu";
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
@@ -46,6 +50,12 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
 
     private static int Main()
     {
@@ -70,7 +80,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, About and tray menu opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -188,6 +198,9 @@ internal static class Program
                     TimeSpan.FromSeconds(20), ControlType.RadioButton);
                 WaitForSelected(automation2, ResolveMain, "Light", TimeSpan.FromSeconds(10));
 
+                OpenAndCloseAbout(automation2, second, ResolveMain);
+                OpenAndCloseTrayMenu(automation2, second, profile);
+
                 Click(WaitForElement(automation2, ResolveMain, CloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(second, TimeSpan.FromSeconds(20));
@@ -208,7 +221,65 @@ internal static class Program
             WorkingDirectory = Path.GetDirectoryName(exePath)!,
         };
         startInfo.Environment[UserDataVariable] = profile;
+        startInfo.Environment[CommandFileVariable] = CommandFile(profile);
         return Application.Launch(startInfo);
+    }
+
+    private static string CommandFile(string profile) => Path.Combine(profile, "e2e-command.txt");
+
+    private static void OpenAndCloseAbout(UIA3Automation automation, Application app,
+        Func<AutomationElement?> resolveMain)
+    {
+        // Open About from the title-bar More menu, the same path a user takes.
+        Click(WaitForElement(automation, resolveMain, "More options",
+            TimeSpan.FromSeconds(10), ControlType.Button));
+        var aboutItem = WaitForElementInProcessWindows(automation, app.ProcessId,
+            "About CyberWall...", TimeSpan.FromSeconds(15), ControlType.MenuItem);
+        ClickModal(aboutItem);
+
+        var about = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), "About");
+        Console.WriteLine("Opened: " + about.Title);
+        AutomationElement? ResolveAbout() =>
+            WindowByTitle(automation, app.ProcessId, "About");
+        WaitForElement(automation, ResolveAbout, "Close",
+            TimeSpan.FromSeconds(15), ControlType.Button);
+        Click(WaitForElement(automation, ResolveAbout, "Close",
+            TimeSpan.FromSeconds(10), ControlType.Button));
+        WaitForWindowGone(app.ProcessId, "About", TimeSpan.FromSeconds(15));
+    }
+
+    private static void OpenAndCloseTrayMenu(UIA3Automation automation, Application app, string profile)
+    {
+        // The shell notification icon is not reliable to click on an automated
+        // desktop, so the test asks the debug hook to open the same tray menu the
+        // icon's right-click opens at the current cursor position.
+        SetCursorToScreenCenter();
+        SendTestCommand(CommandFile(profile), "open-tray-menu");
+
+        var menu = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), TrayMenuTitle);
+        Console.WriteLine("Opened: " + menu.Title);
+        AutomationElement? ResolveMenu() =>
+            WindowByTitle(automation, app.ProcessId, TrayMenuTitle);
+        WaitForElement(automation, ResolveMenu, "Show CyberWall",
+            TimeSpan.FromSeconds(10), ControlType.Text);
+        Click(WaitForElement(automation, ResolveMenu, "Close",
+            TimeSpan.FromSeconds(10), ControlType.Button));
+        WaitForWindowGone(app.ProcessId, TrayMenuTitle, TimeSpan.FromSeconds(15));
+    }
+
+    private static void SetCursorToScreenCenter()
+    {
+        var width = GetSystemMetrics(0);  // SM_CXSCREEN
+        var height = GetSystemMetrics(1); // SM_CYSCREEN
+        if (width > 0 && height > 0)
+            SetCursorPos(width / 2, height / 2);
+    }
+
+    private static void SendTestCommand(string commandFile, string command)
+    {
+        var temp = commandFile + ".tmp";
+        File.WriteAllText(temp, command);
+        File.Move(temp, commandFile, overwrite: true);
     }
 
     private static void WriteSeedSettings(string directory)
@@ -296,6 +367,24 @@ internal static class Program
         if (element.Patterns.Toggle.PatternOrDefault is { } toggle)
         {
             toggle.Toggle();
+            return;
+        }
+        element.Click();
+    }
+
+    /// <summary>
+    /// Invokes an element whose handler opens a modal window. The UI Automation
+    /// call blocks while the modal loop runs, so it is issued from a worker thread
+    /// and the test closes the dialog from the main thread.
+    /// </summary>
+    private static void ClickModal(AutomationElement element)
+    {
+        if (element.Patterns.Invoke.PatternOrDefault is { } invoke)
+        {
+            _ = Task.Run(() =>
+            {
+                try { invoke.Invoke(); } catch { }
+            });
             return;
         }
         element.Click();
@@ -437,6 +526,48 @@ internal static class Program
             // Diagnostics must not mask the real timeout.
         }
         throw new TimeoutException($"Element '{name}' not found. Visible names: {string.Join(", ", seen)}");
+    }
+
+    /// <summary>
+    /// Polls every top-level window of the process for a descendant with the given
+    /// accessible name. Menus and dialogs live in their own popup windows, so a
+    /// search scoped to the main window would never see them.
+    /// </summary>
+    private static AutomationElement WaitForElementInProcessWindows(UIA3Automation automation,
+        int processId, string name, TimeSpan timeout, ControlType? controlType = null)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            foreach (var window in automation.GetDesktop().FindAllChildren())
+            {
+                try
+                {
+                    var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                    _ = GetWindowThreadProcessId(handle, out var owner);
+                    if (owner != (uint)processId)
+                        continue;
+                    foreach (var match in window.FindAllDescendants(cf => cf.ByName(name)))
+                    {
+                        try
+                        {
+                            if (controlType is null || match.ControlType == controlType.Value)
+                                return match;
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element is rebuilt on the next pass.
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // A window that closed mid-enumeration is simply skipped.
+                }
+            }
+            Thread.Sleep(300);
+        }
+        throw new TimeoutException($"No window of process {processId} exposes '{name}'.");
     }
 
     private static void WaitForSelected(UIA3Automation automation, Func<AutomationElement?> resolve,

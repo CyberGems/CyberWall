@@ -242,6 +242,26 @@ if (!appDataPaths.includes('CYBERWALL_USER_DATA_DIR') ||
 }
 console.log('SMOKE PASS CyberWall isolated test profile guards');
 
+// The desktop E2E opens the tray menu through a debug-only command file hook.
+// The hook must stay out of release builds and only start for a test profile.
+const testWatcherSource = fs.readFileSync(path.resolve('src/CyberWall.UI/Services/TestCommandWatcher.cs'), 'utf8');
+const testAutomationSource = fs.readFileSync(path.resolve('src/CyberWall.UI/MainWindow.TestAutomation.cs'), 'utf8');
+const appSource = fs.readFileSync(path.resolve('src/CyberWall.UI/App.xaml.cs'), 'utf8');
+const appCommandIndex = appSource.indexOf('TestCommandWatcher.TryStart');
+const appDebugIndex = appSource.lastIndexOf('#if DEBUG', appCommandIndex);
+if (!testWatcherSource.includes('#if DEBUG') ||
+    !testWatcherSource.includes('CYBERWALL_E2E_COMMAND_FILE') ||
+    !testWatcherSource.includes('AppDataPaths.UsesTestProfile') ||
+    !testAutomationSource.includes('#if DEBUG') ||
+    !testAutomationSource.includes('OpenTrayMenuForTest') ||
+    !testAutomationSource.includes('ShowContextMenu') ||
+    appCommandIndex < 0 || appDebugIndex < 0 ||
+    !appSource.includes('open-tray-menu')) {
+  console.error('SMOKE FAIL CyberWall debug-only test command hook missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall debug-only test command hook');
+
 // Every shell entry point must open About without replacing the current view.
 const aboutShell = fs.readFileSync('src/CyberWall.UI/MainWindow.About.cs', 'utf8');
 const mainXaml = fs.readFileSync('src/CyberWall.UI/MainWindow.xaml', 'utf8');
