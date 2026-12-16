@@ -7,7 +7,7 @@ All notable changes to CyberWall are documented here.
 ### 🇺🇸 English
 
 - Show the protection state as a taskbar overlay badge that rebuilds on theme and accent changes and clears when protection is healthy. Limited protection now reaches both the tray and the floating traffic widget, with concise states and accessible details, and the branded tray icon stays when protection is off.
-- Enable accent tints on the Gray theme, add a Silver palette, keep the About dialog's brand mark cyan, read the theme-card caption from the active face and share one switch template across surfaces.
+- Enable accent tints on the Gray theme, add a Silver monochrome tint, keep the About dialog's brand mark cyan, read the theme-card caption from the active face and share one switch template across surfaces.
 - Replace the About tab with a compact modal dialog, keep update notices usable above it, name the active palette and remove the unreachable About switch.
 - Replace the unknown-country map with real land outlines, and match the notification badge to the selected accent color.
 - Align tray flyouts with the row that opened them, refresh the tray gallery shots and add Floating Traffic Widget showcase screenshots plus refreshed English and Spanish main screenshots.
@@ -20,7 +20,7 @@ All notable changes to CyberWall are documented here.
 ### 🇪🇸 Español
 
 - Muestra el estado de protección como un badge superpuesto en la barra de tareas que se reconstruye al cambiar tema o acento y desaparece cuando la protección está sana. La protección limitada llega ahora tanto a la bandeja como al widget flotante de tráfico, con estados concisos y detalles accesibles, y el icono de marca de la bandeja se conserva con la protección desactivada.
-- Activa los tintes de acento en el tema Gris, añade la paleta Silver, mantiene cian la marca del diálogo Acerca de, lee el título de la tarjeta de tema de la cara activa y comparte una sola plantilla de interruptor en todas las superficies.
+- Activa los tintes de acento en el tema Gris, añade el tinte monocromo Silver, mantiene cian la marca del diálogo Acerca de, lee el título de la tarjeta de tema de la cara activa y comparte una sola plantilla de interruptor en todas las superficies.
 - Sustituye la pestaña Acerca de por un diálogo modal compacto, mantiene los avisos de actualización utilizables por encima, nombra la paleta activa y elimina el interruptor inalcanzable de Acerca de.
 - Sustituye el mapa de países desconocidos por contornos terrestres reales y hace que el badge de notificaciones use el color de acento elegido.
 - Alinea los flyouts de la bandeja con la fila que los abre, actualiza las capturas de la galería, añade capturas del Widget flotante de tráfico y renueva las capturas principales en inglés y español.

@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds a taskbar protection badge, Silver palette and Gray accent tints, a compact About dialog and real land outlines, plus accessible control names, aligned tray flyouts, contrast fixes, installer corrections and refreshed screenshots.
+Adds a taskbar protection badge, a Silver monochrome tint and Gray accent tints, a compact About dialog and real land outlines, plus accessible control names, aligned tray flyouts, contrast fixes, installer corrections and refreshed screenshots.
 <!-- changelog-summary:end -->
 
 > **New to CyberWall?** A real-time Windows firewall for viewing per-app traffic and allowing or blocking connections with one click.
@@ -20,7 +20,7 @@ Adds a taskbar protection badge, Silver palette and Gray accent tints, a compact
 
 - Protection state now appears as a taskbar overlay badge that follows theme and accent changes, clears when healthy, and keeps the branded icon when protection is off.
 - Limited protection reaches the tray and the floating traffic widget, with concise states and accessible details.
-- Gray gains accent tints, a new Silver palette joins the theme cards, and the About dialog keeps its cyan brand mark.
+- Gray gains accent tints, a Silver monochrome tint is available, and the About dialog keeps its cyan brand mark.
 - About is now a compact modal dialog; update notices stay usable above it, and the old unreachable switch is gone.
 - The unknown-country map is replaced with real land outlines, and notification badges match the selected accent color.
 - Tray flyouts align with the row that opened them, and both READMEs gain refreshed main and floating widget screenshots.
@@ -34,7 +34,7 @@ Adds a taskbar protection badge, Silver palette and Gray accent tints, a compact
 
 ### 🚀 Novedades de esta versión
 
-Añade un badge de protección en la barra de tareas, paleta Silver y tintes de acento en Gris, un diálogo Acerca de compacto y mapas con contornos reales, además de nombres accesibles, flyouts alineados, correcciones de contraste, arreglos del instalador y capturas renovadas.
+Añade un badge de protección en la barra de tareas, el tinte monocromo Silver y tintes de acento en Gris, un diálogo Acerca de compacto y mapas con contornos reales, además de nombres accesibles, flyouts alineados, correcciones de contraste, arreglos del instalador y capturas renovadas.
 
 > **¿Nuevo en CyberWall?** Un firewall de Windows en tiempo real para ver el tráfico por aplicación y permitir o bloquear conexiones con un clic.
 
@@ -44,7 +44,7 @@ Añade un badge de protección en la barra de tareas, paleta Silver y tintes de 
 
 - El estado de protección aparece ahora como un badge superpuesto en la barra de tareas que sigue los cambios de tema y acento, desaparece cuando todo está sano y conserva el icono de marca con la protección desactivada.
 - La protección limitada llega a la bandeja y al widget flotante de tráfico, con estados concisos y detalles accesibles.
-- Gris gana tintes de acento, se añade la paleta Silver a las tarjetas de tema y el diálogo Acerca de mantiene su marca cian.
+- Gris gana tintes de acento, se añade el tinte monocromo Silver y el diálogo Acerca de mantiene su marca cian.
 - Acerca de es ahora un diálogo modal compacto; los avisos de actualización siguen siendo utilizables por encima y el interruptor inalcanzable ha desaparecido.
 - El mapa de países desconocidos se sustituye por contornos terrestres reales y los badges de notificaciones usan el color de acento elegido.
 - Los flyouts de la bandeja se alinean con la fila que los abre y ambos README incorporan capturas principales y del widget renovadas.
