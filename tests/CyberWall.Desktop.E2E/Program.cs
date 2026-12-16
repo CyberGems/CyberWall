@@ -30,12 +30,12 @@ namespace CyberWall.Desktop.E2E;
 /// On that third launch it checks the restored graph and session preferences, fills
 /// the work area with the custom maximize action, turns off the widget
 /// always-on-top pin, turns on the widget compact mode from its More options menu,
-/// verifies the graph and session entries are disabled while compact mode is active
-/// and switches the interface language to Spanish; a fourth launch proves the
-/// translated UI and setting, the Spanish floating widget labels, tray menu and
-/// About dialog, the restored maximized window, always-on-top pin state and compact
-/// mode preference checked in the widget menu with graph and session entries
-/// disabled.
+/// verifies the graph and session entries are disabled while compact mode is active,
+/// double-clicks the widget to switch compact mode off and back on and switches the
+/// interface language to Spanish; a fourth launch proves the translated UI and
+/// setting, the Spanish floating widget labels, tray menu and About dialog, the
+/// restored maximized window, always-on-top pin state and compact mode preference
+/// checked in the widget menu with graph and session entries disabled.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -169,7 +169,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget graph and session visibility preferences, widget compact mode and widget always-on-top preference changed and restored across the next launches, disabled widget graph and session entries in compact mode, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget graph and session visibility preferences, widget compact mode toggled from the menu and by double-click, widget always-on-top preference changed and restored across the next launches, disabled widget graph and session entries in compact mode, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -499,6 +499,18 @@ internal static class Program
                 WaitForElementGoneInProcessWindows(automation3, third.ProcessId,
                     CompactModeMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
 
+                // Double-clicking the widget body must toggle compact mode both
+                // ways and persist the last state just like the menu command.
+                DoubleClickWidgetBody(widgetHandle);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean() == false,
+                    "TrafficWidgetCompactMode=false after double-click", TimeSpan.FromSeconds(10));
+                DoubleClickWidgetBody(widgetHandle);
+                WaitForSettings(profile,
+                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean(),
+                    "TrafficWidgetCompactMode=true after double-click", TimeSpan.FromSeconds(10));
+                Console.WriteLine("Toggled: floating traffic widget compact mode off and on by double-click");
+
                 Click(closeWidget);
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetVisible").GetBoolean() == false,
@@ -737,6 +749,24 @@ internal static class Program
         AutomationElement? ResolveWidget() => WindowByHandle(automation, widgetHandle);
         WaitForElement(automation, ResolveWidget, moreOptionsName,
             TimeSpan.FromSeconds(10), ControlType.Button).Click();
+    }
+
+    private static void DoubleClickWidgetBody(IntPtr widgetHandle)
+    {
+        SetForegroundWindow(widgetHandle);
+        Thread.Sleep(250);
+        Assert(GetWindowRect(widgetHandle, out var rect), "Could not read the floating widget bounds.");
+        var dpi = GetDpiForWindow(widgetHandle);
+        var scale = dpi <= 0 ? 1.0 : dpi / 96.0;
+        var x = rect.Left + (int)Math.Round(80 * scale);
+        var y = rect.Top + (int)Math.Round(18 * scale);
+        SetCursorPos(x, y);
+        Thread.Sleep(120);
+        mouse_event(MouseEventLeftDown, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
+        Thread.Sleep(80);
+        mouse_event(MouseEventLeftDown, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
     }
 
     private static void WaitForWorkAreaFilled(IntPtr mainHandle, TimeSpan timeout)
