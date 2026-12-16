@@ -294,3 +294,17 @@ if (!mainWindow.includes('SetFirewallState(CurrentProtectionState') ||
   process.exit(1);
 }
 console.log('SMOKE PASS CyberWall limited protection propagation');
+
+// The taskbar overlay is the third surface that reports the same protection state.
+const protectionStatusSource = fs.readFileSync('src/CyberWall.UI/Controls/ProtectionStatusView.xaml.cs', 'utf8');
+const iconHelperSource = fs.readFileSync('src/CyberWall.UI/Services/AppIconHelper.cs', 'utf8');
+if (!protectionStatusSource.includes('BrushKeyFor') ||
+    !trayStateSource.includes('_win.UpdateTaskbarOverlay(state)') ||
+    !mainWindow.includes('TaskbarOverlayBrushKey') ||
+    !mainWindow.includes('_taskbarInfo.Overlay = null') ||
+    !mainWindow.includes('TaskbarItemInfo = _taskbarInfo') ||
+    !iconHelperSource.includes('CreateStateBadgeImageSource')) {
+  console.error('SMOKE FAIL CyberWall taskbar overlay wiring missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall taskbar overlay wiring');
