@@ -21,9 +21,10 @@ namespace CyberWall.Desktop.E2E;
 /// closes the main window through its own close button, reads settings.json to
 /// prove the theme and the onboarding flag reached disk, and relaunches over the
 /// same profile to prove the theme is restored and onboarding does not appear again.
-/// On the second launch it also opens and closes the About dialog, the tray
-/// context menu and the floating traffic widget, leaving the widget open so a
-/// third launch proves it is restored visible at its saved position.
+/// On the second launch it also picks a non-default accent tint in Settings and
+/// opens and closes the About dialog, the tray context menu and the floating traffic
+/// widget, leaving the widget open so a third launch proves the accent tint is
+/// restored and the widget comes back visible at its saved position.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -86,7 +87,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, About, tray menu and floating widget opened and closed, widget restored at its saved position after the next launch, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint changed and restored across the next launch, About, tray menu and floating widget opened and closed, widget restored at its saved position after the next launch, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -203,6 +204,17 @@ internal static class Program
                     TimeSpan.FromSeconds(20), ControlType.RadioButton);
                 WaitForSelected(automation2, ResolveMain, "Light", TimeSpan.FromSeconds(10));
 
+                // Pick a non-default accent tint in Settings and prove it reaches disk.
+                var rose = WaitForElement(automation2, ResolveMain, "Rose",
+                    TimeSpan.FromSeconds(10), ControlType.RadioButton);
+                var settingsRoot = ResolveMain()
+                    ?? throw new InvalidOperationException("The main window disappeared.");
+                ClickCard(settingsRoot, rose);
+                WaitForSelected(automation2, ResolveMain, "Rose", TimeSpan.FromSeconds(10));
+                WaitForSettings(profile,
+                    root => root.GetProperty("AccentTint").GetString() == "rose",
+                    "AccentTint=rose", TimeSpan.FromSeconds(10));
+
                 OpenAndCloseTrafficWidget(automation2, second, ResolveMain, profile);
                 OpenAndCloseAbout(automation2, second, ResolveMain);
                 OpenAndCloseTrayMenu(automation2, second, profile);
@@ -222,6 +234,8 @@ internal static class Program
         }
 
         var afterSecondExit = ReadSettings(profile);
+        Assert(afterSecondExit.GetProperty("AccentTint").GetString() == "rose",
+            "settings.json should store AccentTint=rose");
         Assert(afterSecondExit.GetProperty("TrafficWidgetVisible").GetBoolean(),
             "settings.json should keep TrafficWidgetVisible=true while the widget stays open");
         Assert(afterSecondExit.GetProperty("TrafficWidgetBoundsSaved").GetBoolean(),
@@ -264,6 +278,15 @@ internal static class Program
                 Assert(Math.Abs(restoredLeft - savedLeft) <= 2.0 && Math.Abs(restoredTop - savedTop) <= 2.0,
                     $"The restored widget should keep its saved position (saved {savedLeft},{savedTop}, restored {restoredLeft},{restoredTop}).");
 
+                // The accent tint picked on the previous launch must be selected
+                // in Settings, which can only happen if it was read back from disk.
+                Click(WaitForElement(automation3, ResolveMain, "Settings",
+                    TimeSpan.FromSeconds(10), ControlType.Button));
+                WaitForElement(automation3, ResolveMain, "Rose",
+                    TimeSpan.FromSeconds(20), ControlType.RadioButton);
+                WaitForSelected(automation3, ResolveMain, "Rose", TimeSpan.FromSeconds(10));
+                Console.WriteLine("Restored: accent tint Rose");
+
                 Click(WaitForElement(automation3, ResolveMain, CloseApplicationName,
                     TimeSpan.FromSeconds(10), ControlType.Button));
                 WaitForExit(third, TimeSpan.FromSeconds(20));
@@ -277,6 +300,8 @@ internal static class Program
 
         Assert(ReadSettings(profile).GetProperty("TrafficWidgetVisible").GetBoolean() == false,
             "settings.json should keep TrafficWidgetVisible=false after closing the restored widget");
+        Assert(ReadSettings(profile).GetProperty("AccentTint").GetString() == "rose",
+            "settings.json should keep AccentTint=rose after the final launch");
     }
 
     private static Application Launch(string exePath, string profile)
