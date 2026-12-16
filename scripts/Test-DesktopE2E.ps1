@@ -8,11 +8,11 @@
 # Settings, moves and resizes the main window, opens and closes the floating
 # traffic widget, the About dialog and the tray menu, drags the widget away from
 # its first spot, leaves it open and proves a third launch restores the main window
-# bounds and the widget at the dragged position, then switches the interface
-# language to Spanish and proves a fourth launch restores the Spanish UI and
-# setting and shows the floating widget, tray menu and About dialog in Spanish. The
-# isolated profile pauses the firewall and leaves the real ProgramData profile
-# untouched.
+# bounds and the widget at the dragged position, switches the widget always-on-top
+# pin off, then switches the interface language to Spanish and proves a fourth
+# launch restores the Spanish UI, setting and always-on-top pin state and shows the
+# floating widget, tray menu and About dialog in Spanish. The isolated profile
+# pauses the firewall and leaves the real ProgramData profile untouched.
 #
 # Run it from an elevated PowerShell session: CyberWall.exe requires Administrator.
 #
