@@ -260,7 +260,9 @@ internal static class Program
         Console.WriteLine("Opened: " + menu.Title);
         AutomationElement? ResolveMenu() =>
             WindowByTitle(automation, app.ProcessId, TrayMenuTitle);
-        WaitForElement(automation, ResolveMenu, "Show CyberWall",
+        // With the main window visible the tray row offers Hide CyberWall; it
+        // flips to Show CyberWall when the window is hidden.
+        WaitForElement(automation, ResolveMenu, "Hide CyberWall",
             TimeSpan.FromSeconds(10), ControlType.Text);
         Click(WaitForElement(automation, ResolveMenu, "Close",
             TimeSpan.FromSeconds(10), ControlType.Button));
