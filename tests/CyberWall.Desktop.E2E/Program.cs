@@ -369,6 +369,8 @@ internal static class Program
                     TimeSpan.FromSeconds(20), ControlType.Text);
                 WaitForElement(automation4, ResolveMain, SpanishLanguageLabel,
                     TimeSpan.FromSeconds(10), ControlType.Text);
+                WaitForComboBoxSelection(automation4, ResolveMain, SpanishLanguageLabel,
+                    SpanishNativeName, TimeSpan.FromSeconds(10));
                 WaitForSelected(automation4, ResolveMain, SpanishRoseName, TimeSpan.FromSeconds(10));
                 Assert(ReadSettings(profile).GetProperty("Language").GetString() == "es",
                     "settings.json should still report Language=es after the relaunch");
@@ -500,6 +502,32 @@ internal static class Program
             Thread.Sleep(200);
         }
         throw new TimeoutException("The floating widget window did not appear.");
+    }
+
+    private static void WaitForComboBoxSelection(UIA3Automation automation,
+        Func<AutomationElement?> resolveMain, string comboName, string expectedItem, TimeSpan timeout)
+    {
+        var combo = WaitForElement(automation, resolveMain, comboName,
+            TimeSpan.FromSeconds(10), ControlType.ComboBox);
+        var box = combo.AsComboBox();
+        var deadline = DateTime.UtcNow + timeout;
+        string? selected = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                selected = box.SelectedItem?.Name;
+                if (string.Equals(selected, expectedItem, StringComparison.Ordinal))
+                    return;
+            }
+            catch (COMException)
+            {
+                // Re-query on the next pass while the picker settles.
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException(
+            $"ComboBox '{comboName}' should select '{expectedItem}' but selects '{selected ?? "<none>"}'.");
     }
 
     private static void SelectLanguage(UIA3Automation automation, int processId,
