@@ -539,15 +539,19 @@ internal static class Program
                 var spanishWidgetHandle = WaitForWidgetWindowHandle(automation4, fourth.ProcessId,
                     mainHandle, TimeSpan.FromSeconds(10), SpanishCloseWidgetName);
                 AutomationElement? ResolveWidget() => WindowByHandle(automation4, spanishWidgetHandle);
-                Click(WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
-                    TimeSpan.FromSeconds(10), ControlType.Button));
+                SetForegroundWindow(spanishWidgetHandle);
+                Thread.Sleep(250);
+                var spanishMore = WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                spanishMore.Click();
                 var spanishCompact = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
                     SpanishCompactModeName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
                 WaitForToggleState(spanishCompact, true, "Widget compact mode 'Modo compacto'",
                     TimeSpan.FromSeconds(10));
                 Console.WriteLine("Restored: floating traffic widget compact mode on");
-                Click(WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
-                    TimeSpan.FromSeconds(10), ControlType.Button));
+                spanishMore = WaitForElement(automation4, ResolveWidget, SpanishMoreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                spanishMore.Click();
                 WaitForElementGoneInProcessWindows(automation4, fourth.ProcessId,
                     SpanishCompactModeName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
 
