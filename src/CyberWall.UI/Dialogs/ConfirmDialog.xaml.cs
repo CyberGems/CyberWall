@@ -17,9 +17,17 @@ public enum ConfirmIconType
     Info
 }
 
-public partial class ConfirmDialog : Window
+public partial class ConfirmDialog : Window, IModalAttentionWindow
 {
     private static readonly PathToIconConverter IconConv = new();
+    private DateTime _lastAttentionTime = DateTime.MinValue;
+
+    /// <summary>
+    /// Pulses the dialog when the user clicks the dimmed owner behind it, so the
+    /// click reads as "answer me first" instead of doing nothing.
+    /// </summary>
+    public void TriggerAttention() =>
+        ModalAttentionHelper.Trigger(this, OuterBorder, WindowScale, WindowGlow, ref _lastAttentionTime);
 
     public ConfirmDialog(string appName, string appPath)
     {
@@ -114,15 +122,28 @@ public partial class ConfirmDialog : Window
     {
         var dlg = new ConfirmDialog(title, message, okText, cancelText, iconType);
         if (owner != null) dlg.Owner = owner;
-        return ModalBackdrop.ShowModal(dlg) == true;
+        return ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true;
     }
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        // A press on the close button must not start a drag.
+        if (e.OriginalSource is DependencyObject source && FindVisualParent<System.Windows.Controls.Primitives.ButtonBase>(source) != null)
+            return;
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             DragMove();
         }
+    }
+
+    private static T? FindVisualParent<T>(DependencyObject? source) where T : DependencyObject
+    {
+        while (source != null)
+        {
+            if (source is T match) return match;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return null;
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e)
@@ -132,6 +153,12 @@ public partial class ConfirmDialog : Window
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        DialogResult = false;
+        Close();
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;
         Close();

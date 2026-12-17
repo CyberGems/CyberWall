@@ -809,7 +809,10 @@ public partial class MainWindow : Window
             SettingsTabContent?.LoadCurrentSettings();
         });
         if (IsLoaded && IsVisible)
+        {
             dlg.Owner = this;
+            ModalBackdrop.ShowModeless(dlg);
+        }
 
         _onboardingWindow = dlg;
         dlg.Closed += (_, _) =>
@@ -2443,7 +2446,7 @@ public partial class MainWindow : Window
         if (r == null && (BlockedGrid.SelectedItem as AppRuleRow)?.Rule is { } selBlockRow) r = selBlockRow;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (ModalBackdrop.ShowModal(dlg) == true)
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);
@@ -2476,7 +2479,7 @@ public partial class MainWindow : Window
         var r = btn.Tag as AppRule ?? (btn.Tag as AppRuleRow)?.Rule;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (ModalBackdrop.ShowModal(dlg) == true)
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);
