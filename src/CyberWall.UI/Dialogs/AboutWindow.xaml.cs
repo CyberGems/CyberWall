@@ -30,6 +30,13 @@ public partial class AboutWindow : Window
 
     private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        // Alt+U is the suite's check-for-updates chord; the button carries the badge.
+        if (e.Key == Key.U && Keyboard.Modifiers == ModifierKeys.Alt)
+        {
+            e.Handled = true;
+            AboutContent.CheckUpdatesNow();
+            return;
+        }
         if (e.Key is not (Key.Escape or Key.F1)) return;
         e.Handled = true;
         Close();

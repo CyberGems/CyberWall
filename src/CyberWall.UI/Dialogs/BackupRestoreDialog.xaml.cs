@@ -117,7 +117,9 @@ public partial class BackupRestoreDialog : Window, IModalAttentionWindow
         RestoreSettingsChk.Content = Strings.T("BackupRestoreSettingsChk");
         SafetyHintLbl.Text = Strings.T("BackupRestoreSafetyHint");
         KillswitchWarnLbl.Text = Strings.T("BackupRestoreKillswitchWarn");
-        CancelBtn.Content = Strings.T("Cancel");
+        // The button hosts a label plus a keycap badge, so only the label text
+        // changes here; assigning Content would drop the badge.
+        CancelTextLbl.Text = Strings.T("Cancel");
         RestoreBtn.Content = Strings.T("BackupRestoreApplyBtn");
         AutomationProperties.SetName(CloseHeaderBtn, Strings.T("Cancel"));
     }

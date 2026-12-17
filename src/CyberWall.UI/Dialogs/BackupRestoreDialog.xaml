@@ -323,7 +323,7 @@
                     </Grid.ColumnDefinitions>
                     <Button x:Name="CancelBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" MinWidth="92" Margin="0,0,10,0" Click="CancelBtn_Click" AutomationProperties.AcceleratorKey="Esc">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="CancelTextLbl" Text="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
                             <ctrl:HotkeyBadge Kind="Escape" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Button>

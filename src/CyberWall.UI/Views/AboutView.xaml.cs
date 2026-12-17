@@ -90,13 +90,14 @@ public partial class AboutView : UserControl
 
         UpdatesSectionLbl.Text = Strings.T("UpdatesMaintenance");
         CheckUpdateDescLbl.Text = Strings.T("CheckUpdatesDesc");
+        UpdateKeyBadge.Text = Controls.KeyboardShortcuts.Update;
         if (!_isChecking)
         {
-            UpdateBtn.Content = Strings.T("CheckNow");
+            UpdateTextLbl.Text = Strings.T("CheckNow");
         }
         else if (_isChecking)
         {
-            UpdateBtn.Content = Strings.T("CheckingUpdates");
+            UpdateTextLbl.Text = Strings.T("CheckingUpdates");
         }
         RenderInlineUpdateState();
 
@@ -175,7 +176,7 @@ public partial class AboutView : UserControl
         if (_isChecking || CheckForUpdates is not { } check) return;
         _isChecking = true;
         UpdateBtn.IsEnabled = false;
-        UpdateBtn.Content = Strings.T("CheckingUpdates");
+        UpdateTextLbl.Text = Strings.T("CheckingUpdates");
         _inlineState = InlineUpdateState.Checking;
         RenderInlineUpdateState();
 
@@ -187,7 +188,7 @@ public partial class AboutView : UserControl
         {
             _isChecking = false;
             UpdateBtn.IsEnabled = true;
-            UpdateBtn.Content = Strings.T("CheckNow");
+            UpdateTextLbl.Text = Strings.T("CheckNow");
         }
     }
 

@@ -137,8 +137,10 @@ public partial class OnboardingWindow : Window
 
         SkipBtn.Content = Strings.T("OnboardingSkip");
         BackBtn.Content = Strings.T("OnboardingBack");
-        NextBtn.Content = Strings.T("OnboardingNext");
-        FinishBtn.Content = Strings.T("OnboardingFinish");
+        // The primary buttons host a label plus a keycap badge, so only the label
+        // text changes here; assigning Content would drop the badge.
+        NextTextLbl.Text = Strings.T("OnboardingNext");
+        FinishTextLbl.Text = Strings.T("OnboardingFinish");
     }
 
     internal void SetStep(int step)
@@ -293,6 +295,19 @@ public partial class OnboardingWindow : Window
             e.Handled = true;
             CompletedNormally = true;
             Close();
+        }
+        else if (e.Key == Key.Enter && Keyboard.FocusedElement is not System.Windows.Controls.Button)
+        {
+            // The primary button carries the Enter badge, so the key advances the
+            // wizard unless a button already owns it (a focused card or button
+            // handles its own Enter).
+            e.Handled = true;
+            if (_step < 2) SetStep(_step + 1);
+            else
+            {
+                CompletedNormally = true;
+                Close();
+            }
         }
     }
 }
