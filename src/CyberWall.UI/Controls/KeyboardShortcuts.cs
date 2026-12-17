@@ -65,5 +65,25 @@ internal static class KeyboardShortcuts
             (ModifierKeys.Control, Key.D5 or Key.NumPad5 or Key.OemComma) => TitleBarShortcutAction.OpenSettings,
             _ => TitleBarShortcutAction.None
         };
+
+    /// <summary>
+    /// True when the main window handles this chord itself before any focused
+    /// control sees it. Settings refuses these as global hotkeys: registering
+    /// one would silently kill the window shortcut.
+    /// </summary>
+    internal static bool IsOwnedByMainWindow(Key key, ModifierKeys modifiers)
+    {
+        if (ResolveTitleBarAction(key, modifiers) != TitleBarShortcutAction.None) return true;
+        return (modifiers, key) switch
+        {
+            (ModifierKeys.Control, Key.F) => true,   // rule search / settings search
+            (ModifierKeys.None, Key.F5) => true,     // refresh rules
+            (ModifierKeys.Control, Key.C) => true,   // copy rule path
+            (ModifierKeys.Alt, Key.C) => true,       // copy executable name
+            (ModifierKeys.None, Key.P) => true,      // pause the live chart
+            (ModifierKeys.None, Key.Home or Key.End) => true,
+            _ => false
+        };
+    }
 }
 

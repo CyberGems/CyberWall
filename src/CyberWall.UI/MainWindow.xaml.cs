@@ -3281,6 +3281,11 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        // While a shortcut recorder captures, it owns the keyboard: every chord
+        // reaches the recorder, which refuses with an explanation the ones this
+        // window resolves instead of the window acting on them.
+        if (SettingsTabContent.IsCapturingHotkey) return;
+
         var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
         var modifiers = Keyboard.Modifiers;
 
@@ -3309,7 +3314,6 @@ public partial class MainWindow : Window
         {
             if (CurrentTab == MainTab.Settings)
             {
-                if (SettingsTabContent.IsCapturingHotkey) return;
                 if (SettingsTabContent.FocusSearch())
                 {
                     e.Handled = true;

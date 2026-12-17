@@ -59,7 +59,7 @@ const INVENTORY = [
 
   // Main window handler.
   { chord: 'wiring', scope: 'main window preview handler', source: mainWindowXaml, anchors: ['PreviewKeyDown="Window_PreviewKeyDown"'] },
-  { chord: 'dispatch', scope: 'title bar resolver call', source: mainWindow, anchors: ['private void Window_PreviewKeyDown(', 'var titleBarAction = KeyboardShortcuts.ResolveTitleBarAction(key, modifiers);'] },
+  { chord: 'dispatch', scope: 'title bar resolver call', source: mainWindow, anchors: ['private void Window_PreviewKeyDown(', 'if (SettingsTabContent.IsCapturingHotkey) return;', 'var titleBarAction = KeyboardShortcuts.ResolveTitleBarAction(key, modifiers);'] },
   { chord: 'Ctrl+F', scope: 'rule search / settings search focus', source: mainWindow, anchors: ['if (modifiers == ModifierKeys.Control && key == System.Windows.Input.Key.F)', 'if (SettingsTabContent.IsCapturingHotkey) return;', 'OpenSearch();'] },
   { chord: 'F5', scope: 'refresh rules', source: mainWindow, anchors: ['if (modifiers == ModifierKeys.None && key == System.Windows.Input.Key.F5)', 'RefreshRules(SearchBox.Text);'] },
   { chord: 'Ctrl+C / Alt+C', scope: 'copy rule path / executable name', source: mainWindow, anchors: ['key == System.Windows.Input.Key.C && modifiers == ModifierKeys.Control', 'key == System.Windows.Input.Key.C && modifiers == ModifierKeys.Alt', 'TryCopySelectedRuleText(copyExeName: false)', 'TryCopySelectedRuleText(copyExeName: true)'] },
@@ -73,7 +73,7 @@ const INVENTORY = [
   { chord: 'wiring', scope: 'settings preview handler', source: settingsXaml, anchors: ['PreviewKeyDown="SettingsView_PreviewKeyDown"'] },
   { chord: 'Ctrl+F', scope: 'settings search focus (from the main window)', source: settingsView, anchors: ['public bool FocusSearch()', 'SearchBox.Focus();'] },
   { chord: 'Escape', scope: 'layered settings escape', source: settingsView, anchors: ['if (e.Key != Key.Escape) return;', 'if (TryHandleEscapeKey()) e.Handled = true;', 'internal bool TryHandleEscapeKey()', 'CloseRequested?.Invoke(this, EventArgs.Empty);'] },
-  { chord: 'Recorder', scope: 'hotkey capture', source: settingsView, anchors: ['private void HotkeyBox_PreviewKeyDown', 'GlobalHotkeyService.IsReservedKey(key)', 'TryApplyHotkey(box, candidate);'] },
+  { chord: 'Recorder', scope: 'hotkey capture', source: settingsView, anchors: ['private void HotkeyBox_PreviewKeyDown', 'GlobalHotkeyService.IsReservedKey(key)', 'KeyboardShortcuts.IsOwnedByMainWindow(key, modifiers)', 'TryApplyHotkey(box, candidate);'] },
   { chord: 'Enter/Escape', scope: 'backup folder field', source: settingsView, anchors: ['private void BackupFolderBox_KeyDown', 'if (e.Key == Key.Enter)', 'else if (e.Key == Key.Escape)'] },
 
   // Dialogs and secondary surfaces.
