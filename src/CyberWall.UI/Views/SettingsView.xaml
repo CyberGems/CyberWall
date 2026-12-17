@@ -5,7 +5,8 @@
              xmlns:controls="clr-namespace:CyberWall.UI.Controls"
              TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed"
              UseLayoutRounding="True" SnapsToDevicePixels="True"
-             FontFamily="Segoe UI Variable Text, Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+             FontFamily="Segoe UI Variable Text, Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
+             PreviewKeyDown="SettingsView_PreviewKeyDown">
 
     <UserControl.Resources>
         <!-- Secondary Button Style -->
@@ -104,11 +105,59 @@
             <Setter Property="Padding" Value="10,5"/>
         </Style>
 
+        <!-- Settings search field container: outlined with the theme accent while focused. -->
+        <Style x:Key="SettingsSearchFieldStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Height" Value="38"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SettingsSearchClearButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- CheckBox Switch Style -->    </UserControl.Resources>
 
     <Grid Margin="0,4,0,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Header Info Hero Card -->
+            <RowDefinition Height="Auto"/> <!-- Pinned settings search -->
             <RowDefinition Height="*"/>    <!-- Scrollable Content -->
         </Grid.RowDefinitions>
 
@@ -130,15 +179,55 @@
             </Grid>
         </Border>
 
+        <!-- Pinned Settings Search -->
+        <StackPanel Grid.Row="1" MaxWidth="960" HorizontalAlignment="Stretch" Margin="16,0,16,10">
+            <Border Style="{StaticResource SettingsSearchFieldStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Path Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="12,0,0,0" Fill="Transparent"/>
+                    <Grid Grid.Column="1" Margin="9,0,6,0">
+                        <TextBlock x:Name="SearchPlaceholderLbl" Text="{Binding [SettingsSearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBox x:Name="SearchBox"
+                                 Background="Transparent" BorderThickness="0"
+                                 VerticalContentAlignment="Center" FontSize="13"
+                                 Foreground="{DynamicResource TextBrush}"
+                                 CaretBrush="{DynamicResource AccentBrush}"
+                                 AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
+                                 controls:TextFieldContextMenu.Enabled="True"
+                                 TextChanged="SearchBox_TextChanged"/>
+                    </Grid>
+                    <Button x:Name="SearchClearBtn" Grid.Column="2" Margin="0,0,6,0" Content="✕"
+                            FontSize="11.5" FontWeight="SemiBold" Visibility="Collapsed"
+                            Style="{StaticResource SettingsSearchClearButtonStyle}"
+                            AutomationProperties.Name="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
+                            ToolTip="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
+                            Click="SearchClearBtn_Click"/>
+                </Grid>
+            </Border>
+            <TextBlock x:Name="SearchStatusLbl" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="4,6,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+
         <!-- Main Scrollable Content -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
             <StackPanel MaxWidth="960" HorizontalAlignment="Stretch" Margin="16,0,16,0">
+                <!-- No-results state -->
+                <Border x:Name="SearchEmptyPanel" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="24" Margin="0,4,0,16">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" Fill="Transparent" Opacity="0.7"/>
+                        <TextBlock x:Name="SearchEmptyLbl" Text="{Binding [SettingsSearchEmpty], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- SECTION 1: GENERAL & APPEARANCE -->
                 <TextBlock x:Name="SecGeneralLbl" Text="{Binding [SecGeneralAppearance], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                <Border x:Name="GeneralCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- Language -->
-                        <Grid Margin="0,2,0,14">
+                        <Grid x:Name="LangRow" Margin="0,2,0,14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="220"/>
@@ -151,36 +240,40 @@
                             <ComboBox x:Name="LangBox" AutomationProperties.LabeledBy="{Binding ElementName=LangLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="Lang_Changed"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
+                        <Border x:Name="LangSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
 
                         <!-- Theme Selection -->
                         <StackPanel Margin="0,0,0,4">
-                            <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,12"/>
+                            <StackPanel x:Name="ThemeSection">
+                                <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,12"/>
 
-                            <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <controls:ThemeCard x:Name="CyberWallCard" ThemeMode="CyberWall" Caption="CyberWall" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
-                                        <controls:ThemeCard x:Name="GrayCard" ThemeMode="Gray" Caption="{Binding [ThemeGray], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
-                                        <controls:ThemeCard x:Name="LightCard" ThemeMode="Light" Caption="{Binding [ThemeLight], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
+                                <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <controls:ThemeCard x:Name="CyberWallCard" ThemeMode="CyberWall" Caption="CyberWall" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
+                                            <controls:ThemeCard x:Name="GrayCard" ThemeMode="Gray" Caption="{Binding [ThemeGray], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
+                                            <controls:ThemeCard x:Name="LightCard" ThemeMode="Light" Caption="{Binding [ThemeLight], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="InstantChangeLbl" Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Text="{Binding [ThemeAppliesInstantly], Source={x:Static i18n:Loc.Instance}}"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="InstantChangeLbl" Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Text="{Binding [ThemeAppliesInstantly], Source={x:Static i18n:Loc.Instance}}"/>
-                                </StackPanel>
-                            </Border>
+                                </Border>
+                            </StackPanel>
 
                             <!-- Accent tint: active across CyberWall, Gray, and Light themes. -->
-                            <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
-                            <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
-                            <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
-                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
-                            </Border>
+                            <StackPanel x:Name="TintSection">
+                                <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                                <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                                <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
+                                    <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="ThemeSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Welcome Guide Replay -->
-                        <Grid MinHeight="40">
+                        <Grid x:Name="WelcomeGuideRow" MinHeight="40">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -196,13 +289,13 @@
 
                 <!-- SECTION 2: LOCATION & ALERTS -->
                 <TextBlock x:Name="SecLocationLbl" Text="{Binding [SecLocationAlerts], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                <Border x:Name="LocationCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- Subsection 2A: Shared On-Screen Location -->
                         <TextBlock x:Name="LocationSharedHdrLbl" Text="{Binding [SettingsLocationSharedHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,10"/>
 
                         <!-- Row 1: Notification Position Grid Picker -->
-                        <Grid Margin="0,4,0,14">
+                        <Grid x:Name="PositionRow" Margin="0,4,0,14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -268,10 +361,10 @@
                             </Border>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
+                        <Border x:Name="LocationSep1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
 
                         <!-- Row 2: Notification Monitor Selector -->
-                        <Grid Margin="0,4,0,12">
+                        <Grid x:Name="MonitorRow" Margin="0,4,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -290,10 +383,10 @@
                             <ComboBox x:Name="MonBox" AutomationProperties.LabeledBy="{Binding ElementName=MonTitleLbl}" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="MonBox_SelectionChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
+                        <Border x:Name="LocationSep2" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
 
                         <!-- Row 3: Test Preview Prompt (Tests Shared Screen Location) -->
-                        <Grid Margin="0,4,0,12">
+                        <Grid x:Name="TestRow" Margin="0,4,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -312,14 +405,14 @@
                             <Button x:Name="PreviewBtn" Grid.Column="2" Content="{Binding [PreviewPopup], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewBtn_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
+                        <Border x:Name="LocationSep3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
 
                         <!-- Subsection 2B: Connection Permission Prompts -->
                         <TextBlock x:Name="PermPromptsHdrLbl" Text="{Binding [SettingsPermissionPromptsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
                         <TextBlock x:Name="PermPromptsNoteLbl" Text="{Binding [SettingsPermissionPromptsNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
                         <!-- Sound Alert Toggle -->
-                        <Grid Margin="0,4,0,6">
+                        <Grid x:Name="SoundRow" Margin="0,4,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -359,7 +452,7 @@
                             </Button>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
+                        <Border x:Name="LocationSep4" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
 
                         <!-- Subsection 2C: Regular Floating Toast Notifications -->
                         <TextBlock x:Name="ToastHdrLbl" Text="{Binding [ToastNotificationsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
@@ -389,7 +482,7 @@
                         <StackPanel x:Name="ToastTogglesPanel">
 
                         <!-- Toast 1: App Info -->
-                        <Grid Margin="0,4,0,10">
+                        <Grid x:Name="ToastAppInfoRow" Margin="0,4,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -407,7 +500,7 @@
                         </Grid>
 
                         <!-- Toast 2: Internet -->
-                        <Grid Margin="0,4,0,10">
+                        <Grid x:Name="ToastInternetRow" Margin="0,4,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -425,7 +518,7 @@
                         </Grid>
 
                         <!-- Toast 3: Protection -->
-                        <Grid Margin="0,4,0,10">
+                        <Grid x:Name="ToastProtectionRow" Margin="0,4,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -461,10 +554,10 @@
                         </Grid>
                         </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
+                        <Border x:Name="LocationSep5" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,12"/>
 
                         <!-- Row 5: Preferred Network Adapter Selector -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="NetworkAdapterRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -486,13 +579,13 @@
 
                 <!-- SECTION 3: SYSTEM & BEHAVIOR -->
                 <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemHeader], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                <Border x:Name="SystemCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- Group: startup and closing -->
                         <TextBlock x:Name="SysGroupStartupLbl" Style="{StaticResource SettingsGroupHeaderStyle}" Text="{Binding [SysGroupStartup], Source={x:Static i18n:Loc.Instance}}"/>
 
                         <!-- Startup Item -->
-                        <Grid MinHeight="44">
+                        <Grid x:Name="StartupRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -526,10 +619,10 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=StartMinimizedTitleLbl}" Click="StartMinimizedToggle_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Minimize to Tray on Close -->
-                        <Grid MinHeight="44">
+                        <Grid x:Name="MinimizeToTrayRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -549,12 +642,12 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=MinimizeToTrayTitleLbl}" Click="MinimizeToTrayToggle_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep2" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Group: updates and content -->
                         <TextBlock x:Name="SysGroupUpdatesLbl" Style="{StaticResource SettingsGroupHeaderStyle}" Text="{Binding [SysGroupUpdates], Source={x:Static i18n:Loc.Instance}}"/>
 
-                        <Grid MinHeight="44">
+                        <Grid x:Name="UpdateNotificationsRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -571,10 +664,10 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=UpdateNotificationsTitleLbl}" Click="UpdateNotificationsToggle_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Show CyberGems app recommendations -->
-                        <Grid MinHeight="44">
+                        <Grid x:Name="ShowRecommendationsRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -596,13 +689,13 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=ShowRecommendationsTitleLbl}" Click="ShowRecommendationsToggle_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep4" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Group: prompts and security -->
                         <TextBlock x:Name="SysGroupPromptsLbl" Style="{StaticResource SettingsGroupHeaderStyle}" Text="{Binding [SysGroupPrompts], Source={x:Static i18n:Loc.Instance}}"/>
 
                         <!-- Auto-block unanswered prompts -->
-                        <Grid MinHeight="44">
+                        <Grid x:Name="AutoBlockRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -631,13 +724,14 @@
                             <ComboBox x:Name="AutoBlockWaitBox" AutomationProperties.LabeledBy="{Binding ElementName=AutoBlockWaitLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="AutoBlockWaitBox_SelectionChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep5" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Group: shortcuts -->
                         <TextBlock x:Name="SysGroupShortcutsLbl" Style="{StaticResource SettingsGroupHeaderStyle}" Text="{Binding [SysGroupShortcuts], Source={x:Static i18n:Loc.Instance}}"/>
 
                         <!-- Global shortcut -->
-                        <Grid MinHeight="44">
+                        <StackPanel x:Name="GlobalHotkeyBlock">
+                        <Grid x:Name="GlobalHotkeyRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -673,11 +767,13 @@
                             </StackPanel>
                         </Grid>
                         <TextBlock x:Name="GlobalHotkeyErrorLbl" FontSize="11.5" Foreground="{DynamicResource BadgeWarnFgBrush}" Margin="48,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="SysSep6" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Floating widget shortcut -->
-                        <Grid MinHeight="44">
+                        <StackPanel x:Name="WidgetHotkeyBlock">
+                        <Grid x:Name="WidgetHotkeyRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -713,6 +809,7 @@
                             </StackPanel>
                         </Grid>
                         <TextBlock x:Name="WidgetHotkeyErrorLbl" FontSize="11.5" Foreground="{DynamicResource BadgeWarnFgBrush}" Margin="48,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
@@ -720,8 +817,8 @@
                 <!-- Kept apart from the settings above: this row destroys every rule and
                      cannot be undone, so it does not belong beside harmless toggles. -->
                 <TextBlock x:Name="SecRulesLbl" Text="{Binding [SecRules], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
-                    <Grid MinHeight="44">
+                <Border x:Name="RulesCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                    <Grid x:Name="ClearAllRow" MinHeight="44">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -743,10 +840,10 @@
 
                 <!-- SECTION 4: BACKUPS -->
                 <TextBlock x:Name="SecBackupsLbl" Text="{Binding [SecBackups], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                <Border x:Name="BackupsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- Auto Backup Toggle -->
-                        <Grid MinHeight="44">
+                        <Grid x:Name="AutoBackupRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -768,7 +865,7 @@
 
                         <!-- Sub-options: Frequency & Retention (1..7, default 3) -->
                         <StackPanel x:Name="AutoBackupOptionsPanel" Margin="48,12,0,0">
-                            <Grid MinHeight="38" Margin="0,0,0,10">
+                            <Grid x:Name="BackupFreqRow" MinHeight="38" Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -780,7 +877,7 @@
                                 <ComboBox x:Name="BackupFreqBox" AutomationProperties.LabeledBy="{Binding ElementName=BackupFreqLbl}" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupFreqBox_SelectionChanged"/>
                             </Grid>
 
-                            <Grid MinHeight="38">
+                            <Grid x:Name="BackupRetentionRow" MinHeight="38">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -793,10 +890,10 @@
                             </Grid>
                         </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="BackupsSep1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Backup Destination Folder -->
-                        <StackPanel>
+                        <StackPanel x:Name="BackupFolderSection">
                             <TextBlock x:Name="BackupFolderTitleLbl" Text="{Binding [BackupFolder], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
                             <TextBlock x:Name="BackupFolderDescLbl" Text="{Binding [BackupFolderDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
 
@@ -828,10 +925,10 @@
                             <TextBlock x:Name="BackupFolderErrorLbl" FontSize="11.5" Foreground="{DynamicResource BadgeWarnFgBrush}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
                         </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+                        <Border x:Name="BackupsSep2" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 
                         <!-- Backup Actions & Status -->
-                        <Grid MinHeight="40">
+                        <Grid x:Name="BackupActionsRow" MinHeight="40">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -852,8 +949,8 @@
 
                 <!-- SECTION: RESTORE DEFAULTS -->
                 <TextBlock x:Name="SecRestoreDefaultsLbl" Text="{Binding [SecRestoreDefaults], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,10"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
-                    <Grid MinHeight="44">
+                <Border x:Name="RestoreDefaultsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14" Margin="0,0,0,16">
+                    <Grid x:Name="RestoreDefaultsRow" MinHeight="44">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -867,7 +964,7 @@
                 </Border>
 
                 <!-- Footer / Version Card -->
-                <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="FooterCard" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
                             <Image Source="pack://application:,,,/Assets/CyberWall.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="0,0,8,0"/>

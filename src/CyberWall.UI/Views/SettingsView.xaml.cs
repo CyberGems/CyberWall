@@ -38,9 +38,26 @@ public partial class SettingsView : UserControl
     private bool _pauseSubscribed;
     private readonly Dictionary<int, string> _committedHotkeys = new();
     private TextBox? _activeHotkeyBox;
+    private bool _suppressSearchChange;
+    private bool _searchActive;
+    private string _searchQuery = string.Empty;
 
     /// <summary>Asks the main window to register a shortcut. False means the combination is taken.</summary>
     public event Func<int, string, bool>? HotkeyChangeRequested;
+
+    /// <summary>Asks the host to leave Settings when Escape is pressed with an empty search.</summary>
+    public event EventHandler? CloseRequested;
+
+    public bool IsCapturingHotkey => _activeHotkeyBox != null;
+
+    /// <summary>Focuses and selects the settings search field; false while a shortcut recorder owns the keyboard.</summary>
+    public bool FocusSearch()
+    {
+        if (_activeHotkeyBox != null) return false;
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+        return true;
+    }
 
     public SettingsView()
     {
@@ -90,7 +107,12 @@ public partial class SettingsView : UserControl
 
     public void Activate()
     {
+        ClearSearch(focusField: false);
         LoadCurrentSettings();
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+        {
+            if (IsVisible) FocusSearch();
+        }));
     }
 
     public void Deactivate()
@@ -157,7 +179,7 @@ public partial class SettingsView : UserControl
         var desc = FloatingAlertsController.GetPausedBannerDescription(_s);
         bool paused = !string.IsNullOrEmpty(desc);
 
-        ToastPausedBanner.Visibility = paused ? Visibility.Visible : Visibility.Collapsed;
+        ToastPausedBanner.Visibility = paused && !_searchActive ? Visibility.Visible : Visibility.Collapsed;
         if (paused)
         {
             ToastPausedTitleLbl.Text = Strings.T("FloatingAlertsPausedBannerTitle");
@@ -586,6 +608,241 @@ public partial class SettingsView : UserControl
         PopulateBackupRetention();
         UpdatePauseUiState();
         UpdateBackupUiState();
+        ApplySearch();
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressSearchChange) return;
+        _searchQuery = SearchBox.Text ?? string.Empty;
+        UpdateSearchChrome();
+        ApplySearch();
+    }
+
+    private void SearchClearBtn_Click(object sender, RoutedEventArgs e) => ClearSearch(focusField: true);
+
+    private void ClearSearch(bool focusField = true)
+    {
+        _suppressSearchChange = true;
+        SearchBox.Text = string.Empty;
+        _suppressSearchChange = false;
+        _searchQuery = string.Empty;
+        UpdateSearchChrome();
+        ApplySearch();
+        if (focusField)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+        }
+    }
+
+    private void UpdateSearchChrome()
+    {
+        var hasText = !string.IsNullOrEmpty(SearchBox.Text);
+        SearchPlaceholderLbl.Visibility = hasText ? Visibility.Collapsed : Visibility.Visible;
+        SearchClearBtn.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SettingsView_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        if (TryHandleEscapeKey()) e.Handled = true;
+    }
+
+    internal bool TryHandleEscapeKey()
+    {
+        if (_activeHotkeyBox != null || GlobalHotkeyBox.IsKeyboardFocusWithin || WidgetHotkeyBox.IsKeyboardFocusWithin) return false;
+        if (BackupFolderBox.IsKeyboardFocusWithin) return false;
+        if (AnyOptionDropDownOpen()) return false;
+        if (SearchBox.ContextMenu is { IsOpen: true }) return false;
+
+        if (!string.IsNullOrWhiteSpace(_searchQuery))
+        {
+            ClearSearch(focusField: true);
+            return true;
+        }
+
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    private bool AnyOptionDropDownOpen() =>
+        LangBox.IsDropDownOpen ||
+        MonBox.IsDropDownOpen ||
+        NetworkAdapterBox.IsDropDownOpen ||
+        AutoBlockWaitBox.IsDropDownOpen ||
+        BackupFreqBox.IsDropDownOpen ||
+        BackupRetentionBox.IsDropDownOpen;
+
+    private IEnumerable<string> ExtraSearchTexts(SettingsSearchEntry entry) => entry.Id switch
+    {
+        "general.language" => ComboOptionTexts(LangBox),
+        "location.monitor" => ComboOptionTexts(MonBox),
+        "location.networkAdapter" => ComboOptionTexts(NetworkAdapterBox),
+        "system.autoBlockWait" => ComboOptionTexts(AutoBlockWaitBox),
+        "backups.frequency" => ComboOptionTexts(BackupFreqBox),
+        "backups.retention" => ComboOptionTexts(BackupRetentionBox),
+        _ => Array.Empty<string>()
+    };
+
+    private static IEnumerable<string> ComboOptionTexts(ComboBox box)
+    {
+        foreach (var item in box.Items)
+        {
+            if (item is ComboBoxItem { Content: string text } && !string.IsNullOrWhiteSpace(text))
+                yield return text;
+        }
+    }
+
+    private void ApplySearch()
+    {
+        var active = SettingsSearch.Tokenize(_searchQuery).Count > 0;
+        _searchActive = active;
+        var matched = SettingsSearch.Filter(_searchQuery, key => Strings.T(key), ExtraSearchTexts)
+            .Select(entry => entry.Id)
+            .ToHashSet(StringComparer.Ordinal);
+
+        bool M(string id) => matched.Contains(id);
+        Visibility V(string id) => M(id) ? Visibility.Visible : Visibility.Collapsed;
+        static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+
+        // General & Appearance
+        LangRow.Visibility = V("general.language");
+        ThemeSection.Visibility = V("general.theme");
+        TintSection.Visibility = V("general.tint");
+        WelcomeGuideRow.Visibility = V("general.welcomeGuide");
+        bool lang = M("general.language");
+        bool theme = M("general.theme");
+        bool tint = M("general.tint");
+        bool welcome = M("general.welcomeGuide");
+        bool generalAny = lang || theme || tint || welcome;
+        GeneralCard.Visibility = Show(generalAny);
+        SecGeneralLbl.Visibility = Show(generalAny);
+        LangSep.Visibility = Show(lang && (theme || tint || welcome));
+        ThemeSep.Visibility = Show(welcome && (theme || tint));
+
+        // Location & Alerts
+        PositionRow.Visibility = V("location.position");
+        MonitorRow.Visibility = V("location.monitor");
+        TestRow.Visibility = V("location.testNotification");
+        SoundRow.Visibility = V("location.promptSound");
+        CustomSoundRow.Visibility = V("location.customSound");
+        ToastAppInfoRow.Visibility = V("toast.appInfo");
+        ToastInternetRow.Visibility = V("toast.internet");
+        ToastProtectionRow.Visibility = V("toast.protection");
+        ToastAutoBlockRow.Visibility = V("toast.autoBlock");
+        NetworkAdapterRow.Visibility = V("location.networkAdapter");
+        bool position = M("location.position");
+        bool monitor = M("location.monitor");
+        bool test = M("location.testNotification");
+        bool sound = M("location.promptSound");
+        bool customSound = M("location.customSound");
+        bool toastApp = M("toast.appInfo");
+        bool toastInternet = M("toast.internet");
+        bool toastProtection = M("toast.protection");
+        bool toastAutoBlock = M("toast.autoBlock");
+        bool adapter = M("location.networkAdapter");
+        bool sharedLocation = position || monitor || test;
+        bool prompts = sound || customSound;
+        bool toasts = toastApp || toastInternet || toastProtection || toastAutoBlock;
+        bool locationAny = sharedLocation || prompts || toasts || adapter;
+        LocationSharedHdrLbl.Visibility = Show(sharedLocation);
+        PermPromptsHdrLbl.Visibility = Show(prompts);
+        PermPromptsNoteLbl.Visibility = Show(prompts);
+        ToastHdrLbl.Visibility = Show(toasts);
+        ToastNoteLbl.Visibility = Show(toasts);
+        ToastTogglesPanel.Visibility = Show(toasts);
+        LocationSep1.Visibility = Show(position && monitor);
+        LocationSep2.Visibility = Show(monitor && test);
+        LocationSep3.Visibility = Show(sharedLocation && prompts);
+        LocationSep4.Visibility = Show(toasts && (sharedLocation || prompts));
+        LocationSep5.Visibility = Show(adapter && (sharedLocation || prompts || toasts));
+        LocationCard.Visibility = Show(locationAny);
+        SecLocationLbl.Visibility = Show(locationAny);
+
+        // System & Behavior
+        StartupRow.Visibility = V("system.runAtStartup");
+        StartMinimizedRow.Visibility = V("system.startMinimized");
+        MinimizeToTrayRow.Visibility = V("system.minimizeToTray");
+        UpdateNotificationsRow.Visibility = V("system.updateNotifications");
+        ShowRecommendationsRow.Visibility = V("system.recommendations");
+        AutoBlockRow.Visibility = V("system.autoBlock");
+        AutoBlockWaitRow.Visibility = V("system.autoBlockWait");
+        GlobalHotkeyBlock.Visibility = V("system.globalHotkey");
+        WidgetHotkeyBlock.Visibility = V("system.widgetHotkey");
+        bool runAtStartup = M("system.runAtStartup");
+        bool startMinimized = M("system.startMinimized");
+        bool minimizeToTray = M("system.minimizeToTray");
+        bool updateNotifications = M("system.updateNotifications");
+        bool recommendations = M("system.recommendations");
+        bool autoBlock = M("system.autoBlock");
+        bool autoBlockWait = M("system.autoBlockWait");
+        bool globalHotkey = M("system.globalHotkey");
+        bool widgetHotkey = M("system.widgetHotkey");
+        bool startupBlock = runAtStartup || startMinimized || minimizeToTray;
+        bool updatesBlock = updateNotifications || recommendations;
+        bool promptsBlock = autoBlock || autoBlockWait;
+        bool shortcutsBlock = globalHotkey || widgetHotkey;
+        SysGroupStartupLbl.Visibility = Show(startupBlock);
+        SysGroupUpdatesLbl.Visibility = Show(updatesBlock);
+        SysGroupPromptsLbl.Visibility = Show(promptsBlock);
+        SysGroupShortcutsLbl.Visibility = Show(shortcutsBlock);
+        SysSep1.Visibility = Show(minimizeToTray && (runAtStartup || startMinimized));
+        SysSep2.Visibility = Show(updatesBlock && startupBlock);
+        SysSep3.Visibility = Show(updateNotifications && recommendations);
+        SysSep4.Visibility = Show(promptsBlock && (startupBlock || updatesBlock));
+        SysSep5.Visibility = Show(shortcutsBlock && (startupBlock || updatesBlock || promptsBlock));
+        SysSep6.Visibility = Show(globalHotkey && widgetHotkey);
+        bool systemAny = startupBlock || updatesBlock || promptsBlock || shortcutsBlock;
+        SystemCard.Visibility = Show(systemAny);
+        SecSystemLbl.Visibility = Show(systemAny);
+
+        // Firewall rules
+        bool clearRules = M("rules.clearAll");
+        ClearAllRow.Visibility = Show(clearRules);
+        RulesCard.Visibility = Show(clearRules);
+        SecRulesLbl.Visibility = Show(clearRules);
+
+        // Backups
+        AutoBackupRow.Visibility = V("backups.autoBackup");
+        BackupFreqRow.Visibility = V("backups.frequency");
+        BackupRetentionRow.Visibility = V("backups.retention");
+        BackupFolderSection.Visibility = V("backups.folder");
+        BackupActionsRow.Visibility = V("backups.actions");
+        bool autoBackup = M("backups.autoBackup");
+        bool backupFrequency = M("backups.frequency");
+        bool backupRetention = M("backups.retention");
+        bool backupFolder = M("backups.folder");
+        bool backupActions = M("backups.actions");
+        bool backupOptions = backupFrequency || backupRetention;
+        AutoBackupOptionsPanel.Visibility = Show(backupOptions);
+        BackupsSep1.Visibility = Show(backupFolder && (autoBackup || backupOptions));
+        BackupsSep2.Visibility = Show(backupActions && (autoBackup || backupOptions || backupFolder));
+        bool backupsAny = autoBackup || backupOptions || backupFolder || backupActions;
+        BackupsCard.Visibility = Show(backupsAny);
+        SecBackupsLbl.Visibility = Show(backupsAny);
+
+        // Restore defaults
+        bool restoreDefaults = M("restore.defaults");
+        RestoreDefaultsRow.Visibility = Show(restoreDefaults);
+        RestoreDefaultsCard.Visibility = Show(restoreDefaults);
+        SecRestoreDefaultsLbl.Visibility = Show(restoreDefaults);
+
+        FooterCard.Visibility = Show(!active);
+        SearchEmptyPanel.Visibility = Show(active && matched.Count == 0);
+        if (active)
+        {
+            ToastPausedBanner.Visibility = Visibility.Collapsed;
+            var count = matched.Count;
+            SearchStatusLbl.Text = Strings.T(count == 1 ? "SettingsSearchResultOne" : "SettingsSearchResultMany", count);
+            SearchStatusLbl.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            UpdatePauseUiState();
+            SearchStatusLbl.Text = string.Empty;
+            SearchStatusLbl.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void UpdateSoundUiState()

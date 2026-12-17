@@ -200,6 +200,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         NotificationsTabContent.BackRequested += (_, _) => SelectTab(_previousTab);
         SettingsTabContent.HotkeyChangeRequested += ApplyHotkeyChange;
+        SettingsTabContent.CloseRequested += (_, _) =>
+        {
+            if (CurrentTab == MainTab.Settings) SelectTab(_previousTab);
+        };
 
         // Register here instead of OnSourceInitialized: when the app starts minimized the
         // window is never shown, so the shortcuts have to create the handle on their own.
@@ -3302,6 +3306,15 @@ public partial class MainWindow : Window
 
         if (modifiers == ModifierKeys.Control && key == System.Windows.Input.Key.F)
         {
+            if (CurrentTab == MainTab.Settings)
+            {
+                if (SettingsTabContent.IsCapturingHotkey) return;
+                if (SettingsTabContent.FocusSearch())
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
             OpenSearch();
             e.Handled = true;
             return;
