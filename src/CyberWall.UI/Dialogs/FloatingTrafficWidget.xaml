@@ -88,14 +88,6 @@
 
     <Window.ContextMenu>
         <ContextMenu x:Name="WidgetMenu" Style="{StaticResource ModernContextMenu}" Opened="WidgetMenu_Opened">
-            <MenuItem x:Name="WidgetPinItem" Header="{Binding [WidgetAlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetPinItem_Click">
-                <MenuItem.Icon>
-                    <Path Data="M 9 3 H 15 L 14 9 L 18 12 V 14 H 6 V 12 L 10 9 Z M 12 14 V 21"
-                          Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                          Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
-                </MenuItem.Icon>
-            </MenuItem>
-
             <MenuItem x:Name="WidgetCompactItem" Header="{Binding [WidgetCompactMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetCompactItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 4 8 L 8 4 M 8 4 H 4 M 8 4 V 8 M 16 12 L 12 16 M 12 16 H 16 M 12 16 V 12"
@@ -230,17 +222,41 @@
 
             <Border x:Name="HeaderDivider" Grid.Row="1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,10"/>
 
-            <!-- Mini view: one big speed readout and two activity LEDs -->
-            <Grid x:Name="MiniView" Grid.Row="1" Grid.RowSpan="7" Visibility="Collapsed">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                        <Ellipse x:Name="MiniDownLed" Width="8" Height="8" Fill="{DynamicResource TrafficDownBrush}" Opacity="0.2" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                        <Ellipse x:Name="MiniUpLed" Width="8" Height="8" Fill="{DynamicResource TrafficUploadBrush}" Opacity="0.2" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <TextBlock x:Name="MiniDirectionGlyph" Text="↓" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                    <TextBlock x:Name="MiniSpeedText" Text="0.0 B/s" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Grid>
+            <!-- Mini view: two stacked speed rows, each with its own activity LED -->
+            <StackPanel x:Name="MiniView" Grid.Row="1" Grid.RowSpan="7" Visibility="Collapsed" VerticalAlignment="Center">
+                <Grid x:Name="MiniDownRow" Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Ellipse x:Name="MiniDownLedHalo" Width="16" Height="16" Fill="{DynamicResource TrafficDownBrush}" Opacity="0"/>
+                        <Ellipse x:Name="MiniDownLed" Width="9" Height="9" Fill="{DynamicResource TrafficDownBrush}" Opacity="0.3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Path Grid.Column="1" Data="M 5 1 V 18 M 5 18 L 1 12.5 M 5 18 L 9 12.5"
+                          Stroke="{DynamicResource TrafficDownBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="10" Height="20" Stretch="None" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="MiniDownValueText" Grid.Column="2" Text="0.0 B/s" FontSize="20" FontWeight="Bold"
+                               Foreground="{DynamicResource TrafficDownBrush}" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid x:Name="MiniUpRow">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Ellipse x:Name="MiniUpLedHalo" Width="16" Height="16" Fill="{DynamicResource TrafficUploadBrush}" Opacity="0"/>
+                        <Ellipse x:Name="MiniUpLed" Width="9" Height="9" Fill="{DynamicResource TrafficUploadBrush}" Opacity="0.3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Path Grid.Column="1" Data="M 5 19 V 2 M 5 2 L 1 7.5 M 5 2 L 9 7.5"
+                          Stroke="{DynamicResource TrafficUploadBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="10" Height="20" Stretch="None" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="MiniUpValueText" Grid.Column="2" Text="0.0 B/s" FontSize="20" FontWeight="Bold"
+                               Foreground="{DynamicResource TrafficUploadBrush}" VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
 
             <!-- Download row -->
             <Grid x:Name="DownRow" Grid.Row="2"

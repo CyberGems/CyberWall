@@ -33,7 +33,7 @@ public partial class FloatingTrafficWidget : Window
 
     /// <summary>Widget width in the full and compact views; the mini view is narrower.</summary>
     private const double FullWidth = 330;
-    private const double MiniWidth = 196;
+    private const double MiniWidth = 210;
 
     private readonly DispatcherTimer _timer;
     private IntPtr _windowHandle;
@@ -122,7 +122,6 @@ public partial class FloatingTrafficWidget : Window
         AutomationProperties.SetName(PinButton, Strings.T("WidgetAlwaysOnTop"));
         UpdatePinToolTip();
 
-        WidgetPinItem.Header = Strings.T("WidgetAlwaysOnTop");
         WidgetCompactItem.Header = Strings.T("WidgetCompactMode");
         WidgetShowItem.Header = Strings.T("WidgetShowMainWindow");
         WidgetTrafficItem.Header = Strings.T("TrafficMonitorMenu");
@@ -138,7 +137,6 @@ public partial class FloatingTrafficWidget : Window
     {
         Topmost = onTop;
         PinButton.IsChecked = onTop;
-        WidgetPinItem.IsChecked = onTop;
         PinIcon.SetResourceReference(Shape.StrokeProperty, onTop ? "AccentBrush" : "SubTextBrush");
         UpdatePinToolTip();
     }
@@ -187,21 +185,30 @@ public partial class FloatingTrafficWidget : Window
         WidgetSessionItem.IsEnabled = !_compactMode && !_miniMode;
     }
 
+    /// <summary>
+    /// Advances the widget through its three views: full, compact, mini, and back
+    /// to full. A double-click on the widget body is the cycle control.
+    /// </summary>
     public void ToggleCompactMode()
     {
         long now = Stopwatch.GetTimestamp();
         if (Stopwatch.GetElapsedTime(_lastCompactToggleTime, now).TotalMilliseconds < 250) return;
         _lastCompactToggleTime = now;
 
-        // From the mini view a double-click returns to the full view, the same
-        // way it leaves compact mode.
         if (_miniMode)
         {
             SetMiniMode(false);
             return;
         }
 
-        SetCompactMode(!_compactMode);
+        if (_compactMode)
+        {
+            SetCompactMode(false);
+            SetMiniMode(true);
+            return;
+        }
+
+        SetCompactMode(true);
     }
 
     public void SetCompactMode(bool compact)
@@ -292,10 +299,10 @@ public partial class FloatingTrafficWidget : Window
     }
 
     /// <summary>
-    /// The mini view shows one big speed readout for the busier direction and two
-    /// LEDs that pulse while their direction carries traffic. The pulse decays a
-    /// step every tick, so a steady flow reads as a steady blink instead of a
-    /// solid light, and an idle direction settles back to a dim dot.
+    /// The mini view shows both speeds stacked, each with its own activity LED.
+    /// A LED lights at full brightness with a halo while its direction carries
+    /// traffic, and decays a step per tick back to a dim dot when idle, so a
+    /// steady flow reads as a steady blink instead of a solid light.
     /// </summary>
     private void UpdateMiniView()
     {
@@ -303,29 +310,36 @@ public partial class FloatingTrafficWidget : Window
 
         _miniDownPulse = NextLedPulse(_currentDown, _miniDownPulse);
         _miniUpPulse = NextLedPulse(_currentUp, _miniUpPulse);
+
+        MiniDownValueText.Text = NetworkSpeedService.FormatSpeed(_currentDown);
+        MiniUpValueText.Text = NetworkSpeedService.FormatSpeed(_currentUp);
+
+        // The core dot follows the blink; the halo only shows on the bright half
+        // of the cycle, so the pulse reads at a glance even at a distance.
         MiniDownLed.Opacity = _miniDownPulse;
         MiniUpLed.Opacity = _miniUpPulse;
-
-        var downloadLeads = _currentDown >= _currentUp;
-        MiniDirectionGlyph.Text = downloadLeads ? "↓" : "↑";
-        MiniDirectionGlyph.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
-            downloadLeads ? "TrafficDownBrush" : "TrafficUploadBrush");
-        MiniSpeedText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
-            downloadLeads ? "TrafficDownBrush" : "TrafficUploadBrush");
-        MiniSpeedText.Text = NetworkSpeedService.FormatSpeed(downloadLeads ? _currentDown : _currentUp);
+        MiniDownLedHalo.Opacity = _miniDownPulse >= 0.9 ? 0.4 : 0;
+        MiniUpLedHalo.Opacity = _miniUpPulse >= 0.9 ? 0.4 : 0;
     }
 
     /// <summary>
-    /// One tick of an activity LED: full brightness while the direction carries
-    /// traffic, then a step back toward the dim resting level on every idle tick.
-    /// Pure so the blink curve can be pinned without a window.
+    /// One tick of an activity LED. While the direction carries traffic the LED
+    /// alternates between full and a mid level, so a steady flow blinks instead
+    /// of burning solid; when the direction goes idle it decays to the resting
+    /// level. Pure so the blink curve can be pinned without a window.
     /// </summary>
     internal static double NextLedPulse(double bytesPerSecond, double previous)
     {
         const double activityFloor = 1.0;
-        const double step = 0.3;
-        const double resting = 0.2;
-        return bytesPerSecond > activityFloor ? 1 : Math.Max(resting, previous - step);
+        const double bright = 1.0;
+        const double dim = 0.45;
+        const double step = 0.35;
+        const double resting = 0.25;
+
+        if (bytesPerSecond > activityFloor)
+            return previous >= (bright + dim) / 2 ? dim : bright;
+
+        return Math.Max(resting, previous - step);
     }
 
     private void UpdateStatusDotBrush()
@@ -622,13 +636,6 @@ public partial class FloatingTrafficWidget : Window
     private void PinButton_Click(object sender, RoutedEventArgs e)
     {
         var onTop = PinButton.IsChecked == true;
-        ApplyAlwaysOnTop(onTop);
-        AlwaysOnTopChanged?.Invoke(onTop);
-    }
-
-    private void WidgetPinItem_Click(object sender, RoutedEventArgs e)
-    {
-        var onTop = WidgetPinItem.IsChecked;
         ApplyAlwaysOnTop(onTop);
         AlwaysOnTopChanged?.Invoke(onTop);
     }
