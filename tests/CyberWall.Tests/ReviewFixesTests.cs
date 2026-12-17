@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+using System.Windows.Controls;
 using System.Windows.Input;
 using CyberWall.UI.Dialogs;
 
@@ -21,7 +23,7 @@ public class ReviewFixesTests
     public void SpaceAndPausePauseTheChartWhenNothingOwnsTheKey(Key key)
     {
         Assert.True(CyberWall.UI.MainWindow.ShouldToggleChartPause(
-            key, ModifierKeys.None, isTextField: false, isRulesGrid: false));
+            key, ModifierKeys.None, isTextField: false, isRulesGrid: false, focusedControlOwnsKey: false));
     }
 
     [Theory]
@@ -32,14 +34,48 @@ public class ReviewFixesTests
         // The grid reserves both. Handing P to the chart while a row is focused
         // would make two adjacent keys do different things in the same list.
         Assert.False(CyberWall.UI.MainWindow.ShouldToggleChartPause(
-            key, ModifierKeys.None, isTextField: false, isRulesGrid: true));
+            key, ModifierKeys.None, isTextField: false, isRulesGrid: true, focusedControlOwnsKey: false));
     }
 
     [Fact]
     public void ATextFieldKeepsSpaceForTyping()
     {
         Assert.False(CyberWall.UI.MainWindow.ShouldToggleChartPause(
-            Key.Space, ModifierKeys.None, isTextField: true, isRulesGrid: false));
+            Key.Space, ModifierKeys.None, isTextField: true, isRulesGrid: false, focusedControlOwnsKey: false));
+    }
+
+    [Fact]
+    public void AControlThatOwnsTheKeyKeepsItForItself()
+    {
+        RunOnSta(() =>
+        {
+            // Space activates buttons, check boxes and radio buttons, and P is
+            // type-ahead inside a drop-down. The window preview handler runs
+            // before them, so it must step aside.
+            Assert.True(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(new Button()));
+            Assert.True(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(new CheckBox()));
+            Assert.True(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(new RadioButton()));
+            Assert.True(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(new ComboBox()));
+            Assert.False(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(null));
+            Assert.False(CyberWall.UI.MainWindow.FocusedControlOwnsPauseKey(new object()));
+
+            Assert.False(CyberWall.UI.MainWindow.ShouldToggleChartPause(
+                Key.Space, ModifierKeys.None, isTextField: false, isRulesGrid: false, focusedControlOwnsKey: true));
+        });
+    }
+
+    private static void RunOnSta(Action action)
+    {
+        Exception? captured = null;
+        var thread = new Thread(() =>
+        {
+            try { action(); }
+            catch (Exception ex) { captured = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (captured != null) ExceptionDispatchInfo.Capture(captured).Throw();
     }
 
     [Theory]
@@ -52,7 +88,7 @@ public class ReviewFixesTests
     public void OnlyTheBarePairTogglesPause(Key key, ModifierKeys modifiers)
     {
         Assert.False(CyberWall.UI.MainWindow.ShouldToggleChartPause(
-            key, modifiers, isTextField: false, isRulesGrid: false));
+            key, modifiers, isTextField: false, isRulesGrid: false, focusedControlOwnsKey: false));
     }
 
     // ---------------------------------------------------------------------
