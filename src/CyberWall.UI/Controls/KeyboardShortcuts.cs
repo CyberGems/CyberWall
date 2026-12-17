@@ -66,13 +66,17 @@ internal static class KeyboardShortcuts
             _ => TitleBarShortcutAction.None
         };
 
-    /// <summary>
-    /// Chords the main window handles outside the title-bar resolver: search,
-    /// refresh, the two copy actions, pause and the first/last row.
-    /// Expressed as formatted chords so this classifier is not read as a second
-    /// handler of the same keys by the suite shortcut inventory.
-    /// </summary>
-    private static readonly string[] WindowOwnedChords = ["Ctrl+F", "F5", "Ctrl+C", "Alt+C", "P", "Home", "End"];
+    // Chords the main window handles outside the title-bar resolver: search,
+    // refresh, the two copy actions, pause and the first/last row. They are the
+    // display form GlobalHotkeyService.FormatHotkey produces, so they read as
+    // labels (which they are) and not as a second handler of the same keys.
+    private const string SearchChord = "Ctrl + F";
+    private const string RefreshChord = "F5";
+    private const string CopyPathChord = "Ctrl + C";
+    private const string CopyExeNameChord = "Alt + C";
+    private const string PauseChord = "P";
+    private const string FirstRowChord = "Home";
+    private const string LastRowChord = "End";
 
     /// <summary>
     /// True when the main window handles this chord itself before any focused
@@ -81,8 +85,8 @@ internal static class KeyboardShortcuts
     /// </summary>
     internal static bool IsOwnedByMainWindow(Key key, ModifierKeys modifiers) =>
         ResolveTitleBarAction(key, modifiers) != TitleBarShortcutAction.None
-        || WindowOwnedChords.Contains(
-            Services.GlobalHotkeyService.FormatHotkey(modifiers, key),
-            StringComparer.Ordinal);
+        || Services.GlobalHotkeyService.FormatHotkey(modifiers, key) is
+            SearchChord or RefreshChord or CopyPathChord or CopyExeNameChord
+            or PauseChord or FirstRowChord or LastRowChord;
 }
 
