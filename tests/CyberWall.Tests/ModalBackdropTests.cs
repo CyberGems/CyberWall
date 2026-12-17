@@ -66,8 +66,8 @@ public class ModalBackdropTests
                 var light = DimAlpha(owner);
 
                 Assert.True(dark > light, "A dark face takes more of the veil than the pale one.");
-                Assert.InRange(light, 0.30, 0.40);
-                Assert.InRange(dark, 0.48, 0.56);
+                Assert.InRange(light, 0.40, 0.44);
+                Assert.InRange(dark, 0.56, 0.60);
             }
             finally
             {

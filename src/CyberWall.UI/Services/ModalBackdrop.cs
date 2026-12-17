@@ -54,6 +54,19 @@ public static class ModalBackdrop
         }
     }
 
+    /// <summary>
+    /// Veils the owner while a modeless dialog is open and lifts the veil when the
+    /// dialog closes. Used by windows that cannot block their owner, such as the
+    /// first-run onboarding, which still should not compete with it at full contrast.
+    /// </summary>
+    public static void ShowModeless(Window dialog)
+    {
+        var backdrop = CreateFor(dialog);
+        if (backdrop is null) return;
+        dialog.Closed += (_, _) => backdrop.Close();
+        backdrop.Show();
+    }
+
     private static Window? CreateFor(Window dialog) =>
         dialog.Owner is { IsVisible: true, WindowState: not WindowState.Minimized } owner
             ? CreateBackdrop(owner)
@@ -69,7 +82,7 @@ public static class ModalBackdrop
         // Without blur the dim itself carries the veil, so it sits a step deeper
         // than an acrylic version would. Dark faces take more of it than the
         // light face, whose paper is already pale.
-        var dimAlpha = ThemeManager.IsDarkTheme ? 0.52 : 0.36;
+        var dimAlpha = ThemeManager.IsDarkTheme ? 0.58 : 0.42;
         var backdrop = new Window
         {
             Owner = owner,

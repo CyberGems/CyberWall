@@ -917,7 +917,7 @@ public partial class SettingsView : UserControl
         var parentWindow = Window.GetWindow(this);
         var dlg = new ConfirmDialog(Strings.T("ClearAllRules"), Strings.T("ClearAllRulesConfirm"),
             iconType: ConfirmIconType.Trash) { Owner = parentWindow };
-        if (ModalBackdrop.ShowModal(dlg) == true)
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true)
         {
             if (parentWindow is MainWindow mw)
             {
@@ -931,7 +931,7 @@ public partial class SettingsView : UserControl
         var parentWindow = Window.GetWindow(this);
         var dlg = new ConfirmDialog(Strings.T("RestoreDefaultsTitle"), Strings.T("RestoreDefaultsConfirm"),
             iconType: ConfirmIconType.Warning) { Owner = parentWindow };
-        if (ModalBackdrop.ShowModal(dlg) != true) return;
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) != true) return;
 
         if (parentWindow is MainWindow mw)
         {

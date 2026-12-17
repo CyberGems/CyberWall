@@ -242,7 +242,7 @@ public partial class BackupRestoreDialog : Window
             {
                 Owner = this
             };
-            ModalBackdrop.ShowModal(errDlg);
+            ModalBackdrop.ShowModal(errDlg, errDlg.TriggerAttention, suppressBeep: false);
             return;
         }
 
@@ -288,7 +288,7 @@ public partial class BackupRestoreDialog : Window
         {
             Owner = this
         };
-        if (ModalBackdrop.ShowModal(confirm) != true) return;
+        if (ModalBackdrop.ShowModal(confirm, confirm.TriggerAttention, suppressBeep: false) != true) return;
 
         if (BackupService.DeleteBackup(selected.FilePath))
         {
@@ -312,7 +312,7 @@ public partial class BackupRestoreDialog : Window
             {
                 Owner = this
             };
-            ModalBackdrop.ShowModal(errDlg);
+            ModalBackdrop.ShowModal(errDlg, errDlg.TriggerAttention, suppressBeep: false);
             ReloadList(selectFilePath: null);
             return;
         }
@@ -329,7 +329,7 @@ public partial class BackupRestoreDialog : Window
         {
             Owner = this
         };
-        if (ModalBackdrop.ShowModal(confirm) != true) return;
+        if (ModalBackdrop.ShowModal(confirm, confirm.TriggerAttention, suppressBeep: false) != true) return;
 
         SelectedDocument = load.Document;
         SelectedFileName = selected.FileName;
