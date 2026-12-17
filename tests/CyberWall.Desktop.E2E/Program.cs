@@ -499,11 +499,12 @@ internal static class Program
                 WaitForElementGoneInProcessWindows(automation3, third.ProcessId,
                     CompactModeMenuItemName, ControlType.MenuItem, TimeSpan.FromSeconds(5));
 
-                // Double-clicking the widget body must toggle compact mode both
-                // ways and persist the last state just like the menu command.
-                ToggleCompactModeByDoubleClick(profile, widgetHandle, false);
-                ToggleCompactModeByDoubleClick(profile, widgetHandle, true);
-                Console.WriteLine("Toggled: floating traffic widget compact mode off and on by double-click");
+                // Double-clicking the widget body cycles the three views: compact
+                // (on now) -> mini -> full -> compact, persisting each state.
+                ToggleWidgetViewByDoubleClick(profile, widgetHandle, compact: false, mini: true);
+                ToggleWidgetViewByDoubleClick(profile, widgetHandle, compact: false, mini: false);
+                ToggleWidgetViewByDoubleClick(profile, widgetHandle, compact: true, mini: false);
+                Console.WriteLine("Toggled: floating traffic widget views compact, mini, full, compact by double-click");
 
                 Click(closeWidget);
                 WaitForSettings(profile,
@@ -745,7 +746,7 @@ internal static class Program
             TimeSpan.FromSeconds(10), ControlType.Button).Click();
     }
 
-    private static void ToggleCompactModeByDoubleClick(string profile, IntPtr widgetHandle, bool expected)
+    private static void ToggleWidgetViewByDoubleClick(string profile, IntPtr widgetHandle, bool compact, bool mini)
     {
         for (var attempt = 1; attempt <= 3; attempt++)
         {
@@ -753,8 +754,9 @@ internal static class Program
             try
             {
                 WaitForSettings(profile,
-                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean() == expected,
-                    $"TrafficWidgetCompactMode={expected.ToString().ToLowerInvariant()} after double-click",
+                    root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean() == compact &&
+                            root.GetProperty("TrafficWidgetMiniMode").GetBoolean() == mini,
+                    $"TrafficWidgetCompactMode={compact.ToString().ToLowerInvariant()}, TrafficWidgetMiniMode={mini.ToString().ToLowerInvariant()} after double-click",
                     TimeSpan.FromSeconds(3));
                 return;
             }
@@ -762,12 +764,12 @@ internal static class Program
             {
                 // The widget ignores toggles inside a 250 ms guard, and a busy
                 // runner can swallow a synthetic double-click. Let it settle.
-                Console.WriteLine("Retrying: widget double-click compact toggle");
+                Console.WriteLine("Retrying: widget double-click view cycle");
                 Thread.Sleep(400);
             }
         }
         throw new TimeoutException(
-            $"Widget double-click did not set TrafficWidgetCompactMode={expected}.");
+            $"Widget double-click did not reach compact={compact}, mini={mini}.");
     }
 
     private static void DoubleClickWidgetBody(IntPtr widgetHandle)
