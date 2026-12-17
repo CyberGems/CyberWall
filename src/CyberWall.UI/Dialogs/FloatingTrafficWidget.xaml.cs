@@ -31,6 +31,10 @@ public partial class FloatingTrafficWidget : Window
 
     private const int HistorySlots = 60;
 
+    /// <summary>Widget width in the full and compact views; the mini view is narrower.</summary>
+    private const double FullWidth = 330;
+    private const double MiniWidth = 196;
+
     private readonly DispatcherTimer _timer;
     private IntPtr _windowHandle;
     private bool _positionApplied;
@@ -38,7 +42,10 @@ public partial class FloatingTrafficWidget : Window
     private FirewallMode _firewallMode = FirewallMode.Ask;
     private bool _online = true;
     private bool _compactMode;
+    private bool _miniMode;
     private long _lastCompactToggleTime;
+    private double _miniDownPulse = 0.2;
+    private double _miniUpPulse = 0.2;
     private double _currentDown;
     private double _currentUp;
     private double _peakDown;
@@ -70,6 +77,7 @@ public partial class FloatingTrafficWidget : Window
         CyberWallWindowChrome.Apply(this, 12);
         Icon = AppIconHelper.CreateShieldImageSource(64);
         _compactMode = App.Settings.TrafficWidgetCompactMode;
+        _miniMode = App.Settings.TrafficWidgetMiniMode;
         ApplyAlwaysOnTop(App.Settings.TrafficWidgetAlwaysOnTop);
         ApplySectionVisibility();
         RefreshLanguage();
@@ -154,25 +162,29 @@ public partial class FloatingTrafficWidget : Window
 
     private void ApplySectionVisibility()
     {
-        HeaderDivider.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
-        DownRow.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
-        RowDivider.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
-        UpRow.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
-        CompactSpeeds.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
+        // The mini view replaces the whole body: one big readout and two LEDs.
+        MiniView.Visibility = _miniMode ? Visibility.Visible : Visibility.Collapsed;
+        Width = _miniMode ? MiniWidth : FullWidth;
+        HeaderDivider.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
+        DownRow.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
+        RowDivider.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
+        UpRow.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
+        CompactSpeeds.Visibility = (_compactMode && !_miniMode) ? Visibility.Visible : Visibility.Collapsed;
 
         // In compact mode, the live graph is the focal element and is always visible
-        GraphSection.Visibility = (_compactMode || App.Settings.TrafficWidgetShowGraph) ? Visibility.Visible : Visibility.Collapsed;
+        GraphSection.Visibility = (!_miniMode && (_compactMode || App.Settings.TrafficWidgetShowGraph)) ? Visibility.Visible : Visibility.Collapsed;
         GraphSection.Margin = _compactMode ? new Thickness(0, 4, 0, 0) : new Thickness(0, 10, 0, 0);
 
-        SessionDivider.Visibility = (!_compactMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
-        SessionSection.Visibility = (!_compactMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
+        SessionDivider.Visibility = (!_compactMode && !_miniMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
+        SessionSection.Visibility = (!_compactMode && !_miniMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
 
         WidgetCompactItem.IsChecked = _compactMode;
+        WidgetMiniItem.IsChecked = _miniMode;
         WidgetGraphItem.IsChecked = App.Settings.TrafficWidgetShowGraph;
         WidgetSessionItem.IsChecked = App.Settings.TrafficWidgetShowSession;
 
-        WidgetGraphItem.IsEnabled = !_compactMode;
-        WidgetSessionItem.IsEnabled = !_compactMode;
+        WidgetGraphItem.IsEnabled = !_compactMode && !_miniMode;
+        WidgetSessionItem.IsEnabled = !_compactMode && !_miniMode;
     }
 
     public void ToggleCompactMode()
@@ -181,12 +193,26 @@ public partial class FloatingTrafficWidget : Window
         if (Stopwatch.GetElapsedTime(_lastCompactToggleTime, now).TotalMilliseconds < 250) return;
         _lastCompactToggleTime = now;
 
+        // From the mini view a double-click returns to the full view, the same
+        // way it leaves compact mode.
+        if (_miniMode)
+        {
+            SetMiniMode(false);
+            return;
+        }
+
         SetCompactMode(!_compactMode);
     }
 
     public void SetCompactMode(bool compact)
     {
         _compactMode = compact;
+        // The three views are exclusive: turning compact on leaves the mini view.
+        if (compact && _miniMode)
+        {
+            _miniMode = false;
+            App.Settings.TrafficWidgetMiniMode = false;
+        }
         App.Settings.TrafficWidgetCompactMode = compact;
         App.Settings.Save();
         ApplySectionVisibility();
@@ -257,11 +283,49 @@ public partial class FloatingTrafficWidget : Window
 
         DownValueText.Text = NetworkSpeedService.FormatSpeed(_currentDown);
         UpValueText.Text = NetworkSpeedService.FormatSpeed(_currentUp);
+        UpdateMiniView();
         SessionDownVal.Text = NetworkSpeedService.FormatBytes(_snapshot.TotalBytesReceived);
         SessionUpVal.Text = NetworkSpeedService.FormatBytes(_snapshot.TotalBytesSent);
         AdapterVal.Text = string.IsNullOrWhiteSpace(_snapshot.AdapterName) ? "-" : _snapshot.AdapterName;
         // Limited protection stays amber even when the adapter is offline.
         UpdateStatusDotBrush();
+    }
+
+    /// <summary>
+    /// The mini view shows one big speed readout for the busier direction and two
+    /// LEDs that pulse while their direction carries traffic. The pulse decays a
+    /// step every tick, so a steady flow reads as a steady blink instead of a
+    /// solid light, and an idle direction settles back to a dim dot.
+    /// </summary>
+    private void UpdateMiniView()
+    {
+        if (!_miniMode) return;
+
+        _miniDownPulse = NextLedPulse(_currentDown, _miniDownPulse);
+        _miniUpPulse = NextLedPulse(_currentUp, _miniUpPulse);
+        MiniDownLed.Opacity = _miniDownPulse;
+        MiniUpLed.Opacity = _miniUpPulse;
+
+        var downloadLeads = _currentDown >= _currentUp;
+        MiniDirectionGlyph.Text = downloadLeads ? "↓" : "↑";
+        MiniDirectionGlyph.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
+            downloadLeads ? "TrafficDownBrush" : "TrafficUploadBrush");
+        MiniSpeedText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
+            downloadLeads ? "TrafficDownBrush" : "TrafficUploadBrush");
+        MiniSpeedText.Text = NetworkSpeedService.FormatSpeed(downloadLeads ? _currentDown : _currentUp);
+    }
+
+    /// <summary>
+    /// One tick of an activity LED: full brightness while the direction carries
+    /// traffic, then a step back toward the dim resting level on every idle tick.
+    /// Pure so the blink curve can be pinned without a window.
+    /// </summary>
+    internal static double NextLedPulse(double bytesPerSecond, double previous)
+    {
+        const double activityFloor = 1.0;
+        const double step = 0.3;
+        const double resting = 0.2;
+        return bytesPerSecond > activityFloor ? 1 : Math.Max(resting, previous - step);
     }
 
     private void UpdateStatusDotBrush()
@@ -438,8 +502,9 @@ public partial class FloatingTrafficWidget : Window
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         // SizeToContent means taller content (a longer translation, a different DPI) could push
-        // the widget past the bottom edge, so re-clamp once the new size is known.
-        if (_positionApplied && e.HeightChanged) MoveOnScreen(Left, Top);
+        // the widget past the bottom edge, so re-clamp once the new size is known. Switching to
+        // the mini view also changes the width, which can push it past the right edge.
+        if (_positionApplied && (e.HeightChanged || e.WidthChanged)) MoveOnScreen(Left, Top);
     }
 
     private void Widget_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -571,6 +636,30 @@ public partial class FloatingTrafficWidget : Window
     private void WidgetCompactItem_Click(object sender, RoutedEventArgs e)
     {
         SetCompactMode(WidgetCompactItem.IsChecked == true);
+    }
+
+    private void WidgetMiniItem_Click(object sender, RoutedEventArgs e)
+    {
+        SetMiniMode(WidgetMiniItem.IsChecked == true);
+    }
+
+    /// <summary>
+    /// Switches the widget to the smallest view: a single big speed readout with
+    /// two activity LEDs. Exclusive with the compact view, since both replace the
+    /// body of the widget.
+    /// </summary>
+    public void SetMiniMode(bool mini)
+    {
+        _miniMode = mini;
+        if (mini && _compactMode)
+        {
+            _compactMode = false;
+            App.Settings.TrafficWidgetCompactMode = false;
+        }
+        App.Settings.TrafficWidgetMiniMode = mini;
+        App.Settings.Save();
+        ApplySectionVisibility();
+        RefreshData();
     }
 
     private void WidgetShowItem_Click(object sender, RoutedEventArgs e) => ShowMainWindowRequested?.Invoke();

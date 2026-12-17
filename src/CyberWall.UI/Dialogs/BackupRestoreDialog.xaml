@@ -225,7 +225,7 @@
                         <TextBlock x:Name="SubtitleLbl" Text="{Binding [BackupRestorePickHint], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,2,12,0"/>
                     </StackPanel>
 
-                    <Button x:Name="CloseHeaderBtn" Grid.Column="2" Content="✕" Style="{StaticResource TitleCloseButton}" VerticalAlignment="Top" Click="CancelBtn_Click"/>
+                    <Button x:Name="CloseHeaderBtn" Grid.Column="2" Content="✕" Style="{StaticResource TitleCloseButton}" VerticalAlignment="Top" Click="CancelBtn_Click" AutomationProperties.AcceleratorKey="Esc"/>
                 </Grid>
             </Border>
 

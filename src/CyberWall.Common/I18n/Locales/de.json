@@ -242,6 +242,7 @@
   "ChartPausedBadge": "PAUSIERT",
   "WidgetMore": "Weitere Optionen",
   "WidgetCompactMode": "Kompaktmodus",
+  "WidgetMiniMode": "Mini-Ansicht",
   "WidgetCompactHint": "Doppelklick schaltet den Kompaktmodus um",
   "NetworkWidgetMenu": "Netzwerk-Widget...",
   "WidgetGraphTitle": "Netzwerkverkehr in Echtzeit (60 s)",

@@ -242,6 +242,7 @@
   "ChartPausedBadge": "IN PAUSA",
   "WidgetMore": "Altre opzioni",
   "WidgetCompactMode": "Modalità compatta",
+  "WidgetMiniMode": "Vista mini",
   "WidgetCompactHint": "Doppio clic per attivare la modalità compatta",
   "NetworkWidgetMenu": "Widget di rete...",
   "WidgetGraphTitle": "Traffico di rete in tempo reale (60 s)",
