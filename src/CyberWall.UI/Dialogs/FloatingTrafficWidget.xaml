@@ -104,6 +104,14 @@
                 </MenuItem.Icon>
             </MenuItem>
 
+            <MenuItem x:Name="WidgetMiniItem" Header="{Binding [WidgetMiniMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMiniItem_Click">
+                <MenuItem.Icon>
+                    <Path Data="M 3 6 H 21 V 18 H 3 Z M 7 12 H 10 M 14 12 H 17"
+                          Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                </MenuItem.Icon>
+            </MenuItem>
+
             <MenuItem x:Name="WidgetShowItem" Header="{Binding [WidgetShowMainWindow], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="WidgetShowItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 2 4 H 22 V 18 H 2 Z M 2 8 H 22"
@@ -221,6 +229,18 @@
             </Grid>
 
             <Border x:Name="HeaderDivider" Grid.Row="1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,10"/>
+
+            <!-- Mini view: one big speed readout and two activity LEDs -->
+            <Grid x:Name="MiniView" Grid.Row="1" Grid.RowSpan="7" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Ellipse x:Name="MiniDownLed" Width="8" Height="8" Fill="{DynamicResource TrafficDownBrush}" Opacity="0.2" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                        <Ellipse x:Name="MiniUpLed" Width="8" Height="8" Fill="{DynamicResource TrafficUploadBrush}" Opacity="0.2" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="MiniDirectionGlyph" Text="↓" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock x:Name="MiniSpeedText" Text="0.0 B/s" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TrafficDownBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
 
             <!-- Download row -->
             <Grid x:Name="DownRow" Grid.Row="2"

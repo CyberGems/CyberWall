@@ -101,6 +101,9 @@ public partial class AboutView : UserControl
         }
         RenderInlineUpdateState();
 
+        // The close button is an icon, so its Escape shortcut rides the tooltip
+        // as a keycap, the same way the main window announces its chords.
+        CloseButton.ToolTip = Controls.HotkeyToolTipContent.WithShortcut(Strings.T("Close"), "Esc");
         AboutFooterCopyright.ToolTip = Strings.T("VisitWebsite");
         AboutFooterWebsiteBtn.ToolTip = Strings.T("VisitWebsite");
         AutomationProperties.SetName(AboutFooterWebsiteBtn, Strings.T("VisitWebsite"));

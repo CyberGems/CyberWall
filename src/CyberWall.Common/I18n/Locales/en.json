@@ -242,6 +242,7 @@
   "ChartPausedBadge": "PAUSED",
   "WidgetMore": "More options",
   "WidgetCompactMode": "Compact mode",
+  "WidgetMiniMode": "Mini view",
   "WidgetCompactHint": "Double-click to toggle compact mode",
   "NetworkWidgetMenu": "Network widget...",
   "WidgetGraphTitle": "Live network traffic (60s)",

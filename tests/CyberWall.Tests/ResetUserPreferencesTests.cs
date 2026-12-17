@@ -40,6 +40,7 @@ public class ResetUserPreferencesTests
         nameof(AppSettings.BlockedRulesExpanded),
         nameof(AppSettings.TrafficWidgetAlwaysOnTop),
         nameof(AppSettings.TrafficWidgetCompactMode),
+        nameof(AppSettings.TrafficWidgetMiniMode),
         nameof(AppSettings.TrafficWidgetShowGraph),
         nameof(AppSettings.TrafficWidgetShowSession),
 
@@ -140,6 +141,7 @@ public class ResetUserPreferencesTests
             BlockedRulesExpanded = false,
             TrafficWidgetAlwaysOnTop = false,
             TrafficWidgetCompactMode = true,
+            TrafficWidgetMiniMode = true,
             TrafficWidgetShowGraph = false,
             TrafficWidgetShowSession = false,
 
@@ -181,6 +183,7 @@ public class ResetUserPreferencesTests
         Assert.False(settings.BlockedRulesExpanded);
         Assert.False(settings.TrafficWidgetAlwaysOnTop);
         Assert.True(settings.TrafficWidgetCompactMode);
+        Assert.True(settings.TrafficWidgetMiniMode);
         Assert.False(settings.TrafficWidgetShowGraph);
         Assert.False(settings.TrafficWidgetShowSession);
 

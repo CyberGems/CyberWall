@@ -169,6 +169,8 @@ public sealed class AppSettings
     public bool TrafficWidgetVisible { get; set; } = false;
     public bool TrafficWidgetAlwaysOnTop { get; set; } = true;
     public bool TrafficWidgetCompactMode { get; set; } = false;
+    /// <summary>The third, smallest widget view: one big speed readout and two activity LEDs.</summary>
+    public bool TrafficWidgetMiniMode { get; set; } = false;
     public bool TrafficWidgetShowGraph { get; set; } = true;
     public bool TrafficWidgetShowSession { get; set; } = true;
     public bool HasSeenTrayPinTip { get; set; } = false;
@@ -256,6 +258,7 @@ public sealed class AppSettings
         BlockedRulesExpanded = restored.BlockedRulesExpanded;
         TrafficWidgetAlwaysOnTop = restored.TrafficWidgetAlwaysOnTop;
         TrafficWidgetCompactMode = restored.TrafficWidgetCompactMode;
+        TrafficWidgetMiniMode = restored.TrafficWidgetMiniMode;
         TrafficWidgetShowGraph = restored.TrafficWidgetShowGraph;
         TrafficWidgetShowSession = restored.TrafficWidgetShowSession;
         AutoBackupEnabled = restored.AutoBackupEnabled;

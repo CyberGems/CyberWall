@@ -122,6 +122,9 @@ public partial class BackupRestoreDialog : Window, IModalAttentionWindow
         CancelTextLbl.Text = Strings.T("Cancel");
         RestoreBtn.Content = Strings.T("BackupRestoreApplyBtn");
         AutomationProperties.SetName(CloseHeaderBtn, Strings.T("Cancel"));
+        // The close button is an icon, so its Escape shortcut rides the tooltip
+        // as a keycap, the same way the main window announces its chords.
+        CloseHeaderBtn.ToolTip = Controls.HotkeyToolTipContent.WithShortcut(Strings.T("Cancel"), "Esc");
     }
 
     private void ReloadList(string? selectFilePath)
