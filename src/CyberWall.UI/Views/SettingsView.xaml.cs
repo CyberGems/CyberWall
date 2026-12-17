@@ -1423,7 +1423,7 @@ public partial class SettingsView : UserControl
         if (Window.GetWindow(this) is not MainWindow mw) return;
 
         var dlg = new BackupRestoreDialog(_s) { Owner = mw };
-        if (ModalBackdrop.ShowModal(dlg) == true && dlg.SelectedDocument != null)
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true && dlg.SelectedDocument != null)
         {
             mw.RestoreFromBackup(dlg.SelectedDocument, dlg.RestoreRules, dlg.RestoreSettings);
             LoadCurrentSettings();

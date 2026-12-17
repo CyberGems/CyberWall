@@ -13,8 +13,14 @@ using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
 namespace CyberWall.UI.Dialogs;
 
-public partial class BackupRestoreDialog : Window
+public partial class BackupRestoreDialog : Window, IModalAttentionWindow
 {
+    private DateTime _lastAttentionTime = DateTime.MinValue;
+
+    /// <summary>Pulses the dialog when the user clicks the dimmed owner behind it.</summary>
+    public void TriggerAttention() =>
+        ModalAttentionHelper.Trigger(this, OuterBorder, WindowScale, WindowGlow, ref _lastAttentionTime);
+
     private sealed class BackupItemViewModel
     {
         public required BackupEntryInfo Entry { get; init; }

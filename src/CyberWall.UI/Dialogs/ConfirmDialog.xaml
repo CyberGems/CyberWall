@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
         xmlns:conv="clr-namespace:CyberWall.UI.Converters"
+        xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
         Title="CyberWall" SizeToContent="Height" MinHeight="185" Width="500" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed"
@@ -163,8 +164,18 @@
             <!-- Bottom Action Button Bar -->
             <Border Grid.Row="1" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,11,11" Padding="18,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="OkBtn" Content="{Binding [Ok], Source={x:Static i18n:Loc.Instance}}" MinWidth="100" Height="34" Padding="14,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ok_Click" IsDefault="True"/>
-                    <Button x:Name="CancelBtn" Content="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" MinWidth="100" Height="34" Padding="14,0" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True"/>
+                    <Button x:Name="OkBtn" MinWidth="100" Height="34" Padding="14,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ok_Click" IsDefault="True" AutomationProperties.AcceleratorKey="Enter">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="OkTextLbl" Text="{Binding [Ok], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                            <ctrl:HotkeyBadge Kind="Enter" OnAccent="True" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="CancelBtn" MinWidth="100" Height="34" Padding="14,0" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True" AutomationProperties.AcceleratorKey="Esc">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="CancelTextLbl" Text="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                            <ctrl:HotkeyBadge Kind="Escape" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

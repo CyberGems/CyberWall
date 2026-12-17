@@ -38,8 +38,8 @@ public partial class ConfirmDialog : Window, IModalAttentionWindow
 
         AppTitleLbl.Text = string.IsNullOrWhiteSpace(appName) ? System.IO.Path.GetFileNameWithoutExtension(appPath) : appName;
         MessageLbl.Text = Strings.T("RemoveRuleConfirm");
-        OkBtn.Content = Strings.T("Ok");
-        CancelBtn.Content = Strings.T("Cancel");
+        OkTextLbl.Text = Strings.T("Ok");
+        CancelTextLbl.Text = Strings.T("Cancel");
 
         var icon = IconConv.Convert(appPath, typeof(ImageSource), null!, null!) as ImageSource;
         if (icon != null)
@@ -68,15 +68,18 @@ public partial class ConfirmDialog : Window, IModalAttentionWindow
 
         AppTitleLbl.Text = title;
         MessageLbl.Text = message;
-        OkBtn.Content = string.IsNullOrWhiteSpace(okText) ? Strings.T("Ok") : okText;
+        OkTextLbl.Text = string.IsNullOrWhiteSpace(okText) ? Strings.T("Ok") : okText;
 
         if (string.IsNullOrWhiteSpace(cancelText))
         {
             CancelBtn.Visibility = Visibility.Collapsed;
+            // A single-button notice has nothing to dismiss to, so the corner X
+            // would only offer a second way to press OK.
+            CloseBtn.Visibility = Visibility.Collapsed;
         }
         else
         {
-            CancelBtn.Content = cancelText;
+            CancelTextLbl.Text = cancelText;
             CancelBtn.Visibility = Visibility.Visible;
         }
 

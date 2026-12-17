@@ -2316,7 +2316,7 @@ public partial class MainWindow : Window
         _recentCountriesByApp.TryGetValue(norm, out var recentList);
         var initialList = recentList != null ? recentList.ToArray() : (geo is { HasCountry: true, Iso2: { } iso } ? [iso] : null);
         var dlg = new EditRuleDialog(rule, geo, initialList) { Owner = this };
-        if (ModalBackdrop.ShowModal(dlg) == true)
+        if (ModalBackdrop.ShowModal(dlg, dlg.TriggerAttention, suppressBeep: false) == true)
         {
             _svc.UpdateRule(rule.AppPath, dlg.InboundVerdict, dlg.OutboundVerdict);
             RefreshRules(SearchBox.Text);
