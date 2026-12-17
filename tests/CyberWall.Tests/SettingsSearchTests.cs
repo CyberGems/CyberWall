@@ -233,6 +233,13 @@ public class SettingsSearchViewTests
                 Assert.False(view.TryHandleEscapeKey());
                 activeHotkeyField.SetValue(view, null);
 
+                // A chord the main window owns is refused with an explanation.
+                var reject = typeof(SettingsView).GetMethod(
+                    "RejectCapturedHotkey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                reject.Invoke(view, new object[] { view.GlobalHotkeyBox, "GlobalHotkeyWindowOwned" });
+                Assert.Equal(Visibility.Visible, view.GlobalHotkeyErrorLbl.Visibility);
+                Assert.Equal(Strings.T("GlobalHotkeyWindowOwned"), view.GlobalHotkeyErrorLbl.Text);
+
                 view.SearchClearBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Equal(string.Empty, view.SearchBox.Text);
                 Assert.Equal(Visibility.Visible, view.GeneralCard.Visibility);

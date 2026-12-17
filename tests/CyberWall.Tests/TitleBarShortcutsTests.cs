@@ -37,6 +37,25 @@ public class TitleBarShortcutsTests
     }
 
     [Theory]
+    [InlineData(Key.M, ModifierKeys.Alt, true)]
+    [InlineData(Key.D1, ModifierKeys.Control, true)]
+    [InlineData(Key.F, ModifierKeys.Control, true)]
+    [InlineData(Key.F5, ModifierKeys.None, true)]
+    [InlineData(Key.C, ModifierKeys.Control, true)]
+    [InlineData(Key.C, ModifierKeys.Alt, true)]
+    [InlineData(Key.P, ModifierKeys.None, true)]
+    [InlineData(Key.W, ModifierKeys.Alt | ModifierKeys.Shift, false)]
+    [InlineData(Key.F2, ModifierKeys.Alt | ModifierKeys.Shift, false)]
+    [InlineData(Key.M, ModifierKeys.Control | ModifierKeys.Alt, false)]
+    [InlineData(Key.F, ModifierKeys.None, false)]
+    public void KnowsWhichChordsTheMainWindowOwns(Key key, ModifierKeys modifiers, bool expected)
+    {
+        // The global hotkey recorder refuses these chords because the window
+        // resolves them first (CW-KB-003).
+        Assert.Equal(expected, KeyboardShortcuts.IsOwnedByMainWindow(key, modifiers));
+    }
+
+    [Theory]
     [InlineData(Key.M, ModifierKeys.Control | ModifierKeys.Alt)]
     [InlineData(Key.N, ModifierKeys.Control | ModifierKeys.Alt)]
     [InlineData(Key.M, ModifierKeys.None)]

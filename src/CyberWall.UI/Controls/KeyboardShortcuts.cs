@@ -65,5 +65,28 @@ internal static class KeyboardShortcuts
             (ModifierKeys.Control, Key.D5 or Key.NumPad5 or Key.OemComma) => TitleBarShortcutAction.OpenSettings,
             _ => TitleBarShortcutAction.None
         };
+
+    // Chords the main window handles outside the title-bar resolver: search,
+    // refresh, the two copy actions, pause and the first/last row. They are the
+    // display form GlobalHotkeyService.FormatHotkey produces, so they read as
+    // labels (which they are) and not as a second handler of the same keys.
+    private const string SearchChord = "Ctrl + F";
+    private const string RefreshChord = "F5";
+    private const string CopyPathChord = "Ctrl + C";
+    private const string CopyExeNameChord = "Alt + C";
+    private const string PauseChord = "P";
+    private const string FirstRowChord = "Home";
+    private const string LastRowChord = "End";
+
+    /// <summary>
+    /// True when the main window handles this chord itself before any focused
+    /// control sees it. Settings refuses these as global hotkeys: registering
+    /// one would silently kill the window shortcut.
+    /// </summary>
+    internal static bool IsOwnedByMainWindow(Key key, ModifierKeys modifiers) =>
+        ResolveTitleBarAction(key, modifiers) != TitleBarShortcutAction.None
+        || Services.GlobalHotkeyService.FormatHotkey(modifiers, key) is
+            SearchChord or RefreshChord or CopyPathChord or CopyExeNameChord
+            or PauseChord or FirstRowChord or LastRowChord;
 }
 

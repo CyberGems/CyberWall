@@ -350,12 +350,7 @@ public partial class SettingsView : UserControl
         {
             // Alt+Space opens the system menu and Alt+Tab switches windows, so capturing
             // them would fail in confusing ways. Say why nothing was taken.
-            var reservedId = HotkeyIdFor(box);
-            box.Text = GlobalHotkeyService.FormatDisplay(_committedHotkeys[reservedId]);
-            var reservedError = ErrorLabelFor(reservedId);
-            reservedError.Text = Strings.T("GlobalHotkeyUnusable");
-            reservedError.Visibility = Visibility.Visible;
-            Keyboard.ClearFocus();
+            RejectCapturedHotkey(box, "GlobalHotkeyUnusable");
             return;
         }
 
@@ -367,11 +362,30 @@ public partial class SettingsView : UserControl
             return;
         }
 
+        // The main window resolves its own chords before any control sees them,
+        // so a global hotkey with the same combination would never fire locally.
+        if (modifiers != ModifierKeys.None && KeyboardShortcuts.IsOwnedByMainWindow(key, modifiers))
+        {
+            RejectCapturedHotkey(box, "GlobalHotkeyWindowOwned");
+            return;
+        }
+
         var candidate = GlobalHotkeyService.FormatHotkey(modifiers, key);
         box.Text = candidate;
         if (modifiers == ModifierKeys.None) return;
 
         TryApplyHotkey(box, candidate);
+        Keyboard.ClearFocus();
+    }
+
+    /// <summary>
+    /// Puts the committed combination back, shows the reason next to the field
+    /// and leaves the recorder.
+    /// </summary>
+    private void RejectCapturedHotkey(TextBox box, string messageKey)
+    {
+        var id = HotkeyIdFor(box);
+        RejectHotkey(box, ErrorLabelFor(id), id, messageKey);
         Keyboard.ClearFocus();
     }
 
