@@ -440,9 +440,6 @@ public partial class AppInfoToast : Window
             return;
         }
 
-        var textBrush = (Brush)FindResource("TextBrush");
-        var subTextBrush = (Brush)FindResource("SubTextBrush");
-
         // Match either "App: details" or "App cambió de versión..." / "App version changed..." / "App executable changed."
         int splitIdx = -1;
         bool includeColon = false;
@@ -469,8 +466,14 @@ public partial class AppInfoToast : Window
         {
             var appName = includeColon ? message[..(splitIdx + 1)] : message[..splitIdx];
             var rest = includeColon ? message[(splitIdx + 1)..] : message[splitIdx..];
-            descLbl.Inlines.Add(new Bold(new Run(appName)) { Foreground = textBrush });
-            descLbl.Inlines.Add(new Run(rest) { Foreground = subTextBrush });
+            // Theme brushes are frozen and replaced on a theme change, so the runs
+            // must track the resource instead of snapshotting the current brush.
+            var appNameRun = new Bold(new Run(appName));
+            appNameRun.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
+            var restRun = new Run(rest);
+            restRun.SetResourceReference(TextElement.ForegroundProperty, "SubTextBrush");
+            descLbl.Inlines.Add(appNameRun);
+            descLbl.Inlines.Add(restRun);
         }
         else
         {

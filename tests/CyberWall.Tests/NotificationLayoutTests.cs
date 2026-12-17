@@ -1,5 +1,7 @@
 using System.Reflection;
 using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Media;
 using System.Windows.Threading;
 using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
@@ -75,6 +77,50 @@ public class NotificationLayoutTests
                 settingsProperty.SetValue(null, previousSettings);
             }
         });
+    }
+
+    [Fact]
+    public void DescriptionRunsFollowTheThemeWhenItChangesWhileTheToastIsOpen()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var resources = LimitedProtectionSurfacesTests.LoadApplicationResources();
+            Application.Current.Resources.MergedDictionaries.Add(resources);
+            var settingsProperty = typeof(App).GetProperty(nameof(App.Settings), BindingFlags.Static | BindingFlags.Public)!;
+            var previousSettings = App.Settings;
+            AppInfoToast? toast = null;
+            try
+            {
+                settingsProperty.SetValue(null, new AppSettings { NotificationMonitor = 0, NotificationPosition = PopupPosition.BottomRight });
+                ThemeManager.Apply(AppTheme.CyberWall);
+                toast = new AppInfoToast("Ejecutable modificado", "CyberSnap: el ejecutable ha cambiado.", @"C:\Tests\cybersnap.exe") { Opacity = 0, Topmost = false };
+
+                ThemeManager.Apply(AppTheme.Light);
+                var palette = ThemeManager.Get(AppTheme.Light);
+                var items = (System.Collections.IEnumerable)typeof(AppInfoToast)
+                    .GetField("_items", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(toast)!;
+                var entry = Assert.Single(items.Cast<object>());
+                var desc = (System.Windows.Controls.TextBlock)entry.GetType().GetProperty("DescLbl")!.GetValue(entry)!;
+
+                var bold = Assert.IsType<Bold>(desc.Inlines.FirstInline);
+                var rest = Assert.IsType<Run>(bold.NextInline);
+                Assert.Equal(palette.Text, Hex(bold.Foreground));
+                Assert.Equal(palette.SubText, Hex(rest.Foreground));
+            }
+            finally
+            {
+                toast?.Close();
+                settingsProperty.SetValue(null, previousSettings);
+                Application.Current.Resources.MergedDictionaries.Remove(resources);
+                ThemeManager.Apply(AppTheme.CyberWall);
+            }
+        });
+    }
+
+    private static string Hex(Brush brush)
+    {
+        var color = Assert.IsType<SolidColorBrush>(brush).Color;
+        return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
     private static ConnectionEvent MakeEvent(string name) => new()
