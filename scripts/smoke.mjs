@@ -209,6 +209,25 @@ if (!onboardingDialog.includes('OnboardingWindow') || !mainWindow.includes('Onbo
   process.exit(1);
 }
 
+const settingsXaml = fs.readFileSync(path.resolve('src/CyberWall.UI/Views/SettingsView.xaml'), 'utf8');
+const settingsCode = fs.readFileSync(path.resolve('src/CyberWall.UI/Views/SettingsView.xaml.cs'), 'utf8');
+const settingsSearch = fs.readFileSync(path.resolve('src/CyberWall.Common/Settings/SettingsSearch.cs'), 'utf8');
+if (!settingsXaml.includes('x:Name="SearchBox"') ||
+    !settingsXaml.includes('controls:TextFieldContextMenu.Enabled="True"') ||
+    !settingsXaml.includes('AutomationProperties.LiveSetting="Polite"') ||
+    !settingsXaml.includes('x:Name="SearchClearBtn"') ||
+    !settingsCode.includes('SettingsSearch.Filter') ||
+    !settingsCode.includes('TryHandleEscapeKey') ||
+    !settingsCode.includes('CloseRequested') ||
+    !mainWindow.includes('SettingsTabContent.FocusSearch()') ||
+    !mainWindow.includes('SettingsTabContent.CloseRequested') ||
+    !settingsSearch.includes('Normalize(') ||
+    !settingsSearch.includes('Tokenize(')) {
+  console.error('SMOKE FAIL CyberWall settings search wiring missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall settings search wiring');
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 // The desktop E2E runs over a throwaway profile. Every shared data path must go
