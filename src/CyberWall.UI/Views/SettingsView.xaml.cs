@@ -773,6 +773,7 @@ public partial class SettingsView : UserControl
         LocationSep5.Visibility = Show(adapter && (sharedLocation || prompts || toasts));
         LocationCard.Visibility = Show(locationAny);
         SecLocationLbl.Visibility = Show(locationAny);
+        SecLocationDescLbl.Visibility = SecLocationLbl.Visibility;
 
         // System & Behavior
         StartupRow.Visibility = V("system.runAtStartup");
@@ -810,12 +811,14 @@ public partial class SettingsView : UserControl
         bool systemAny = startupBlock || updatesBlock || promptsBlock || shortcutsBlock;
         SystemCard.Visibility = Show(systemAny);
         SecSystemLbl.Visibility = Show(systemAny);
+        SecSystemDescLbl.Visibility = SecSystemLbl.Visibility;
 
         // Firewall rules
         bool clearRules = M("rules.clearAll");
         ClearAllRow.Visibility = Show(clearRules);
         RulesCard.Visibility = Show(clearRules);
         SecRulesLbl.Visibility = Show(clearRules);
+        SecRulesDescLbl.Visibility = SecRulesLbl.Visibility;
 
         // Backups
         AutoBackupRow.Visibility = V("backups.autoBackup");
@@ -835,12 +838,14 @@ public partial class SettingsView : UserControl
         bool backupsAny = autoBackup || backupOptions || backupFolder || backupActions;
         BackupsCard.Visibility = Show(backupsAny);
         SecBackupsLbl.Visibility = Show(backupsAny);
+        SecBackupsDescLbl.Visibility = SecBackupsLbl.Visibility;
 
         // Restore defaults
         bool restoreDefaults = M("restore.defaults");
         RestoreDefaultsRow.Visibility = Show(restoreDefaults);
         RestoreDefaultsCard.Visibility = Show(restoreDefaults);
         SecRestoreDefaultsLbl.Visibility = Show(restoreDefaults);
+        SecRestoreDefaultsDescLbl.Visibility = SecRestoreDefaultsLbl.Visibility;
 
         FooterCard.Visibility = Show(!active);
         SearchEmptyPanel.Visibility = Show(active && matched.Count == 0);
