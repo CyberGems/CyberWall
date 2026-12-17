@@ -330,3 +330,13 @@ if (!protectionStatusSource.includes('BrushKeyFor') ||
   process.exit(1);
 }
 console.log('SMOKE PASS CyberWall taskbar overlay wiring');
+
+// Keyboard Everywhere pilot: the static inventory guard always runs; the
+// runtime harness shows real WPF windows offscreen over an isolated profile,
+// so it runs only on Windows (see ../SUITE-KEYBOARD.md).
+execFileSync(process.execPath, ['scripts/keyboard-inventory.mjs'], { stdio: 'inherit' });
+if (process.platform === 'win32') {
+  execFileSync('dotnet', ['run', '--project', 'tests/CyberWall.Keyboard.Smoke/CyberWall.Keyboard.Smoke.csproj'], { stdio: 'inherit' });
+} else {
+  console.log('SMOKE SKIP CyberWall keyboard runtime checks (WPF harness runs on Windows only)');
+}

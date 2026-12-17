@@ -1657,14 +1657,27 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Whether Space or P should pause the live chart. Kept pure so the rule can
-    /// be pinned without building the window: a text field and the rules grid
-    /// both own Space, and the window handler runs before either of them.
+    /// be pinned without building the window: a text field, the rules grid and
+    /// any focused control that owns the key keep it, and the window handler
+    /// runs before all of them.
     /// </summary>
-    internal static bool ShouldToggleChartPause(Key key, ModifierKeys modifiers, bool isTextField, bool isRulesGrid) =>
+    internal static bool ShouldToggleChartPause(Key key, ModifierKeys modifiers, bool isTextField, bool isRulesGrid, bool focusedControlOwnsKey) =>
         (key is Key.Space or Key.P) &&
         modifiers == ModifierKeys.None &&
         !isTextField &&
-        !isRulesGrid;
+        !isRulesGrid &&
+        !focusedControlOwnsKey;
+
+    /// <summary>
+    /// Whether the focused element uses Space (button activation) or P
+    /// (drop-down type-ahead) itself. The window preview handler sees the key
+    /// first, so it has to step aside for these controls.
+    /// </summary>
+    internal static bool FocusedControlOwnsPauseKey(object? focusedElement) =>
+        focusedElement is System.Windows.Controls.Primitives.ButtonBase
+            or System.Windows.Controls.ComboBox
+            or System.Windows.Controls.ComboBoxItem
+            or System.Windows.Controls.ListBoxItem;
 
     internal void OnActivityUpdated()
     {
@@ -3193,14 +3206,15 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Key == System.Windows.Input.Key.C && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        if (e.Key == System.Windows.Input.Key.C && (Keyboard.Modifiers == ModifierKeys.Control || Keyboard.Modifiers == ModifierKeys.Alt))
         {
-            var isShift = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
+            // Ctrl+C copies the rule path, Alt+C only its executable name.
+            var copyExeName = Keyboard.Modifiers == ModifierKeys.Alt;
             var r = (grid.SelectedItem as AppRuleRow)?.Rule ?? (grid.SelectedItem as AppRule);
             var path = r?.AppPath;
             if (!string.IsNullOrEmpty(path))
             {
-                var textToCopy = isShift ? System.IO.Path.GetFileName(path) : path;
+                var textToCopy = copyExeName ? System.IO.Path.GetFileName(path) : path;
                 if (!string.IsNullOrEmpty(textToCopy))
                 {
                     try { System.Windows.Clipboard.SetText(textToCopy); } catch { }
@@ -3288,7 +3302,8 @@ public partial class MainWindow : Window
                 key,
                 modifiers,
                 isTextField: e.OriginalSource is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox,
-                isRulesGrid: IsRulesGridFocused()))
+                isRulesGrid: IsRulesGridFocused(),
+                focusedControlOwnsKey: FocusedControlOwnsPauseKey(Keyboard.FocusedElement)))
         {
             if (CurrentTab == MainTab.Firewall)
             {
@@ -3327,16 +3342,17 @@ public partial class MainWindow : Window
             return;
         }
 
-        if ((modifiers == ModifierKeys.Control || modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) && key == System.Windows.Input.Key.C)
+        if ((modifiers == ModifierKeys.Control || modifiers == ModifierKeys.Alt) && key == System.Windows.Input.Key.C)
         {
             if (e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
             {
-                var isShift = (modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
+                // Ctrl+C copies the rule path, Alt+C only its executable name.
+                var copyExeName = modifiers == ModifierKeys.Alt;
                 var r = (AllowedGrid.SelectedItem as AppRuleRow)?.Rule ?? (BlockedGrid.SelectedItem as AppRuleRow)?.Rule;
                 var path = r?.AppPath;
                 if (!string.IsNullOrEmpty(path))
                 {
-                    var textToCopy = isShift ? System.IO.Path.GetFileName(path) : path;
+                    var textToCopy = copyExeName ? System.IO.Path.GetFileName(path) : path;
                     if (!string.IsNullOrEmpty(textToCopy))
                     {
                         try { System.Windows.Clipboard.SetText(textToCopy); } catch { }

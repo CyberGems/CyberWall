@@ -559,7 +559,7 @@
                     <Path Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="12" Height="12" Data="M4.2,3.4 H9.6 V9.2 H4.2 Z M6.2,1.6 H11.6 V7.4 H10.2 V3 H6.2 Z"/>
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{Binding [CopyExeName], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Ctrl+Shift+C" Style="{StaticResource ModernMenuItem}" Click="ContextCopyExeName_Click">
+            <MenuItem Header="{Binding [CopyExeName], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Alt+C" Style="{StaticResource ModernMenuItem}" Click="ContextCopyExeName_Click">
                 <MenuItem.Icon>
                     <Path Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="12" Height="12" Data="M2,2 H10 V3.5 H2 Z M2,5.5 H12 V7 H2 Z M2,9 H8 V10.5 H2 Z"/>
                 </MenuItem.Icon>
