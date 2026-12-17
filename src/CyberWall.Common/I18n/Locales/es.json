@@ -241,6 +241,8 @@
   "ChartResumeTooltip": "Reanudar gráfico de tráfico en vivo (Espacio / P)",
   "ChartPausedBadge": "PAUSADO",
   "WidgetMore": "Más opciones",
+  "WidgetView": "Vista del widget",
+  "WidgetViewFull": "Completa",
   "WidgetCompactMode": "Modo compacto",
   "WidgetMiniMode": "Vista mini",
   "WidgetCompactHint": "Doble clic para alternar modo compacto",

@@ -241,6 +241,8 @@
   "ChartResumeTooltip": "Resume live traffic graph (Space / P)",
   "ChartPausedBadge": "PAUSED",
   "WidgetMore": "More options",
+  "WidgetView": "Widget view",
+  "WidgetViewFull": "Full",
   "WidgetCompactMode": "Compact mode",
   "WidgetMiniMode": "Mini view",
   "WidgetCompactHint": "Double-click to toggle compact mode",

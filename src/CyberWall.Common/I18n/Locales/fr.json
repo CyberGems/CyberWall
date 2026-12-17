@@ -241,6 +241,8 @@
   "ChartResumeTooltip": "Reprendre le graphique en direct (Espace / P)",
   "ChartPausedBadge": "EN PAUSE",
   "WidgetMore": "Plus d'options",
+  "WidgetView": "Vue du widget",
+  "WidgetViewFull": "Complète",
   "WidgetCompactMode": "Mode compact",
   "WidgetMiniMode": "Vue mini",
   "WidgetCompactHint": "Double-clique pour basculer en mode compact",
