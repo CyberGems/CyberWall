@@ -287,15 +287,15 @@
                 <!-- Bottom Button Bar -->
                 <Border Grid.Row="2" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,11,11" Padding="18,12">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="SaveBtn" Width="105" Height="34" Style="{StaticResource PrimaryButtonStyle}" Click="Save_Click" IsDefault="True" AutomationProperties.AcceleratorKey="Enter">
+                        <Button x:Name="SaveBtn" Width="105" Height="34" Style="{StaticResource PrimaryButtonStyle}" Click="Save_Click" IsDefault="True" AutomationProperties.AcceleratorKey="Enter" AutomationProperties.Name="{Binding [Save], Source={x:Static i18n:Loc.Instance}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding [Save], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SaveTextLbl" Text="{Binding [Save], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
                                 <ctrl:HotkeyBadge Kind="Enter" OnAccent="True" Margin="8,0,0,0"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="CancelBtn" Width="105" Height="34" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True" AutomationProperties.AcceleratorKey="Esc">
+                        <Button x:Name="CancelBtn" Width="105" Height="34" Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Cancel_Click" IsCancel="True" AutomationProperties.AcceleratorKey="Esc" AutomationProperties.Name="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="CancelTextLbl" Text="{Binding [Cancel], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
                                 <ctrl:HotkeyBadge Kind="Escape" Margin="8,0,0,0"/>
                             </StackPanel>
                         </Button>

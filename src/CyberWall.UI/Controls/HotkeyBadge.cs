@@ -41,6 +41,19 @@ public sealed class HotkeyBadge : Border
         typeof(HotkeyBadge),
         new PropertyMetadata(false, OnChanged));
 
+    /// <summary>Free-form keycap text, e.g. "Alt+U". Overrides Kind when set.</summary>
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+        nameof(Text),
+        typeof(string),
+        typeof(HotkeyBadge),
+        new PropertyMetadata(null, OnChanged));
+
+    public string? Text
+    {
+        get => (string?)GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
+    }
+
     public HotkeyBadgeKind Kind
     {
         get => (HotkeyBadgeKind)GetValue(KindProperty);
@@ -106,7 +119,7 @@ public sealed class HotkeyBadge : Border
             SetResourceReference(BorderBrushProperty, "BorderBrush");
         }
 
-        if (Kind == HotkeyBadgeKind.Enter)
+        if (Kind == HotkeyBadgeKind.Enter && string.IsNullOrEmpty(Text))
         {
             var arrow = new Path
             {
@@ -132,7 +145,7 @@ public sealed class HotkeyBadge : Border
 
         var label = new TextBlock
         {
-            Text = "Esc",
+            Text = string.IsNullOrEmpty(Text) ? "Esc" : Text,
             FontFamily = new MediaFontFamily("Consolas"),
             FontSize = 9.5,
             FontWeight = FontWeights.Bold,

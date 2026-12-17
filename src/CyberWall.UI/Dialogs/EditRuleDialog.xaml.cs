@@ -105,8 +105,10 @@ public partial class EditRuleDialog : Window, IModalAttentionWindow
         PresetClientBtn.Content = Strings.T("PresetClient");
         PresetBothBtn.Content = Strings.T("PresetBoth");
         PresetBlockBtn.Content = Strings.T("PresetBlock");
-        SaveBtn.Content = Strings.T("Save");
-        CancelBtn.Content = Strings.T("Cancel");
+        // The buttons host a label plus a keycap badge, so only the label text
+        // changes here; assigning Content would drop the badge.
+        SaveTextLbl.Text = Strings.T("Save");
+        CancelTextLbl.Text = Strings.T("Cancel");
     }
 
     private void PresetClient_Click(object sender, RoutedEventArgs e)

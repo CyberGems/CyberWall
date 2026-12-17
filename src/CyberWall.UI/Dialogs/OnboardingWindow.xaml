@@ -321,8 +321,18 @@
                     <Button x:Name="SkipBtn" HorizontalAlignment="Left" Style="{StaticResource OnbGhostButton}" Click="SkipOrFinish_Click"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="BackBtn" Margin="0,0,8,0" Style="{StaticResource OnbSecondaryButton}" Visibility="Collapsed" Click="BackBtn_Click"/>
-                        <Button x:Name="NextBtn" Style="{StaticResource OnbPrimaryButton}" Click="NextBtn_Click"/>
-                        <Button x:Name="FinishBtn" Style="{StaticResource OnbPrimaryButton}" Visibility="Collapsed" Click="SkipOrFinish_Click"/>
+                        <Button x:Name="NextBtn" Style="{StaticResource OnbPrimaryButton}" Click="NextBtn_Click" AutomationProperties.AcceleratorKey="Enter" AutomationProperties.Name="{Binding [OnboardingNext], Source={x:Static i18n:Loc.Instance}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="NextTextLbl" Text="{Binding [OnboardingNext], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                                <controls:HotkeyBadge Kind="Enter" OnAccent="True" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="FinishBtn" Style="{StaticResource OnbPrimaryButton}" Visibility="Collapsed" Click="SkipOrFinish_Click" AutomationProperties.AcceleratorKey="Enter" AutomationProperties.Name="{Binding [OnboardingFinish], Source={x:Static i18n:Loc.Instance}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="FinishTextLbl" Text="{Binding [OnboardingFinish], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                                <controls:HotkeyBadge Kind="Enter" OnAccent="True" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
