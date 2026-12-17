@@ -1,4 +1,7 @@
+using System.Reflection;
+using System.Windows;
 using CyberWall.Common.Models;
+using CyberWall.Common.Settings;
 using CyberWall.UI;
 using CyberWall.UI.Dialogs;
 
@@ -6,6 +9,69 @@ namespace CyberWall.Tests;
 
 public class FloatingWidgetStateTests
 {
+    /// <summary>Pumps the dispatcher so a layout animation can run to its end.</summary>
+    private static void Pump(TimeSpan duration)
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = duration };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>
+    /// Each view has its own width, and switching views resizes the window to it.
+    /// The compact view used to share the full width because WindowChrome ignores a
+    /// later Width while SizeToContent is Height; the resize now goes through the
+    /// same manual-size step the suite widgets use.
+    /// </summary>
+    [Fact]
+    public void EachWidgetViewKeepsItsOwnWidth()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var settings = typeof(App).GetProperty(nameof(App.Settings), BindingFlags.Static | BindingFlags.Public)!;
+            var previousSettings = App.Settings;
+            settings.SetValue(null, new AppSettings());
+            var resources = LimitedProtectionSurfacesTests.LoadApplicationResources();
+            Application.Current.Resources.MergedDictionaries.Add(resources);
+            FloatingTrafficWidget? widget = null;
+            try
+            {
+                widget = new FloatingTrafficWidget
+                {
+                    Left = -10000, Top = -10000, ShowActivated = false,
+                    WindowStartupLocation = WindowStartupLocation.Manual
+                };
+                widget.Show();
+                widget.UpdateLayout();
+                var fullWidth = widget.ActualWidth;
+
+                widget.SetCompactMode(true);
+                Pump(TimeSpan.FromMilliseconds(600));
+                var compactWidth = widget.ActualWidth;
+
+                widget.SetMiniMode(true);
+                Pump(TimeSpan.FromMilliseconds(600));
+                var miniWidth = widget.ActualWidth;
+
+                widget.SetCompactMode(false);
+                Pump(TimeSpan.FromMilliseconds(600));
+                var backToFullWidth = widget.ActualWidth;
+
+                Assert.True(fullWidth > compactWidth, $"compact ({compactWidth}) should be narrower than full ({fullWidth})");
+                Assert.True(compactWidth > miniWidth, $"mini ({miniWidth}) should be narrower than compact ({compactWidth})");
+                Assert.Equal(fullWidth, backToFullWidth, 1);
+            }
+            finally
+            {
+                widget?.Close();
+                Application.Current.Resources.MergedDictionaries.Remove(resources);
+                settings.SetValue(null, previousSettings);
+            }
+        });
+    }
+
     [Fact]
     public void TreatsWidgetAsActiveWhileStartupEnableIsRunning()
     {

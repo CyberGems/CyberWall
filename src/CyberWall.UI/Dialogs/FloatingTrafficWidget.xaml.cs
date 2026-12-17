@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using CyberWall.Common.I18n;
@@ -31,9 +32,21 @@ public partial class FloatingTrafficWidget : Window
 
     private const int HistorySlots = 60;
 
-    /// <summary>Widget width in the full and compact views; the mini view is narrower.</summary>
+    /// <summary>Each view has its own width, matching the suite widgets: full, compact, mini.</summary>
     private const double FullWidth = 330;
+    private const double CompactWidth = 262;
     private const double MiniWidth = 210;
+
+    /// <summary>How long the size transition between views takes, matching the suite widgets.</summary>
+    private static readonly TimeSpan LayoutChangeDuration = TimeSpan.FromMilliseconds(260);
+
+    /// <summary>The three widget views, smallest last.</summary>
+    private enum WidgetView
+    {
+        Full,
+        Compact,
+        Mini
+    }
 
     private readonly DispatcherTimer _timer;
     private IntPtr _windowHandle;
@@ -44,6 +57,8 @@ public partial class FloatingTrafficWidget : Window
     private bool _compactMode;
     private bool _miniMode;
     private long _lastCompactToggleTime;
+    private bool _layoutTransitionActive;
+    private int _layoutTransitionVersion;
     private double _miniDownPulse = 0.2;
     private double _miniUpPulse = 0.2;
     private double _currentDown;
@@ -80,6 +95,7 @@ public partial class FloatingTrafficWidget : Window
         _miniMode = App.Settings.TrafficWidgetMiniMode;
         ApplyAlwaysOnTop(App.Settings.TrafficWidgetAlwaysOnTop);
         ApplySectionVisibility();
+        ResizeWidth(LayoutWidth);
         RefreshLanguage();
         MoreButton.ContextMenu = WidgetMenu;
         MenuToggleHelper.Attach(MoreButton, WidgetMenu, beforeOpen: PopulateAdapterMenu);
@@ -122,7 +138,10 @@ public partial class FloatingTrafficWidget : Window
         AutomationProperties.SetName(PinButton, Strings.T("WidgetAlwaysOnTop"));
         UpdatePinToolTip();
 
+        WidgetViewMenu.Header = Strings.T("WidgetView");
+        WidgetFullItem.Header = Strings.T("WidgetViewFull");
         WidgetCompactItem.Header = Strings.T("WidgetCompactMode");
+        WidgetMiniItem.Header = Strings.T("WidgetMiniMode");
         WidgetShowItem.Header = Strings.T("WidgetShowMainWindow");
         WidgetTrafficItem.Header = Strings.T("TrafficMonitorMenu");
         WidgetGraphItem.Header = Strings.T("WidgetShowGraph");
@@ -158,11 +177,16 @@ public partial class FloatingTrafficWidget : Window
         RefreshData();
     }
 
+    /// <summary>The width the current view asks for.</summary>
+    private double LayoutWidth => _miniMode ? MiniWidth : _compactMode ? CompactWidth : FullWidth;
+
+    /// <summary>The view currently on screen.</summary>
+    private WidgetView CurrentView => _miniMode ? WidgetView.Mini : _compactMode ? WidgetView.Compact : WidgetView.Full;
+
     private void ApplySectionVisibility()
     {
         // The mini view replaces the whole body: one big readout and two LEDs.
         MiniView.Visibility = _miniMode ? Visibility.Visible : Visibility.Collapsed;
-        Width = _miniMode ? MiniWidth : FullWidth;
         HeaderDivider.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
         DownRow.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
         RowDivider.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
@@ -176,8 +200,9 @@ public partial class FloatingTrafficWidget : Window
         SessionDivider.Visibility = (!_compactMode && !_miniMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
         SessionSection.Visibility = (!_compactMode && !_miniMode && App.Settings.TrafficWidgetShowSession) ? Visibility.Visible : Visibility.Collapsed;
 
-        WidgetCompactItem.IsChecked = _compactMode;
-        WidgetMiniItem.IsChecked = _miniMode;
+        WidgetFullItem.IsChecked = CurrentView == WidgetView.Full;
+        WidgetCompactItem.IsChecked = CurrentView == WidgetView.Compact;
+        WidgetMiniItem.IsChecked = CurrentView == WidgetView.Mini;
         WidgetGraphItem.IsChecked = App.Settings.TrafficWidgetShowGraph;
         WidgetSessionItem.IsChecked = App.Settings.TrafficWidgetShowSession;
 
@@ -195,35 +220,56 @@ public partial class FloatingTrafficWidget : Window
         if (Stopwatch.GetElapsedTime(_lastCompactToggleTime, now).TotalMilliseconds < 250) return;
         _lastCompactToggleTime = now;
 
-        if (_miniMode)
-        {
-            SetMiniMode(false);
-            return;
-        }
-
-        if (_compactMode)
-        {
-            SetCompactMode(false);
-            SetMiniMode(true);
-            return;
-        }
-
-        SetCompactMode(true);
+        SetView((WidgetView)(((int)CurrentView + 1) % 3));
     }
 
-    public void SetCompactMode(bool compact)
-    {
-        _compactMode = compact;
-        // The three views are exclusive: turning compact on leaves the mini view.
-        if (compact && _miniMode)
-        {
-            _miniMode = false;
-            App.Settings.TrafficWidgetMiniMode = false;
-        }
-        App.Settings.TrafficWidgetCompactMode = compact;
-        App.Settings.Save();
-        ApplySectionVisibility();
+    public void SetCompactMode(bool compact) =>
+        SetView(compact ? WidgetView.Compact : WidgetView.Full);
 
+    public void SetMiniMode(bool mini) =>
+        SetView(mini ? WidgetView.Mini : WidgetView.Full);
+
+    /// <summary>
+    /// Switches the widget to a view. The three are exclusive, so the settings
+    /// flags always describe exactly one of them. When the widget is on screen and
+    /// the system allows motion, the window resizes on the same easing curve the
+    /// suite widgets use, measuring the destination card first so translated text
+    /// and DPI decide the height instead of a constant.
+    /// </summary>
+    private void SetView(WidgetView view)
+    {
+        if (view == CurrentView) return;
+
+        var animate = IsVisible && _positionApplied && SystemParameters.ClientAreaAnimation;
+        var previousWidth = ActualWidth;
+        var previousHeight = ActualHeight;
+        var previousLeft = Left;
+        var previousTop = Top;
+        StopLayoutTransition(preserveCurrentBounds: animate);
+
+        _compactMode = view == WidgetView.Compact;
+        _miniMode = view == WidgetView.Mini;
+        App.Settings.TrafficWidgetCompactMode = _compactMode;
+        App.Settings.TrafficWidgetMiniMode = _miniMode;
+        App.Settings.Save();
+
+        ApplySectionVisibility();
+        RefreshGraphs();
+
+        if (animate)
+        {
+            AnimateLayoutChange(previousWidth, previousHeight, previousLeft, previousTop);
+        }
+        else
+        {
+            ResizeWidth(LayoutWidth);
+            UpdateLayout();
+            if (_positionApplied) MoveOnScreen(Left, Top);
+        }
+    }
+
+    private void RefreshGraphs()
+    {
         if (GraphSection.Visibility == Visibility.Visible)
         {
             var history = NetworkSpeedService.Instance.GetHistory(HistorySlots);
@@ -232,6 +278,94 @@ public partial class FloatingTrafficWidget : Window
                 : _snapshot;
             WidgetTrafficGraph.UpdateData(history, effectiveSnapshot);
         }
+    }
+
+    /// <summary>
+    /// Resizes the opaque card and reveals the new readings on the same easing curve.
+    /// </summary>
+    private void AnimateLayoutChange(double width, double height, double left, double top)
+    {
+        var targetWidth = LayoutWidth;
+        // Measure the card without resizing the HWND. Applying the destination to the
+        // window before starting the animation makes its children jump there and back.
+        WidgetCard.Measure(new System.Windows.Size(targetWidth, double.PositiveInfinity));
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var targetHeight = Math.Ceiling(WidgetCard.DesiredSize.Height * dpi.DpiScaleY) / dpi.DpiScaleY;
+        var area = WorkAreaMaximize.GetWorkAreaDip(this);
+        var targetLeft = Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - targetWidth));
+        var targetTop = Math.Clamp(top, area.Top, Math.Max(area.Top, area.Bottom - targetHeight));
+        _layoutTransitionActive = true;
+        var version = ++_layoutTransitionVersion;
+
+        DoubleAnimation Motion(double from, double to) => new(from, to, LayoutChangeDuration)
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.HoldEnd
+        };
+
+        var heightAnimation = Motion(height, targetHeight);
+        heightAnimation.Completed += (_, _) =>
+        {
+            if (version != _layoutTransitionVersion) return;
+            StopLayoutTransition();
+            UpdateLayout();
+            MoveOnScreen(Left, Top);
+        };
+        BeginAnimation(WidthProperty, Motion(width, targetWidth));
+        BeginAnimation(LeftProperty, Motion(left, targetLeft));
+        BeginAnimation(TopProperty, Motion(top, targetTop));
+        BeginAnimation(HeightProperty, heightAnimation);
+        // Install clocks first, then their base values: changing the base width first
+        // would synchronously resize the native window before the first animation frame.
+        Width = targetWidth;
+        Height = targetHeight;
+        Left = targetLeft;
+        Top = targetTop;
+    }
+
+    private void StopLayoutTransition(bool preserveCurrentBounds = false)
+    {
+        ++_layoutTransitionVersion;
+        if (preserveCurrentBounds)
+        {
+            var width = ActualWidth;
+            var height = ActualHeight;
+            var left = Left;
+            var top = Top;
+            _layoutTransitionActive = true;
+            SizeToContent = SizeToContent.Manual;
+            Width = width;
+            Height = height;
+            Left = left;
+            Top = top;
+        }
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(HeightProperty, null);
+        BeginAnimation(LeftProperty, null);
+        BeginAnimation(TopProperty, null);
+        if (!preserveCurrentBounds)
+        {
+            // Keep resize callbacks suspended until every clock has released its property.
+            SizeToContent = SizeToContent.Height;
+            _layoutTransitionActive = false;
+        }
+    }
+
+    /// <summary>
+    /// Changes the window width while <see cref="Window.SizeToContent"/> is
+    /// <c>Height</c>. With a WindowChrome attached, WPF keeps the HWND at its
+    /// measured width in that mode and ignores a later <see cref="Window.Width"/>;
+    /// switching to manual sizing for the update applies the new width, and
+    /// restoring the height-only mode keeps the card hugging its content vertically.
+    /// </summary>
+    private void ResizeWidth(double width)
+    {
+        if (Math.Abs(Width - width) < 0.5) return;
+
+        SizeToContent = SizeToContent.Manual;
+        Width = width;
+        UpdateLayout();
+        SizeToContent = SizeToContent.Height;
     }
 
     private void UpdatePinToolTip() => PinButton.ToolTip = Strings.T("WidgetAlwaysOnTop");
@@ -517,12 +651,15 @@ public partial class FloatingTrafficWidget : Window
     {
         // SizeToContent means taller content (a longer translation, a different DPI) could push
         // the widget past the bottom edge, so re-clamp once the new size is known. Switching to
-        // the mini view also changes the width, which can push it past the right edge.
-        if (_positionApplied && (e.HeightChanged || e.WidthChanged)) MoveOnScreen(Left, Top);
+        // the mini view also changes the width, which can push it past the right edge. During a
+        // view transition the animation owns the bounds, so the re-clamp waits for it to finish.
+        if (_positionApplied && !_layoutTransitionActive && (e.HeightChanged || e.WidthChanged))
+            MoveOnScreen(Left, Top);
     }
 
     private void Widget_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        StopLayoutTransition();
         _timer.Stop();
         ConnectivityService.Instance.ConnectivityChanged -= OnConnectivityChanged;
         RenderStabilityManager.Instance.RenderPausedChanged -= OnRenderPausedChanged;
@@ -640,33 +777,12 @@ public partial class FloatingTrafficWidget : Window
         AlwaysOnTopChanged?.Invoke(onTop);
     }
 
-    private void WidgetCompactItem_Click(object sender, RoutedEventArgs e)
+    private void WidgetViewItem_Click(object sender, RoutedEventArgs e)
     {
-        SetCompactMode(WidgetCompactItem.IsChecked == true);
-    }
-
-    private void WidgetMiniItem_Click(object sender, RoutedEventArgs e)
-    {
-        SetMiniMode(WidgetMiniItem.IsChecked == true);
-    }
-
-    /// <summary>
-    /// Switches the widget to the smallest view: a single big speed readout with
-    /// two activity LEDs. Exclusive with the compact view, since both replace the
-    /// body of the widget.
-    /// </summary>
-    public void SetMiniMode(bool mini)
-    {
-        _miniMode = mini;
-        if (mini && _compactMode)
-        {
-            _compactMode = false;
-            App.Settings.TrafficWidgetCompactMode = false;
-        }
-        App.Settings.TrafficWidgetMiniMode = mini;
-        App.Settings.Save();
-        ApplySectionVisibility();
-        RefreshData();
+        var view = ReferenceEquals(sender, WidgetMiniItem) ? WidgetView.Mini
+            : ReferenceEquals(sender, WidgetCompactItem) ? WidgetView.Compact
+            : WidgetView.Full;
+        SetView(view);
     }
 
     private void WidgetShowItem_Click(object sender, RoutedEventArgs e) => ShowMainWindowRequested?.Invoke();

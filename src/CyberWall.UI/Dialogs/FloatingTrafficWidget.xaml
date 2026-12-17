@@ -88,20 +88,15 @@
 
     <Window.ContextMenu>
         <ContextMenu x:Name="WidgetMenu" Style="{StaticResource ModernContextMenu}" Opened="WidgetMenu_Opened">
-            <MenuItem x:Name="WidgetCompactItem" Header="{Binding [WidgetCompactMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetCompactItem_Click">
-                <MenuItem.Icon>
-                    <Path Data="M 4 8 L 8 4 M 8 4 H 4 M 8 4 V 8 M 16 12 L 12 16 M 12 16 H 16 M 12 16 V 12"
-                          Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                          Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
-                </MenuItem.Icon>
-            </MenuItem>
-
-            <MenuItem x:Name="WidgetMiniItem" Header="{Binding [WidgetMiniMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMiniItem_Click">
+            <MenuItem x:Name="WidgetViewMenu" Header="{Binding [WidgetView], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}">
                 <MenuItem.Icon>
                     <Path Data="M 3 6 H 21 V 18 H 3 Z M 7 12 H 10 M 14 12 H 17"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                 </MenuItem.Icon>
+                <MenuItem x:Name="WidgetFullItem" Header="{Binding [WidgetViewFull], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetViewItem_Click"/>
+                <MenuItem x:Name="WidgetCompactItem" Header="{Binding [WidgetCompactMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetViewItem_Click"/>
+                <MenuItem x:Name="WidgetMiniItem" Header="{Binding [WidgetMiniMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetViewItem_Click"/>
             </MenuItem>
 
             <MenuItem x:Name="WidgetShowItem" Header="{Binding [WidgetShowMainWindow], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="WidgetShowItem_Click">
@@ -150,7 +145,7 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <Border Background="{DynamicResource CardBrush}"
+    <Border x:Name="WidgetCard" Background="{DynamicResource CardBrush}"
             BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1"
             CornerRadius="12"

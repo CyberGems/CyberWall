@@ -74,9 +74,13 @@ internal static class Program
     private const string SpanishPinWidgetName = "Siempre encima";
     private const string MoreOptionsName = "More options";
     private const string CompactModeMenuItemName = "Compact mode";
+    private const string WidgetViewMenuName = "Widget view";
+    private const string WidgetViewFullName = "Full";
     private const string WidgetGraphMenuItemName = "Show live graph";
     private const string WidgetSessionMenuItemName = "Show session totals";
     private const string SpanishCompactModeName = "Modo compacto";
+    private const string SpanishWidgetViewMenuName = "Vista del widget";
+    private const string SpanishWidgetViewFullName = "Completa";
     private const string SpanishWidgetGraphMenuItemName = "Mostrar gráfico en vivo";
     private const string SpanishWidgetSessionMenuItemName = "Mostrar totales de sesión";
     private const string MaximizeWindowName = "Maximize";
@@ -459,13 +463,10 @@ internal static class Program
                     TimeSpan.FromSeconds(5));
                 Console.WriteLine("Restored: floating traffic widget graph and session preferences");
 
-                // Turn on compact mode from the widget's own More options menu and
-                // prove it reaches disk, so the fourth launch must restore it.
-                var compactItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
-                    CompactModeMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
-                WaitForToggleState(compactItem, false, "Widget compact mode 'Compact mode'",
-                    TimeSpan.FromSeconds(5));
-                Click(compactItem);
+                // Turn on compact mode from the widget's own More options menu (the
+                // view submenu) and prove it reaches disk, so the fourth launch must
+                // restore it.
+                SelectWidgetView(automation3, third.ProcessId, WidgetViewMenuName, CompactModeMenuItemName);
                 WaitForSettings(profile,
                     root => root.GetProperty("TrafficWidgetCompactMode").GetBoolean(),
                     "TrafficWidgetCompactMode=true", TimeSpan.FromSeconds(10));
@@ -488,6 +489,9 @@ internal static class Program
                     TimeSpan.FromSeconds(5));
                 WaitForEnabledState(widgetSessionItem, false, "Widget session menu item in compact mode",
                     TimeSpan.FromSeconds(5));
+                var viewMenuItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
+                    WidgetViewMenuName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                Expand(viewMenuItem);
                 var compactMenuItem = WaitForElementInProcessWindows(automation3, third.ProcessId,
                     CompactModeMenuItemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
                 WaitForToggleState(compactMenuItem, true, "Widget compact mode 'Compact mode'",
@@ -630,6 +634,9 @@ internal static class Program
                     mainHandle, TimeSpan.FromSeconds(10), SpanishCloseWidgetName);
                 AutomationElement? ResolveWidget() => WindowByHandle(automation4, spanishWidgetHandle);
                 OpenWidgetMenu(automation4, spanishWidgetHandle, SpanishMoreOptionsName);
+                var spanishViewMenu = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
+                    SpanishWidgetViewMenuName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+                Expand(spanishViewMenu);
                 var spanishCompact = WaitForElementInProcessWindows(automation4, fourth.ProcessId,
                     SpanishCompactModeName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
                 WaitForToggleState(spanishCompact, true, "Widget compact mode 'Modo compacto'",
@@ -744,6 +751,26 @@ internal static class Program
         AutomationElement? ResolveWidget() => WindowByHandle(automation, widgetHandle);
         WaitForElement(automation, ResolveWidget, moreOptionsName,
             TimeSpan.FromSeconds(10), ControlType.Button).Click();
+    }
+
+    /// <summary>Opens the widget menu and picks one entry of the view submenu.</summary>
+    private static void SelectWidgetView(UIA3Automation automation, int processId,
+        string viewMenuName, string itemName)
+    {
+        var viewMenu = WaitForElementInProcessWindows(automation, processId,
+            viewMenuName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+        Expand(viewMenu);
+        var item = WaitForElementInProcessWindows(automation, processId,
+            itemName, TimeSpan.FromSeconds(10), ControlType.MenuItem);
+        Click(item);
+    }
+
+    /// <summary>Opens a submenu through its ExpandCollapse pattern.</summary>
+    private static void Expand(AutomationElement element)
+    {
+        if (element.Patterns.ExpandCollapse.PatternOrDefault is not { } expand)
+            throw new InvalidOperationException("The menu entry does not support ExpandCollapse.");
+        expand.Expand();
     }
 
     private static void ToggleWidgetViewByDoubleClick(string profile, IntPtr widgetHandle, bool compact, bool mini)

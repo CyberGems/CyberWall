@@ -241,6 +241,8 @@
   "ChartResumeTooltip": "Live-Diagramm fortsetzen (Leertaste / P)",
   "ChartPausedBadge": "PAUSIERT",
   "WidgetMore": "Weitere Optionen",
+  "WidgetView": "Widget-Ansicht",
+  "WidgetViewFull": "Vollständig",
   "WidgetCompactMode": "Kompaktmodus",
   "WidgetMiniMode": "Mini-Ansicht",
   "WidgetCompactHint": "Doppelklick schaltet den Kompaktmodus um",
