@@ -2313,7 +2313,7 @@ public partial class MainWindow : Window
         _recentCountriesByApp.TryGetValue(norm, out var recentList);
         var initialList = recentList != null ? recentList.ToArray() : (geo is { HasCountry: true, Iso2: { } iso } ? [iso] : null);
         var dlg = new EditRuleDialog(rule, geo, initialList) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.UpdateRule(rule.AppPath, dlg.InboundVerdict, dlg.OutboundVerdict);
             RefreshRules(SearchBox.Text);
@@ -2443,7 +2443,7 @@ public partial class MainWindow : Window
         if (r == null && (BlockedGrid.SelectedItem as AppRuleRow)?.Rule is { } selBlockRow) r = selBlockRow;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);
@@ -2476,7 +2476,7 @@ public partial class MainWindow : Window
         var r = btn.Tag as AppRule ?? (btn.Tag as AppRuleRow)?.Rule;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);
@@ -3206,25 +3206,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Key == System.Windows.Input.Key.C && (Keyboard.Modifiers == ModifierKeys.Control || Keyboard.Modifiers == ModifierKeys.Alt))
-        {
-            // Ctrl+C copies the rule path, Alt+C only its executable name.
-            var copyExeName = Keyboard.Modifiers == ModifierKeys.Alt;
-            var r = (grid.SelectedItem as AppRuleRow)?.Rule ?? (grid.SelectedItem as AppRule);
-            var path = r?.AppPath;
-            if (!string.IsNullOrEmpty(path))
-            {
-                var textToCopy = copyExeName ? System.IO.Path.GetFileName(path) : path;
-                if (!string.IsNullOrEmpty(textToCopy))
-                {
-                    try { System.Windows.Clipboard.SetText(textToCopy); } catch { }
-                    var disp = textToCopy.Length > 45 ? textToCopy[..20] + "…" + textToCopy[^22..] : textToCopy;
-                    ShowCopyFeedback($"{Strings.T("CopiedPrefix")}: {disp}");
-                    e.Handled = true;
-                    return;
-                }
-            }
-        }
+        // Ctrl+C / Alt+C are handled once by Window_PreviewKeyDown, which
+        // tunnels through the grid before this handler runs.
 
         if (e.Key == System.Windows.Input.Key.Space)
         {
@@ -3342,27 +3325,22 @@ public partial class MainWindow : Window
             return;
         }
 
-        if ((modifiers == ModifierKeys.Control || modifiers == ModifierKeys.Alt) && key == System.Windows.Input.Key.C)
+        // Ctrl+C copies the rule path, Alt+C only its executable name. Both are
+        // tested on their own line so each chord has exactly one handler site.
+        if (key == System.Windows.Input.Key.C && modifiers == ModifierKeys.Control
+            && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase
+            && TryCopySelectedRuleText(copyExeName: false))
         {
-            if (e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
-            {
-                // Ctrl+C copies the rule path, Alt+C only its executable name.
-                var copyExeName = modifiers == ModifierKeys.Alt;
-                var r = (AllowedGrid.SelectedItem as AppRuleRow)?.Rule ?? (BlockedGrid.SelectedItem as AppRuleRow)?.Rule;
-                var path = r?.AppPath;
-                if (!string.IsNullOrEmpty(path))
-                {
-                    var textToCopy = copyExeName ? System.IO.Path.GetFileName(path) : path;
-                    if (!string.IsNullOrEmpty(textToCopy))
-                    {
-                        try { System.Windows.Clipboard.SetText(textToCopy); } catch { }
-                        var disp = textToCopy.Length > 45 ? textToCopy[..20] + "…" + textToCopy[^22..] : textToCopy;
-                        ShowCopyFeedback($"{Strings.T("CopiedPrefix")}: {disp}");
-                        e.Handled = true;
-                        return;
-                    }
-                }
-            }
+            e.Handled = true;
+            return;
+        }
+
+        if (key == System.Windows.Input.Key.C && modifiers == ModifierKeys.Alt
+            && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase
+            && TryCopySelectedRuleText(copyExeName: true))
+        {
+            e.Handled = true;
+            return;
         }
 
         var titleBarAction = KeyboardShortcuts.ResolveTitleBarAction(key, modifiers);
@@ -3393,6 +3371,23 @@ public partial class MainWindow : Window
         {
             DismissOpenToolTips();
         }
+    }
+
+    /// <summary>
+    /// Copies the selected rule's path, or only its executable name, to the
+    /// clipboard. False when there is no selected rule path to copy.
+    /// </summary>
+    private bool TryCopySelectedRuleText(bool copyExeName)
+    {
+        var rule = (AllowedGrid.SelectedItem as AppRuleRow)?.Rule ?? (BlockedGrid.SelectedItem as AppRuleRow)?.Rule;
+        var path = rule?.AppPath;
+        if (string.IsNullOrEmpty(path)) return false;
+        var textToCopy = copyExeName ? System.IO.Path.GetFileName(path) : path;
+        if (string.IsNullOrEmpty(textToCopy)) return false;
+        try { System.Windows.Clipboard.SetText(textToCopy); } catch { }
+        var disp = textToCopy.Length > 45 ? textToCopy[..20] + "…" + textToCopy[^22..] : textToCopy;
+        ShowCopyFeedback($"{Strings.T("CopiedPrefix")}: {disp}");
+        return true;
     }
 
     private void ExecuteTitleBarShortcut(TitleBarShortcutAction action)
