@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Effects;
 using CyberWall.UI.Dialogs;
 using CyberWall.UI.Services;
 
@@ -35,24 +34,16 @@ public partial class MainWindow
             dialog.Left = Math.Clamp(dialog.Left, area.Left + 16, area.Right - dialog.ActualWidth - 16);
             dialog.Top = Math.Clamp(dialog.Top, area.Top + 16, area.Bottom - dialog.ActualHeight - 16);
         };
-        var surface = (UIElement)Content;
-        var effect = surface.Effect;
-        var opacity = surface.Opacity;
         dialog.AboutContent.CheckForUpdates = CheckForUpdateFromAboutAsync;
         if (result is not null) dialog.AboutContent.ApplyCheckResult(result);
         if (checkUpdatesNow) dialog.Loaded += (_, _) => dialog.AboutContent.CheckUpdatesNow();
         _aboutWindow = dialog;
         try
         {
-            surface.SetCurrentValue(UIElement.EffectProperty, new BlurEffect { Radius = 4 });
-            surface.SetCurrentValue(UIElement.OpacityProperty, 0.55);
-            using var outsideClick = new ModalOutsideClick(dialog, dialog.Close, suppressBeep: true, this);
-            dialog.ShowDialog();
+            ModalBackdrop.ShowModal(dialog, dialog.Close, suppressBeep: true);
         }
         finally
         {
-            surface.SetCurrentValue(UIElement.EffectProperty, effect);
-            surface.SetCurrentValue(UIElement.OpacityProperty, opacity);
             _aboutWindow = null;
             if (focus is not null) Keyboard.Focus(focus);
         }

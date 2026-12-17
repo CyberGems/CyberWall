@@ -114,7 +114,7 @@ public partial class ConfirmDialog : Window
     {
         var dlg = new ConfirmDialog(title, message, okText, cancelText, iconType);
         if (owner != null) dlg.Owner = owner;
-        return dlg.ShowDialog() == true;
+        return ModalBackdrop.ShowModal(dlg) == true;
     }
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

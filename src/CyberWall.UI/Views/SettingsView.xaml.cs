@@ -917,7 +917,7 @@ public partial class SettingsView : UserControl
         var parentWindow = Window.GetWindow(this);
         var dlg = new ConfirmDialog(Strings.T("ClearAllRules"), Strings.T("ClearAllRulesConfirm"),
             iconType: ConfirmIconType.Trash) { Owner = parentWindow };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             if (parentWindow is MainWindow mw)
             {
@@ -931,7 +931,7 @@ public partial class SettingsView : UserControl
         var parentWindow = Window.GetWindow(this);
         var dlg = new ConfirmDialog(Strings.T("RestoreDefaultsTitle"), Strings.T("RestoreDefaultsConfirm"),
             iconType: ConfirmIconType.Warning) { Owner = parentWindow };
-        if (dlg.ShowDialog() != true) return;
+        if (ModalBackdrop.ShowModal(dlg) != true) return;
 
         if (parentWindow is MainWindow mw)
         {
@@ -1423,7 +1423,7 @@ public partial class SettingsView : UserControl
         if (Window.GetWindow(this) is not MainWindow mw) return;
 
         var dlg = new BackupRestoreDialog(_s) { Owner = mw };
-        if (dlg.ShowDialog() == true && dlg.SelectedDocument != null)
+        if (ModalBackdrop.ShowModal(dlg) == true && dlg.SelectedDocument != null)
         {
             mw.RestoreFromBackup(dlg.SelectedDocument, dlg.RestoreRules, dlg.RestoreSettings);
             LoadCurrentSettings();
