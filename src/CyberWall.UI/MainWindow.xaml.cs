@@ -2300,7 +2300,7 @@ public partial class MainWindow : Window
         _recentCountriesByApp.TryGetValue(norm, out var recentList);
         var initialList = recentList != null ? recentList.ToArray() : (geo is { HasCountry: true, Iso2: { } iso } ? [iso] : null);
         var dlg = new EditRuleDialog(rule, geo, initialList) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.UpdateRule(rule.AppPath, dlg.InboundVerdict, dlg.OutboundVerdict);
             RefreshRules(SearchBox.Text);
@@ -2430,7 +2430,7 @@ public partial class MainWindow : Window
         if (r == null && (BlockedGrid.SelectedItem as AppRuleRow)?.Rule is { } selBlockRow) r = selBlockRow;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);
@@ -2463,7 +2463,7 @@ public partial class MainWindow : Window
         var r = btn.Tag as AppRule ?? (btn.Tag as AppRuleRow)?.Rule;
         if (r == null) return;
         var dlg = new ConfirmDialog(r.DisplayName, r.AppPath) { Owner = this };
-        if (dlg.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dlg) == true)
         {
             _svc.RemoveRule(r.AppPath);
             RefreshRules(SearchBox.Text);

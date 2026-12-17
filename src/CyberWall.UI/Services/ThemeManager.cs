@@ -132,6 +132,9 @@ public static class ThemeManager
     /// <summary>The theme currently painted.</summary>
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberWall;
 
+    /// <summary>True while a dark face is painted, so a veil can pick its depth.</summary>
+    public static bool IsDarkTheme => CurrentTheme != AppTheme.Light;
+
     /// <summary>
     /// The palette the screen is painted with. A control that draws on the live
     /// surface must read this, not <c>Get(someTheme)</c>: ThemeCard used its own
