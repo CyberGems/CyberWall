@@ -285,9 +285,11 @@ console.log('SMOKE PASS CyberWall debug-only test command hook');
 const aboutShell = fs.readFileSync('src/CyberWall.UI/MainWindow.About.cs', 'utf8');
 const mainXaml = fs.readFileSync('src/CyberWall.UI/MainWindow.xaml', 'utf8');
 const updates = fs.readFileSync('src/CyberWall.UI/MainWindow.Updates.cs', 'utf8');
+const modalBackdrop = fs.readFileSync('src/CyberWall.UI/Services/ModalBackdrop.cs', 'utf8');
 if (mainXaml.includes('x:Name="AboutTabContent"') ||
     !mainWindow.includes('ShowAboutDialog(checkUpdatesNow)') ||
-    !aboutShell.includes('dialog.ShowDialog()') || !aboutShell.includes('new ModalOutsideClick') ||
+    !aboutShell.includes('ModalBackdrop.ShowModal(dialog, dialog.Close') ||
+    !modalBackdrop.includes('new ModalOutsideClick') ||
     !aboutShell.includes('dialog.Loaded += (_, _) => dialog.AboutContent.CheckUpdatesNow()') ||
     !updates.includes('ShowAboutDialog(result: result)')) {
   console.error('SMOKE FAIL CyberWall modal About navigation or update routing missing');
