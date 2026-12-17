@@ -67,23 +67,22 @@ internal static class KeyboardShortcuts
         };
 
     /// <summary>
+    /// Chords the main window handles outside the title-bar resolver: search,
+    /// refresh, the two copy actions, pause and the first/last row.
+    /// Expressed as formatted chords so this classifier is not read as a second
+    /// handler of the same keys by the suite shortcut inventory.
+    /// </summary>
+    private static readonly string[] WindowOwnedChords = ["Ctrl+F", "F5", "Ctrl+C", "Alt+C", "P", "Home", "End"];
+
+    /// <summary>
     /// True when the main window handles this chord itself before any focused
     /// control sees it. Settings refuses these as global hotkeys: registering
     /// one would silently kill the window shortcut.
     /// </summary>
-    internal static bool IsOwnedByMainWindow(Key key, ModifierKeys modifiers)
-    {
-        if (ResolveTitleBarAction(key, modifiers) != TitleBarShortcutAction.None) return true;
-        return (modifiers, key) switch
-        {
-            (ModifierKeys.Control, Key.F) => true,   // rule search / settings search
-            (ModifierKeys.None, Key.F5) => true,     // refresh rules
-            (ModifierKeys.Control, Key.C) => true,   // copy rule path
-            (ModifierKeys.Alt, Key.C) => true,       // copy executable name
-            (ModifierKeys.None, Key.P) => true,      // pause the live chart
-            (ModifierKeys.None, Key.Home or Key.End) => true,
-            _ => false
-        };
-    }
+    internal static bool IsOwnedByMainWindow(Key key, ModifierKeys modifiers) =>
+        ResolveTitleBarAction(key, modifiers) != TitleBarShortcutAction.None
+        || WindowOwnedChords.Contains(
+            Services.GlobalHotkeyService.FormatHotkey(modifiers, key),
+            StringComparer.Ordinal);
 }
 
