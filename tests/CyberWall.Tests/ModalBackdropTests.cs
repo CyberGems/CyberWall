@@ -84,19 +84,99 @@ public class ModalBackdropTests
         PromptStackWindowTests.RunInSta(() =>
         {
             var content = new Border { Opacity = 1 };
+            var owner = ShowOwner(content);
+            try
+            {
+                using (ModalBackdrop.BlurOwner(owner))
+                {
+                    var blur = Assert.IsType<BlurEffect>(content.Effect);
+                    Assert.Equal(4, blur.Radius);
+                    Assert.Equal(0.55, content.Opacity);
+                }
+
+                Assert.Null(content.Effect);
+                Assert.Equal(1, content.Opacity);
+            }
+            finally { owner.Close(); }
+        });
+    }
+
+    [Fact]
+    public void BlurOwnerSkipsOwnersThatAreNotVisible()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var content = new Border { Opacity = 1 };
             var owner = new Window { Content = content, ShowInTaskbar = false, ShowActivated = false };
 
-            using (ModalBackdrop.BlurOwner(owner))
-            {
-                var blur = Assert.IsType<BlurEffect>(content.Effect);
-                Assert.Equal(4, blur.Radius);
-                Assert.Equal(0.55, content.Opacity);
-            }
-
+            Assert.Null(ModalBackdrop.BlurOwner(owner));
             Assert.Null(content.Effect);
             Assert.Equal(1, content.Opacity);
             owner.Close();
         });
+    }
+
+    [Fact]
+    public void NestedLeasesKeepTheFrostUntilTheLastDialogCloses()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var content = new Border { Opacity = 1 };
+            var owner = ShowOwner(content);
+            try
+            {
+                var outer = ModalBackdrop.BlurOwner(owner);
+                var inner = ModalBackdrop.BlurOwner(owner);
+
+                inner!.Dispose();
+                Assert.IsType<BlurEffect>(content.Effect);
+                Assert.Equal(0.55, content.Opacity);
+
+                outer!.Dispose();
+                Assert.Null(content.Effect);
+                Assert.Equal(1, content.Opacity);
+            }
+            finally { owner.Close(); }
+        });
+    }
+
+    [Fact]
+    public void ShowModelessDoesNotBlurTheOwnerContent()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var content = new Border { Opacity = 1 };
+            var owner = ShowOwner(content);
+            var dialog = new Window
+            {
+                Owner = owner, Left = -10000, Top = -10000, Width = 200, Height = 120,
+                ShowInTaskbar = false, ShowActivated = false,
+                WindowStartupLocation = WindowStartupLocation.Manual
+            };
+            try
+            {
+                ModalBackdrop.ShowModeless(dialog);
+                Assert.Null(content.Effect);
+                Assert.Equal(1, content.Opacity);
+            }
+            finally
+            {
+                dialog.Close();
+                owner.Close();
+            }
+        });
+    }
+
+    private static Window ShowOwner(Border content)
+    {
+        var owner = new Window
+        {
+            Content = content, Left = -10000, Top = -10000, Width = 320, Height = 200,
+            ShowInTaskbar = false, ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual
+        };
+        owner.Show();
+        return owner;
     }
 
     private static double DimAlpha(Window owner)

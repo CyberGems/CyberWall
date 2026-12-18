@@ -22,6 +22,7 @@ public sealed class ConnectivityService
     private int _isChecking;
     private bool _isOnline = true;
     private bool _hasCheckedAtLeastOnce;
+    private bool _outageNotified;
 
     private static readonly object NicCacheLock = new();
     private static ulong[] _cachedActiveLuids = Array.Empty<ulong>();
@@ -61,14 +62,9 @@ public sealed class ConnectivityService
     private void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e)
     {
         _nicsDirty = true;
-        if (!e.IsAvailable)
-        {
-            UpdateState(false);
-        }
-        else
-        {
-            _ = CheckConnectivityAsync();
-        }
+        // Startup fires availability events while adapters settle; always probe
+        // instead of trusting a transient false event as an outage.
+        _ = CheckConnectivityAsync();
     }
 
     private void OnNetworkAddressChanged(object? sender, EventArgs e)
@@ -204,35 +200,64 @@ public sealed class ConnectivityService
 
         if (changed)
         {
-            if (_store != null)
+            if (online)
             {
-                if (!online && (wasOnline || isFirstCheck))
+                if (_outageNotified)
                 {
-                    _store.Add(AppNotificationKind.InternetLost);
-                    if (App.Settings.ToastInternetEventsEnabled)
-                    {
-                        Popup.AppInfoToast.ShowToast(
-                            Common.I18n.Strings.T("NotifInternetLostTitle"),
-                            Common.I18n.Strings.T("NotifInternetLostDesc"),
-                            appPath: null,
-                            Popup.ToastBadgeType.Danger);
-                    }
+                    _outageNotified = false;
+                    NotifyInternetRestored();
                 }
-                else if (online && !wasOnline && !isFirstCheck)
-                {
-                    _store.Add(AppNotificationKind.InternetRestored);
-                    if (App.Settings.ToastInternetEventsEnabled)
-                    {
-                        Popup.AppInfoToast.ShowToast(
-                            Common.I18n.Strings.T("NotifInternetRestoredTitle"),
-                            Common.I18n.Strings.T("NotifInternetRestoredDesc"),
-                            appPath: null,
-                            Popup.ToastBadgeType.Success);
-                    }
-                }
+            }
+            else if (!isFirstCheck)
+            {
+                NotifyInternetLost();
+            }
+            else
+            {
+                // The first probe at startup can fail while the network stack is
+                // still coming up. Confirm it shortly after before announcing an
+                // outage, and only announce the restore if the outage was real.
+                _ = ConfirmStartupOfflineAsync();
             }
 
             ConnectivityChanged?.Invoke(online);
+        }
+    }
+
+    private async Task ConfirmStartupOfflineAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(true);
+        if (await CheckConnectivityAsync().ConfigureAwait(true)) return;
+        NotifyInternetLost();
+    }
+
+    private void NotifyInternetLost()
+    {
+        if (_outageNotified) return;
+        _outageNotified = true;
+        if (_store == null) return;
+        _store.Add(AppNotificationKind.InternetLost);
+        if (App.Settings.ToastInternetEventsEnabled)
+        {
+            Popup.AppInfoToast.ShowToast(
+                Common.I18n.Strings.T("NotifInternetLostTitle"),
+                Common.I18n.Strings.T("NotifInternetLostDesc"),
+                appPath: null,
+                Popup.ToastBadgeType.Danger);
+        }
+    }
+
+    private void NotifyInternetRestored()
+    {
+        if (_store == null) return;
+        _store.Add(AppNotificationKind.InternetRestored);
+        if (App.Settings.ToastInternetEventsEnabled)
+        {
+            Popup.AppInfoToast.ShowToast(
+                Common.I18n.Strings.T("NotifInternetRestoredTitle"),
+                Common.I18n.Strings.T("NotifInternetRestoredDesc"),
+                appPath: null,
+                Popup.ToastBadgeType.Success);
         }
     }
 }
