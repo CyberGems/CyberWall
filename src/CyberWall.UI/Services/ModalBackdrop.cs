@@ -34,32 +34,38 @@ public static class ModalBackdrop
 
     private static bool? ShowModalCore(Window dialog, Action? onOutsideClick, bool suppressBeep)
     {
-        Window? backdrop = null;
         ModalOutsideClick? outsideClick = null;
         IDisposable? veil = null;
         var shown = false;
 
-        // The blur and the backdrop enter in the dialog's Loaded event instead of
-        // before ShowDialog: the owner then frosts in the same frame the dialog
-        // first paints, so the effect never shows alone before the modal appears.
+        // The backdrop must exist before ShowDialog: ShowDialog disables every
+        // other window on the thread, including this veil, so a click on it can
+        // never activate or raise it above the modal. It starts fully transparent
+        // and becomes visible in the dialog's Loaded event together with the blur,
+        // so the effect never shows alone before the modal appears.
+        var backdrop = CreateFor(dialog);
+        if (backdrop is not null) backdrop.Opacity = 0;
+
         void OnLoaded(object? sender, RoutedEventArgs e)
         {
             if (shown) return;
             shown = true;
             dialog.Loaded -= OnLoaded;
             veil = BlurOwner(dialog.Owner);
-            backdrop = CreateFor(dialog);
-            backdrop?.Show();
-            if (onOutsideClick is null) return;
-            var surfaces = new List<Window>();
-            if (dialog.Owner is { } owner) surfaces.Add(owner);
-            if (backdrop is not null) surfaces.Add(backdrop);
-            outsideClick = new ModalOutsideClick(dialog, onOutsideClick, suppressBeep, surfaces.ToArray());
+            if (backdrop is not null) backdrop.Opacity = 1;
         }
 
         dialog.Loaded += OnLoaded;
         try
         {
+            backdrop?.Show();
+            if (onOutsideClick is not null)
+            {
+                var surfaces = new List<Window>();
+                if (dialog.Owner is { } owner) surfaces.Add(owner);
+                if (backdrop is not null) surfaces.Add(backdrop);
+                outsideClick = new ModalOutsideClick(dialog, onOutsideClick, suppressBeep, surfaces.ToArray());
+            }
             return dialog.ShowDialog();
         }
         finally
