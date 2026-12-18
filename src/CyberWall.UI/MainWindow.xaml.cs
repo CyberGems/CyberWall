@@ -808,7 +808,7 @@ public partial class MainWindow : Window
         if (IsLoaded && IsVisible)
         {
             dlg.Owner = this;
-            ModalBackdrop.ShowModeless(dlg);
+            ModalBackdrop.ShowModeless(dlg, dlg.TriggerAttention);
         }
 
         _onboardingWindow = dlg;
@@ -817,38 +817,50 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_onboardingWindow, dlg))
                 _onboardingWindow = null;
 
-            StartupHelper.SetStartupEnabled(App.Settings.RunAtStartup, App.Settings.StartMinimized);
-
-            if (!_svc.OwnedByAnotherHost)
+            // Let the owner repaint without its veil first; the language and
+            // settings refresh below is heavy enough to delay that frame.
+            var refreshDelay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+            refreshDelay.Tick += (_, _) =>
             {
-                if (App.Settings.FirewallEnabled)
+                refreshDelay.Stop();
+                // The scheduled-task sync shells out to schtasks; keep it off the UI
+                // thread so the owner window stays responsive while it runs.
+                var runAtStartup = App.Settings.RunAtStartup;
+                var startMinimized = App.Settings.StartMinimized;
+                _ = Task.Run(() => StartupHelper.SetStartupEnabled(runAtStartup, startMinimized));
+
+                if (!_svc.OwnedByAnotherHost)
                 {
-                    if (!_svc.IsMasterOn)
-                        _svc.Enable(App.Settings.FirewallMode);
-                    else if (_svc.Mode != App.Settings.FirewallMode)
-                        _svc.SetMode(App.Settings.FirewallMode);
+                    if (App.Settings.FirewallEnabled)
+                    {
+                        if (!_svc.IsMasterOn)
+                            _svc.Enable(App.Settings.FirewallMode);
+                        else if (_svc.Mode != App.Settings.FirewallMode)
+                            _svc.SetMode(App.Settings.FirewallMode);
+                    }
+                    else if (_svc.IsMasterOn)
+                    {
+                        _svc.Disable();
+                    }
                 }
-                else if (_svc.IsMasterOn)
+
+                if (!isReplay && !App.Settings.OnboardingCompleted)
                 {
-                    _svc.Disable();
+                    App.Settings.OnboardingCompleted = true;
+                    App.Settings.Save();
+                    ScheduleTrayPinTip(1.5);
                 }
-            }
+                else
+                {
+                    App.Settings.Save();
+                }
 
-            if (!isReplay && !App.Settings.OnboardingCompleted)
-            {
-                App.Settings.OnboardingCompleted = true;
-                App.Settings.Save();
-                ScheduleTrayPinTip(1.5);
-            }
-            else
-            {
-                App.Settings.Save();
-            }
-
-            RefreshLanguage();
-            UpdateStatus();
-            UpdateCloseButtonTooltip();
-            SettingsTabContent?.LoadCurrentSettings();
+                RefreshLanguage();
+                UpdateStatus();
+                UpdateCloseButtonTooltip();
+                SettingsTabContent?.LoadCurrentSettings();
+            };
+            refreshDelay.Start();
         };
 
         dlg.Show();

@@ -166,10 +166,18 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="12" CornerRadius="14" ClipToBounds="True" BorderThickness="1"
-            BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource CardBrush}">
+    <Border Margin="12" CornerRadius="14">
         <Border.Effect>
             <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="18" ShadowDepth="4"/>
+        </Border.Effect>
+    <Border x:Name="OuterBorder" CornerRadius="14" ClipToBounds="True" BorderThickness="1"
+            BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource CardBrush}"
+            SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+            <ScaleTransform x:Name="WindowScale" ScaleX="1" ScaleY="1"/>
+        </Border.RenderTransform>
+        <Border.Effect>
+            <DropShadowEffect x:Name="WindowGlow" Color="#0D6B7B" Opacity="0" BlurRadius="20" ShadowDepth="0"/>
         </Border.Effect>
 
         <Grid>
@@ -337,5 +345,6 @@
                 </Grid>
             </Border>
         </Grid>
+    </Border>
     </Border>
 </Window>

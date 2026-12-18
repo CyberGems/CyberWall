@@ -16,8 +16,9 @@ namespace CyberWall.UI.Dialogs;
 /// <summary>
 /// First-run welcome assistant configuring language, theme, initial firewall mode, and startup defaults.
 /// </summary>
-public partial class OnboardingWindow : Window
+public partial class OnboardingWindow : Window, IModalAttentionWindow
 {
+    private DateTime _lastAttentionTime = DateTime.MinValue;
     private readonly AppSettings _settings;
     private readonly bool _persist;
     private readonly Action<bool>? _onSettingsPreviewChanged;
@@ -26,6 +27,13 @@ public partial class OnboardingWindow : Window
     private readonly Dictionary<Lang, RadioButton> _languageCards = new();
 
     public bool CompletedNormally { get; private set; }
+
+    /// <summary>
+    /// Pulses the dialog when the user clicks the dimmed owner behind it, so the
+    /// blocked click reads as "finish or skip me first" instead of doing nothing.
+    /// </summary>
+    public void TriggerAttention() =>
+        ModalAttentionHelper.Trigger(this, OuterBorder, WindowScale, WindowGlow, ref _lastAttentionTime);
 
     public OnboardingWindow(
         Action<bool>? onSettingsPreviewChanged = null,
