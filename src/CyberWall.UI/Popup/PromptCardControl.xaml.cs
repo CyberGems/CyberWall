@@ -79,6 +79,9 @@ public partial class PromptCardControl : UserControl
 
         Loaded += (_, _) =>
         {
+            // Loaded can fire again if the card is reattached; remove first so the
+            // handler is registered once and Unloaded removes the same one.
+            ThemeManager.TintChanged -= OnThemeChanged;
             ThemeManager.TintChanged += OnThemeChanged;
             if (!IsPreview)
             {

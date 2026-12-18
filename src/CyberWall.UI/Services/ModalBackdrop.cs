@@ -11,88 +11,122 @@ namespace CyberWall.UI.Services;
 /// The dimmed backdrop the dialogs float on, like the modal veils in the other
 /// suite apps: the owner window goes dark behind the dialog instead of competing
 /// with it at full contrast. The veil is a borderless owned window over the owner
-/// with a translucent dim, shown just before the modal dialog and closed when it
-/// closes. It uses no DWM acrylic: that forced a full-area DWM blur pass whose
+/// with a translucent dim, shown together with the modal dialog and closed when
+/// it closes. It uses no DWM acrylic: that forced a full-area DWM blur pass whose
 /// first frame stalled the dialog by a visible beat, while a plain translucent
 /// layer composites for free. The frosted look comes from a WPF blur and fade on
 /// the owner content, the same effect as the CyberManager About modal.
 /// </summary>
 public static class ModalBackdrop
 {
+    private static readonly Dictionary<UIElement, VeilState> Veils = new();
+
     /// <summary>Shows the dialog over its backdrop; returns the dialog result.</summary>
-    public static bool? ShowModal(Window dialog)
-    {
-        var backdrop = CreateFor(dialog);
-        using var veil = BlurOwner(dialog.Owner);
-        try
-        {
-            backdrop?.Show();
-            return dialog.ShowDialog();
-        }
-        finally
-        {
-            backdrop?.Close();
-        }
-    }
+    public static bool? ShowModal(Window dialog) =>
+        ShowModalCore(dialog, onOutsideClick: null, suppressBeep: true);
 
     /// <summary>
     /// Shows the dialog over its backdrop and dismisses it when the user clicks
     /// the owner behind it. The click is swallowed so it cannot reach the owner.
     /// </summary>
-    public static bool? ShowModal(Window dialog, Action onOutsideClick, bool suppressBeep = true)
+    public static bool? ShowModal(Window dialog, Action onOutsideClick, bool suppressBeep = true) =>
+        ShowModalCore(dialog, onOutsideClick, suppressBeep);
+
+    private static bool? ShowModalCore(Window dialog, Action? onOutsideClick, bool suppressBeep)
     {
-        var backdrop = CreateFor(dialog);
-        using var veil = BlurOwner(dialog.Owner);
-        try
+        Window? backdrop = null;
+        ModalOutsideClick? outsideClick = null;
+        IDisposable? veil = null;
+        var shown = false;
+
+        // The blur and the backdrop enter in the dialog's Loaded event instead of
+        // before ShowDialog: the owner then frosts in the same frame the dialog
+        // first paints, so the effect never shows alone before the modal appears.
+        void OnLoaded(object? sender, RoutedEventArgs e)
         {
+            if (shown) return;
+            shown = true;
+            dialog.Loaded -= OnLoaded;
+            veil = BlurOwner(dialog.Owner);
+            backdrop = CreateFor(dialog);
             backdrop?.Show();
+            if (onOutsideClick is null) return;
             var surfaces = new List<Window>();
             if (dialog.Owner is { } owner) surfaces.Add(owner);
             if (backdrop is not null) surfaces.Add(backdrop);
-            using var outsideClick = new ModalOutsideClick(dialog, onOutsideClick, suppressBeep, surfaces.ToArray());
+            outsideClick = new ModalOutsideClick(dialog, onOutsideClick, suppressBeep, surfaces.ToArray());
+        }
+
+        dialog.Loaded += OnLoaded;
+        try
+        {
             return dialog.ShowDialog();
         }
         finally
         {
+            dialog.Loaded -= OnLoaded;
+            outsideClick?.Dispose();
             backdrop?.Close();
+            veil?.Dispose();
         }
     }
 
     /// <summary>
-    /// Veils the owner while a modeless dialog is open and lifts the veil when the
-    /// dialog closes. Used by windows that cannot block their owner, such as the
-    /// first-run onboarding, which still should not compete with it at full contrast.
+    /// Veils the owner with the dim backdrop while a modeless dialog is open and
+    /// lifts the veil when the dialog closes. Used by windows that cannot block
+    /// their owner, such as the first-run onboarding. The frosted blur is kept
+    /// for modal dialogs only, so this path never touches the owner content.
     /// </summary>
     public static void ShowModeless(Window dialog)
     {
         var backdrop = CreateFor(dialog);
         if (backdrop is null) return;
-        var veil = BlurOwner(dialog.Owner);
-        dialog.Closed += (_, _) =>
-        {
-            veil?.Dispose();
-            backdrop.Close();
-        };
+        dialog.Closed += (_, _) => backdrop.Close();
         backdrop.Show();
     }
 
     /// <summary>
-    /// Blurs and fades the owner content while the dialog is open, the same
+    /// Blurs and fades the owner content while a modal dialog is open, the same
     /// translucent frosted look as the CyberManager About modal: a WPF blur on
     /// the owner surface instead of a DWM acrylic pass, which avoids the first
-    /// frame stall. The previous effect and opacity return when the dialog closes.
+    /// frame stall. Only visible owners are veiled, and nested dialogs share a
+    /// per-surface depth count so the previous effect and opacity return only
+    /// after the last modal over that owner closes.
     /// </summary>
     internal static IDisposable? BlurOwner(Window? owner)
     {
-        if (owner?.Content is not UIElement surface) return null;
-        var previousEffect = surface.Effect;
-        var previousOpacity = surface.Opacity;
-        surface.SetCurrentValue(UIElement.EffectProperty, new BlurEffect { Radius = 4 });
-        surface.SetCurrentValue(UIElement.OpacityProperty, 0.55);
-        return new OwnerVeil(surface, previousEffect, previousOpacity);
+        if (owner is not { IsVisible: true, WindowState: not WindowState.Minimized }) return null;
+        if (owner.Content is not UIElement surface) return null;
+
+        if (!Veils.TryGetValue(surface, out var state))
+        {
+            state = new VeilState(surface, surface.Effect, surface.Opacity);
+            Veils.Add(surface, state);
+            surface.SetCurrentValue(UIElement.EffectProperty, new BlurEffect { Radius = 4 });
+            surface.SetCurrentValue(UIElement.OpacityProperty, 0.55);
+        }
+        state.Depth++;
+        return new VeilLease(state);
     }
 
-    private sealed class OwnerVeil(UIElement surface, Effect? effect, double opacity) : IDisposable
+    private static void Release(VeilState state)
+    {
+        if (state.Depth <= 0) return;
+        if (--state.Depth > 0) return;
+        Veils.Remove(state.Surface);
+        state.Surface.SetCurrentValue(UIElement.EffectProperty, state.Effect);
+        state.Surface.SetCurrentValue(UIElement.OpacityProperty, state.Opacity);
+    }
+
+    private sealed class VeilState(UIElement surface, Effect? effect, double opacity)
+    {
+        public UIElement Surface { get; } = surface;
+        public Effect? Effect { get; } = effect;
+        public double Opacity { get; } = opacity;
+        public int Depth { get; set; }
+    }
+
+    private sealed class VeilLease(VeilState state) : IDisposable
     {
         private bool _disposed;
 
@@ -100,8 +134,7 @@ public static class ModalBackdrop
         {
             if (_disposed) return;
             _disposed = true;
-            surface.SetCurrentValue(UIElement.EffectProperty, effect);
-            surface.SetCurrentValue(UIElement.OpacityProperty, opacity);
+            Release(state);
         }
     }
 
