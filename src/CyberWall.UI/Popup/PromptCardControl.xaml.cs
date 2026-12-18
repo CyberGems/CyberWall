@@ -136,14 +136,14 @@ public partial class PromptCardControl : UserControl
         }
         else
         {
-            PublisherPill.Background = (Brush)FindResource("BadgeWarnBgBrush");
-            PublisherPill.BorderBrush = (Brush)FindResource("BadgeWarnFgBrush");
+            PublisherPill.SetResourceReference(Border.BackgroundProperty, "BadgeWarnBgBrush");
+            PublisherPill.SetResourceReference(Border.BorderBrushProperty, "BadgeWarnFgBrush");
             PublisherPill.BorderThickness = new Thickness(1);
-            PublisherLbl.Foreground = (Brush)FindResource("BadgeWarnFgBrush");
+            PublisherLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeWarnFgBrush");
         }
 
         if (inbound)
-            AppLbl.Foreground = (Brush)FindResource("BadgeBlockFgBrush");
+            AppLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeBlockFgBrush");
     }
 
     private void ApplyDirection(ConnectionEvent ev)
@@ -196,12 +196,13 @@ public partial class PromptCardControl : UserControl
         {
             BlockBtn.Style = (Style)FindResource("PopupDangerButton");
             AllowBtn.Style = (Style)FindResource("PopupBlockButton");
-            AllowBtn.Foreground = (Brush)FindResource("TextBrush");
+            AllowBtn.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "TextBrush");
         }
         else
         {
             BlockBtn.Style = (Style)FindResource("PopupBlockButton");
             AllowBtn.Style = (Style)FindResource("PopupPrimaryButton");
+            AllowBtn.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
         }
     }
 

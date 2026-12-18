@@ -314,7 +314,7 @@ public partial class TrafficMonitorView : UserControl
         }
 
         PauseBtnIcon.Data = _isChartPaused ? PlayGeometry : PauseGeometry;
-        PauseBtnIcon.Fill = _isChartPaused ? (Brush)FindResource("AccentBrush") : (Brush)FindResource("SubTextBrush");
+        PauseBtnIcon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, _isChartPaused ? "AccentBrush" : "SubTextBrush");
         PauseChartBtn.ToolTip = _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
     }
 
@@ -411,8 +411,8 @@ public partial class TrafficMonitorView : UserControl
                 }
 
                 // Highlight source row with vibrant accent border and elevated card background
-                border.BorderBrush = (System.Windows.Media.Brush)FindResource("AccentBrush");
-                border.Background = (System.Windows.Media.Brush)FindResource("CardBrush");
+                border.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
+                border.SetResourceReference(Border.BackgroundProperty, "CardBrush");
             }
         }
     }

@@ -1661,14 +1661,12 @@
                                                 <DataGridTemplateColumn x:Name="AllowColAction" Header="{Binding [Action], Source={x:Static i18n:Loc.Instance}}" Width="100" CanUserSort="True" SortMemberPath="Verdict">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
-                                                            <Border Background="{DynamicResource BadgeAllowBgBrush}" CornerRadius="6" Height="22" Width="30" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                                    ToolTip="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
-                                                                    AutomationProperties.Name="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
-                                                                    ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="4000">
-                                                                <Path Data="M 20 6 L 9 17 L 4 12" Stroke="{DynamicResource BadgeAllowFgBrush}" StrokeThickness="2.2"
-                                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"
-                                                                      Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
+                                                            <Path Data="M 20 6 L 9 17 L 4 12" Stroke="{DynamicResource BadgeAllowFgBrush}" StrokeThickness="2.2"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"
+                                                                  Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0"
+                                                                  ToolTip="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
+                                                                  AutomationProperties.Name="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
+                                                                  ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="4000"/>
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1902,14 +1900,12 @@
                                             <DataGridTemplateColumn x:Name="BlockColAction" Header="{Binding [Action], Source={x:Static i18n:Loc.Instance}}" Width="100" CanUserSort="True" SortMemberPath="Verdict">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <Border Background="{DynamicResource BadgeBlockBgBrush}" CornerRadius="6" Height="22" Width="30" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                                                ToolTip="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
-                                                                AutomationProperties.Name="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
-                                                                ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="4000">
-                                                            <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 5 5 L 19 19" Stroke="{DynamicResource BadgeBlockFgBrush}" StrokeThickness="2.2"
-                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"
-                                                                  Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 5 5 L 19 19" Stroke="{DynamicResource BadgeBlockFgBrush}" StrokeThickness="2.2"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"
+                                                              Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0"
+                                                              ToolTip="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
+                                                              AutomationProperties.Name="{Binding Verdict, Converter={StaticResource VerdictDisplayConverter}}"
+                                                              ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="4000"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>

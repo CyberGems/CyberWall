@@ -2,9 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using WpfApplication = System.Windows.Application;
-using WpfBrush = System.Windows.Media.Brush;
-using WpfBrushes = System.Windows.Media.Brushes;
 
 namespace CyberWall.UI.Services;
 
@@ -68,7 +65,6 @@ public static class SearchHighlight
         tb.Inlines.Clear();
 
         int lastIndex = 0;
-        var accentBrush = (WpfBrush?)WpfApplication.Current?.TryFindResource("AccentBrush") ?? WpfBrushes.Cyan;
 
         while (index >= 0)
         {
@@ -79,9 +75,9 @@ public static class SearchHighlight
 
             var matchRun = new Run(fullText.Substring(index, trimmedQuery.Length))
             {
-                Foreground = accentBrush,
                 FontWeight = FontWeights.Bold
             };
+            matchRun.SetResourceReference(TextElement.ForegroundProperty, "AccentBrush");
             tb.Inlines.Add(matchRun);
 
             lastIndex = index + trimmedQuery.Length;

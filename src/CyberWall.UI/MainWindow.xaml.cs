@@ -81,13 +81,10 @@ public partial class MainWindow : Window
         NotificationsTabContent.Visibility = tab == MainTab.Notifications ? Visibility.Visible : Visibility.Collapsed;
 
         // Update Tab Icon highlights
-        var accentBrush = (System.Windows.Media.Brush)FindResource("AccentBrush");
-        var subTextBrush = (System.Windows.Media.Brush)FindResource("SubTextBrush");
-
-        TabFirewallIcon.Stroke = tab == MainTab.Firewall ? accentBrush : subTextBrush;
-        TabTrafficIcon.Stroke = tab == MainTab.TrafficMonitor ? accentBrush : subTextBrush;
-        TabConnectionsIcon.Stroke = tab == MainTab.ConnectionsLog ? accentBrush : subTextBrush;
-        TabStatsIcon.Stroke = tab == MainTab.Statistics ? accentBrush : subTextBrush;
+        TabFirewallIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, tab == MainTab.Firewall ? "AccentBrush" : "SubTextBrush");
+        TabTrafficIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, tab == MainTab.TrafficMonitor ? "AccentBrush" : "SubTextBrush");
+        TabConnectionsIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, tab == MainTab.ConnectionsLog ? "AccentBrush" : "SubTextBrush");
+        TabStatsIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, tab == MainTab.Statistics ? "AccentBrush" : "SubTextBrush");
 
         if (SettingsBtn != null)
             SettingsBtn.Tag = tab == MainTab.Settings ? "Active" : null;
@@ -2109,7 +2106,7 @@ public partial class MainWindow : Window
         }
 
         FirewallPauseBtnIcon.Data = _isFirewallChartPaused ? PlayGeometry : PauseGeometry;
-        FirewallPauseBtnIcon.Fill = _isFirewallChartPaused ? (Brush)FindResource("AccentBrush") : (Brush)FindResource("SubTextBrush");
+        FirewallPauseBtnIcon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, _isFirewallChartPaused ? "AccentBrush" : "SubTextBrush");
         FirewallPauseChartBtn.ToolTip = _isFirewallChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
     }
 
