@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -86,7 +87,7 @@ public static class ModalBackdrop
     /// their owner, such as the first-run onboarding. The frosted blur is kept
     /// for modal dialogs only, so this path never touches the owner content.
     /// </summary>
-    public static void ShowModeless(Window dialog)
+    public static void ShowModeless(Window dialog, Action? onOutsideClick = null)
     {
         if (dialog.Owner is not { IsVisible: true, WindowState: not WindowState.Minimized } owner) return;
         if (owner.Content is not UIElement content) return;
@@ -95,12 +96,22 @@ public static class ModalBackdrop
         // A separate veil window can be raised above a modeless dialog when the
         // user clicks outside it. An adorner lives inside the owner window, so it
         // always stays below the dialog, dims the owner and swallows clicks.
-        var adorner = new DimAdorner(content);
+        var adorner = new DimAdorner(content, onOutsideClick);
         layer.Add(adorner);
-        dialog.Closed += (_, _) => layer.Remove(adorner);
+        var removed = false;
+        void Remove()
+        {
+            if (removed) return;
+            removed = true;
+            layer.Remove(adorner);
+        }
+        // Lift the veil as soon as the dialog starts closing, so the owner is no
+        // longer dimmed once the dialog is gone.
+        dialog.Closing += (_, _) => Remove();
+        dialog.Closed += (_, _) => Remove();
     }
 
-    private sealed class DimAdorner(UIElement adornedElement) : Adorner(adornedElement)
+    private sealed class DimAdorner(UIElement adornedElement, Action? onOutsideClick) : Adorner(adornedElement)
     {
         protected override void OnRender(DrawingContext drawingContext)
         {
@@ -111,6 +122,16 @@ public static class ModalBackdrop
 
         protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters) =>
             new PointHitTestResult(this, hitTestParameters.HitPoint);
+
+        protected override void OnMouseDown(MouseButtonEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.ChangedButton is MouseButton.Left or MouseButton.Right or MouseButton.Middle)
+            {
+                onOutsideClick?.Invoke();
+                e.Handled = true;
+            }
+        }
     }
 
     /// <summary>
