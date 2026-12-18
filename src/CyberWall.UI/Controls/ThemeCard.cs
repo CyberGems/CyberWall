@@ -206,7 +206,11 @@ public sealed class ThemeCard : RadioButton
     private FrameworkElement BuildPreview()
     {
         var p = ThemeManager.Get(ThemeMode);
-        var bg = (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.Bg)!;
+        // The Gray face sits close to the default face in the small preview, so
+        // lift its sample background to a clearly lighter neutral gray.
+        var bg = ThemeMode == AppTheme.Gray
+            ? WpfColor.FromRgb(0x2E, 0x32, 0x3A)
+            : (WpfColor)System.Windows.Media.ColorConverter.ConvertFromString(p.Bg)!;
 
         var window = new Border
         {

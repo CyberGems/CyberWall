@@ -129,8 +129,11 @@ public partial class FloatingTrafficWidget : Window
         DownLabel.Text = Strings.T("LegendDownload");
         UpLabel.Text = Strings.T("LegendUpload");
         GraphTitleText.Text = Strings.T("WidgetGraphTitle");
+        GraphTitleCompactText.Text = Strings.T("WidgetGraphTitle");
         GraphLegendDownText.Text = Strings.T("LegendDownload");
         GraphLegendUpText.Text = Strings.T("LegendUpload");
+        GraphLegendDownCompactText.Text = Strings.T("LegendDownload");
+        GraphLegendUpCompactText.Text = Strings.T("LegendUpload");
         MoreButton.ToolTip = Strings.T("WidgetMore");
         AutomationProperties.SetName(MoreButton, Strings.T("WidgetMore"));
         CloseButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("WidgetClose"), KeyboardShortcuts.Close);
@@ -192,6 +195,8 @@ public partial class FloatingTrafficWidget : Window
         RowDivider.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
         UpRow.Visibility = (_compactMode || _miniMode) ? Visibility.Collapsed : Visibility.Visible;
         CompactSpeeds.Visibility = (_compactMode && !_miniMode) ? Visibility.Visible : Visibility.Collapsed;
+        GraphHeaderFull.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
+        GraphHeaderCompact.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
 
         // In compact mode, the live graph is the focal element and is always visible
         GraphSection.Visibility = (!_miniMode && (_compactMode || App.Settings.TrafficWidgetShowGraph)) ? Visibility.Visible : Visibility.Collapsed;

@@ -40,6 +40,7 @@ public partial class SettingsView : UserControl
     private TextBox? _activeHotkeyBox;
     private bool _suppressSearchChange;
     private bool _searchActive;
+    private bool _syncingSections;
     private string _searchQuery = string.Empty;
 
     /// <summary>Asks the main window to register a shortcut. False means the combination is taken.</summary>
@@ -61,9 +62,9 @@ public partial class SettingsView : UserControl
 
     public SettingsView()
     {
-        InitializeComponent();
         _s = App.Settings;
         _loading = true;
+        InitializeComponent();
 
         Loaded += (_, _) =>
         {
@@ -514,6 +515,12 @@ public partial class SettingsView : UserControl
         TitleLbl.Text = Strings.T("NavSettings");
         SubtitleLbl.Text = Strings.T("SettingsSubtitle");
         SecGeneralLbl.Text = Strings.T("SecGeneralAppearance");
+        System.Windows.Automation.AutomationProperties.SetName(GeneralSection, Strings.T("SecGeneralAppearance"));
+        System.Windows.Automation.AutomationProperties.SetName(LocationSection, Strings.T("SecLocationAlerts"));
+        System.Windows.Automation.AutomationProperties.SetName(SystemSection, Strings.T("SystemHeader"));
+        System.Windows.Automation.AutomationProperties.SetName(RulesSection, Strings.T("SecRules"));
+        System.Windows.Automation.AutomationProperties.SetName(BackupsSection, Strings.T("SecBackups"));
+        System.Windows.Automation.AutomationProperties.SetName(RestoreDefaultsSection, Strings.T("SecRestoreDefaults"));
         LangLbl.Text = Strings.T("OnboardingLanguageLabel");
         LangDescLbl.Text = Strings.T("LanguageDesc");
         ThemeLbl.Text = Strings.T("AppThemeLabel");
@@ -725,6 +732,7 @@ public partial class SettingsView : UserControl
         bool welcome = M("general.welcomeGuide");
         bool generalAny = lang || theme || tint || welcome;
         GeneralCard.Visibility = Show(generalAny);
+        GeneralSection.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);
         LangSep.Visibility = Show(lang && (theme || tint || welcome));
         ThemeSep.Visibility = Show(welcome && (theme || tint));
@@ -766,6 +774,7 @@ public partial class SettingsView : UserControl
         LocationSep4.Visibility = Show(toasts && (sharedLocation || prompts));
         LocationSep5.Visibility = Show(adapter && (sharedLocation || prompts || toasts));
         LocationCard.Visibility = Show(locationAny);
+        LocationSection.Visibility = Show(locationAny);
         SecLocationLbl.Visibility = Show(locationAny);
         SecLocationDescLbl.Visibility = SecLocationLbl.Visibility;
 
@@ -804,6 +813,7 @@ public partial class SettingsView : UserControl
         SysSep6.Visibility = Show(globalHotkey && widgetHotkey);
         bool systemAny = startupBlock || updatesBlock || promptsBlock || shortcutsBlock;
         SystemCard.Visibility = Show(systemAny);
+        SystemSection.Visibility = Show(systemAny);
         SecSystemLbl.Visibility = Show(systemAny);
         SecSystemDescLbl.Visibility = SecSystemLbl.Visibility;
 
@@ -811,6 +821,7 @@ public partial class SettingsView : UserControl
         bool clearRules = M("rules.clearAll");
         ClearAllRow.Visibility = Show(clearRules);
         RulesCard.Visibility = Show(clearRules);
+        RulesSection.Visibility = Show(clearRules);
         SecRulesLbl.Visibility = Show(clearRules);
         SecRulesDescLbl.Visibility = SecRulesLbl.Visibility;
 
@@ -831,6 +842,7 @@ public partial class SettingsView : UserControl
         BackupsSep2.Visibility = Show(backupActions && (autoBackup || backupOptions || backupFolder));
         bool backupsAny = autoBackup || backupOptions || backupFolder || backupActions;
         BackupsCard.Visibility = Show(backupsAny);
+        BackupsSection.Visibility = Show(backupsAny);
         SecBackupsLbl.Visibility = Show(backupsAny);
         SecBackupsDescLbl.Visibility = SecBackupsLbl.Visibility;
 
@@ -838,11 +850,22 @@ public partial class SettingsView : UserControl
         bool restoreDefaults = M("restore.defaults");
         RestoreDefaultsRow.Visibility = Show(restoreDefaults);
         RestoreDefaultsCard.Visibility = Show(restoreDefaults);
+        RestoreDefaultsSection.Visibility = Show(restoreDefaults);
         SecRestoreDefaultsLbl.Visibility = Show(restoreDefaults);
         SecRestoreDefaultsDescLbl.Visibility = SecRestoreDefaultsLbl.Visibility;
 
         FooterCard.Visibility = Show(!active);
         SearchEmptyPanel.Visibility = Show(active && matched.Count == 0);
+
+        // Search always reveals matching sections; clearing it restores the user's layout.
+        _syncingSections = true;
+        GeneralSection.IsExpanded = active || _s.SettingsGeneralExpanded;
+        LocationSection.IsExpanded = active || _s.SettingsLocationExpanded;
+        SystemSection.IsExpanded = active || _s.SettingsSystemExpanded;
+        RulesSection.IsExpanded = active || _s.SettingsRulesExpanded;
+        BackupsSection.IsExpanded = active || _s.SettingsBackupsExpanded;
+        RestoreDefaultsSection.IsExpanded = active || _s.SettingsRestoreDefaultsExpanded;
+        _syncingSections = false;
         if (active)
         {
             ToastPausedBanner.Visibility = Visibility.Collapsed;
@@ -856,6 +879,32 @@ public partial class SettingsView : UserControl
             SearchStatusLbl.Text = string.Empty;
             SearchStatusLbl.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void Section_ExpandedChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _syncingSections) return;
+        if (_searchActive)
+        {
+            // Results stay visible while a search is active; the saved layout returns on clear.
+            _syncingSections = true;
+            GeneralSection.IsExpanded = true;
+            LocationSection.IsExpanded = true;
+            SystemSection.IsExpanded = true;
+            RulesSection.IsExpanded = true;
+            BackupsSection.IsExpanded = true;
+            RestoreDefaultsSection.IsExpanded = true;
+            _syncingSections = false;
+            return;
+        }
+
+        _s.SettingsGeneralExpanded = GeneralSection.IsExpanded;
+        _s.SettingsLocationExpanded = LocationSection.IsExpanded;
+        _s.SettingsSystemExpanded = SystemSection.IsExpanded;
+        _s.SettingsRulesExpanded = RulesSection.IsExpanded;
+        _s.SettingsBackupsExpanded = BackupsSection.IsExpanded;
+        _s.SettingsRestoreDefaultsExpanded = RestoreDefaultsSection.IsExpanded;
+        _s.Save();
     }
 
     private void UpdateSoundUiState()

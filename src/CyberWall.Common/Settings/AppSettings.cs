@@ -142,6 +142,12 @@ public sealed class AppSettings
         => !bypassPause && settings?.IsFloatingAlertsPaused(nowUtc) == true;
     public bool AllowedRulesExpanded { get; set; } = true;
     public bool BlockedRulesExpanded { get; set; } = true;
+    public bool SettingsGeneralExpanded { get; set; } = true;
+    public bool SettingsLocationExpanded { get; set; } = true;
+    public bool SettingsSystemExpanded { get; set; } = true;
+    public bool SettingsRulesExpanded { get; set; } = true;
+    public bool SettingsBackupsExpanded { get; set; } = true;
+    public bool SettingsRestoreDefaultsExpanded { get; set; } = true;
     public List<string> RecentSearches { get; set; } = new();
 
     public void AddRecentSearch(string query)
@@ -256,6 +262,12 @@ public sealed class AppSettings
         ToastAutoBlockEnabled = restored.ToastAutoBlockEnabled;
         AllowedRulesExpanded = restored.AllowedRulesExpanded;
         BlockedRulesExpanded = restored.BlockedRulesExpanded;
+        SettingsGeneralExpanded = restored.SettingsGeneralExpanded;
+        SettingsLocationExpanded = restored.SettingsLocationExpanded;
+        SettingsSystemExpanded = restored.SettingsSystemExpanded;
+        SettingsRulesExpanded = restored.SettingsRulesExpanded;
+        SettingsBackupsExpanded = restored.SettingsBackupsExpanded;
+        SettingsRestoreDefaultsExpanded = restored.SettingsRestoreDefaultsExpanded;
         TrafficWidgetAlwaysOnTop = restored.TrafficWidgetAlwaysOnTop;
         TrafficWidgetCompactMode = restored.TrafficWidgetCompactMode;
         TrafficWidgetMiniMode = restored.TrafficWidgetMiniMode;
@@ -332,6 +344,14 @@ public sealed class AppSettings
         // Prompt auto-block.
         PopupAutoBlockEnabled = false;
         PopupAutoBlockSeconds = 300;
+
+        // Settings section layout.
+        SettingsGeneralExpanded = true;
+        SettingsLocationExpanded = true;
+        SettingsSystemExpanded = true;
+        SettingsRulesExpanded = true;
+        SettingsBackupsExpanded = true;
+        SettingsRestoreDefaultsExpanded = true;
     }
 
     public static AppSettings Load()
