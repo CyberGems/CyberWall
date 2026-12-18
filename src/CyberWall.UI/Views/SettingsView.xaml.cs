@@ -203,12 +203,6 @@ public partial class SettingsView : UserControl
 
     private void SelectPositionUi(PopupPosition position)
     {
-        var accentBrush = (WpfBrush)FindResource("AccentBrush");
-        var activeBg = (WpfBrush)FindResource("CardSecondaryBrush");
-        var defaultBorderBrush = WpfBrushes.Transparent;
-        var defaultBg = WpfBrushes.Transparent;
-
-        var dotActiveBrush = accentBrush;
         var dotInactiveBrush = new SolidColorBrush(WpfColor.FromArgb(64, 128, 128, 128));
 
         var blocks = new[]
@@ -228,14 +222,14 @@ public partial class SettingsView : UserControl
             if (block is null || dot is null) continue;
             if (pos == position)
             {
-                block.BorderBrush = accentBrush;
-                block.Background = activeBg;
-                dot.Background = dotActiveBrush;
+                block.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
+                block.SetResourceReference(Border.BackgroundProperty, "CardSecondaryBrush");
+                dot.SetResourceReference(Border.BackgroundProperty, "AccentBrush");
             }
             else
             {
-                block.BorderBrush = defaultBorderBrush;
-                block.Background = defaultBg;
+                block.ClearValue(Border.BorderBrushProperty);
+                block.ClearValue(Border.BackgroundProperty);
                 dot.Background = dotInactiveBrush;
             }
         }
@@ -1424,12 +1418,12 @@ public partial class SettingsView : UserControl
         var result = mw.CreateManualBackupFromSettings();
         if (result.Success && !string.IsNullOrWhiteSpace(result.FilePath))
         {
-            BackupFeedbackLbl.Foreground = (WpfBrush)FindResource("BadgeAllowFgBrush");
+            BackupFeedbackLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAllowFgBrush");
             BackupFeedbackLbl.Text = string.Format(Strings.T("BackupCreatedMsg"), Path.GetFileName(result.FilePath));
         }
         else
         {
-            BackupFeedbackLbl.Foreground = (WpfBrush)FindResource("BadgeWarnFgBrush");
+            BackupFeedbackLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeWarnFgBrush");
             BackupFeedbackLbl.Text = string.Format(Strings.T("BackupCreateFailedMsg"), result.ErrorMessage ?? "");
         }
 
@@ -1446,7 +1440,7 @@ public partial class SettingsView : UserControl
         {
             mw.RestoreFromBackup(dlg.SelectedDocument, dlg.RestoreRules, dlg.RestoreSettings);
             LoadCurrentSettings();
-            BackupFeedbackLbl.Foreground = (WpfBrush)FindResource("BadgeAllowFgBrush");
+            BackupFeedbackLbl.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAllowFgBrush");
             BackupFeedbackLbl.Text = Strings.T("BackupRestoredSuccess");
             BackupFeedbackLbl.Visibility = Visibility.Visible;
         }

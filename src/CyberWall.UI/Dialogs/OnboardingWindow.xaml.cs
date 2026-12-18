@@ -154,22 +154,17 @@ public partial class OnboardingWindow : Window
         NextBtn.Visibility = _step < 2 ? Visibility.Visible : Visibility.Collapsed;
         FinishBtn.Visibility = _step == 2 ? Visibility.Visible : Visibility.Collapsed;
 
-        var accent = (WpfBrush)FindResource("AccentBrush");
-        var border = (WpfBrush)FindResource("BorderLightBrush");
-        var text = (WpfBrush)FindResource("TextBrush");
-        var subText = (WpfBrush)FindResource("SubTextBrush");
-
         Dot0.Width = _step == 0 ? 18 : 7;
         Dot1.Width = _step == 1 ? 18 : 7;
         Dot2.Width = _step == 2 ? 18 : 7;
 
-        Dot0.Background = _step == 0 ? accent : border;
-        Dot1.Background = _step == 1 ? accent : border;
-        Dot2.Background = _step == 2 ? accent : border;
+        Dot0.SetResourceReference(Border.BackgroundProperty, _step == 0 ? "AccentBrush" : "BorderLightBrush");
+        Dot1.SetResourceReference(Border.BackgroundProperty, _step == 1 ? "AccentBrush" : "BorderLightBrush");
+        Dot2.SetResourceReference(Border.BackgroundProperty, _step == 2 ? "AccentBrush" : "BorderLightBrush");
 
-        Dot0Label.Foreground = _step == 0 ? text : subText;
-        Dot1Label.Foreground = _step == 1 ? text : subText;
-        Dot2Label.Foreground = _step == 2 ? text : subText;
+        Dot0Label.SetResourceReference(TextBlock.ForegroundProperty, _step == 0 ? "TextBrush" : "SubTextBrush");
+        Dot1Label.SetResourceReference(TextBlock.ForegroundProperty, _step == 1 ? "TextBrush" : "SubTextBrush");
+        Dot2Label.SetResourceReference(TextBlock.ForegroundProperty, _step == 2 ? "TextBrush" : "SubTextBrush");
 
         if (_step == 2)
         {
@@ -192,23 +187,23 @@ public partial class OnboardingWindow : Window
     private void BuildLanguageCards()
     {
         var style = (Style)FindResource("OptionCardRadio");
-        var textBrush = (WpfBrush)FindResource("TextBrush");
 
         foreach (var language in Languages.All)
         {
+            var label = new TextBlock
+            {
+                Text = language.NativeName,
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             var card = new RadioButton
             {
                 GroupName = "OnbLangGroup",
                 Style = style,
                 Margin = new Thickness(0, 0, 8, 8),
-                Content = new TextBlock
-                {
-                    Text = language.NativeName,
-                    FontSize = 13,
-                    FontWeight = FontWeights.SemiBold,
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                    Foreground = textBrush
-                }
+                Content = label
             };
 
             // The card shows its label through a ContentPresenter, and UIA does
