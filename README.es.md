@@ -210,6 +210,19 @@ Consulta [¿Cómo se usa CyberWall?](https://github.com/CyberGems/CyberWall/wiki
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 de 64 bits o posterior |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 1 GHz o equivalente |
+| **Memoria** | 2 GB |
+| **Espacio en disco** | ~100 MB |
+| **Entorno de ejecución** | Runtime de escritorio .NET 10 incluido |
+| **Privilegios** | Administrador (necesario para el filtrado WFP) |
+
 - **Plataforma**: Windows 10 / 11 (x64)
 - **Framework**: .NET 10 + WPF (UI nativa)
 - **Núcleo de filtrado**: `fwpuclnt.dll` (API de WFP en modo usuario), Cortafuegos Avanzado de Windows (`HNetCfg.FwPolicy2`) y registro de eventos de auditoría de seguridad (`EventLogWatcher`).
