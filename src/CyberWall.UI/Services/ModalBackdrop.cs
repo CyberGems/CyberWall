@@ -1,5 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using MediaBrushes = System.Windows.Media.Brushes;
@@ -85,10 +88,29 @@ public static class ModalBackdrop
     /// </summary>
     public static void ShowModeless(Window dialog)
     {
-        var backdrop = CreateFor(dialog);
-        if (backdrop is null) return;
-        dialog.Closed += (_, _) => backdrop.Close();
-        backdrop.Show();
+        if (dialog.Owner is not { IsVisible: true, WindowState: not WindowState.Minimized } owner) return;
+        if (owner.Content is not UIElement content) return;
+        if (AdornerLayer.GetAdornerLayer(content) is not { } layer) return;
+
+        // A separate veil window can be raised above a modeless dialog when the
+        // user clicks outside it. An adorner lives inside the owner window, so it
+        // always stays below the dialog, dims the owner and swallows clicks.
+        var adorner = new DimAdorner(content);
+        layer.Add(adorner);
+        dialog.Closed += (_, _) => layer.Remove(adorner);
+    }
+
+    private sealed class DimAdorner(UIElement adornedElement) : Adorner(adornedElement)
+    {
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            var dimAlpha = ThemeManager.IsDarkTheme ? 0.58 : 0.42;
+            var brush = new SolidColorBrush(MediaColor.FromArgb((byte)Math.Round(dimAlpha * 255), 0, 0, 0));
+            drawingContext.DrawRectangle(brush, null, new Rect(0, 0, AdornedElement.RenderSize.Width, AdornedElement.RenderSize.Height));
+        }
+
+        protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters) =>
+            new PointHitTestResult(this, hitTestParameters.HitPoint);
     }
 
     /// <summary>
@@ -149,6 +171,15 @@ public static class ModalBackdrop
             ? CreateBackdrop(owner)
             : null;
 
+    private const int GwlExStyle = -20;
+    private const int WsExNoActivate = 0x08000000;
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
+    private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
     internal static Window CreateBackdrop(Window owner)
     {
         var bounds = owner.WindowState == WindowState.Maximized
@@ -180,6 +211,12 @@ public static class ModalBackdrop
                 Background = new SolidColorBrush(MediaColor.FromArgb((byte)Math.Round(dimAlpha * 255), 0, 0, 0)),
                 IsHitTestVisible = false
             }
+        };
+        backdrop.SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(backdrop).Handle;
+            var style = GetWindowLong(hwnd, GwlExStyle);
+            SetWindowLong(hwnd, GwlExStyle, style | WsExNoActivate);
         };
         return backdrop;
     }
