@@ -58,6 +58,7 @@ public partial class PromptCardControl : UserControl
         Unloaded += (_, _) =>
         {
             GeoCountry.Updated -= OnGeoUpdated;
+            ThemeManager.TintChanged -= OnThemeChanged;
             _cts.Cancel();
             _cts.Dispose();
             _feedbackTimer.Stop();
@@ -78,11 +79,18 @@ public partial class PromptCardControl : UserControl
 
         Loaded += (_, _) =>
         {
+            ThemeManager.TintChanged += OnThemeChanged;
             if (!IsPreview)
             {
                 _ = ResolveHostAsync(Event);
             }
         };
+    }
+
+    private void OnThemeChanged()
+    {
+        ApplyIdentity(Event.AppPath);
+        ApplyDirection(Event);
     }
 
     private void ApplyCopy()
@@ -124,7 +132,7 @@ public partial class PromptCardControl : UserControl
             badge = Strings.T("Unsigned");
 
         PublisherLbl.Text = badge;
-        var isLight = App.Settings?.Theme == CyberWall.Common.Settings.AppTheme.Light;
+        var isLight = ThemeManager.CurrentTheme == CyberWall.Common.Settings.AppTheme.Light;
         if (trusted)
         {
             var fgColor = isLight ? Color.FromRgb(29, 78, 216) : Color.FromRgb(0, 229, 255);
@@ -148,7 +156,7 @@ public partial class PromptCardControl : UserControl
 
     private void ApplyDirection(ConnectionEvent ev)
     {
-        var isLight = App.Settings?.Theme == CyberWall.Common.Settings.AppTheme.Light;
+        var isLight = ThemeManager.CurrentTheme == CyberWall.Common.Settings.AppTheme.Light;
 
         if (ev.Direction == Direction.Inbound)
         {

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using CyberWall.Common.Settings;
 using CyberWall.UI.Services;
 
@@ -74,6 +75,27 @@ public class ModalBackdropTests
                 ThemeManager.Apply(previous);
                 owner.Close();
             }
+        });
+    }
+
+    [Fact]
+    public void BlurOwnerFrostsTheOwnerContentAndRestoresItOnDispose()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var content = new Border { Opacity = 1 };
+            var owner = new Window { Content = content, ShowInTaskbar = false, ShowActivated = false };
+
+            using (ModalBackdrop.BlurOwner(owner))
+            {
+                var blur = Assert.IsType<BlurEffect>(content.Effect);
+                Assert.Equal(4, blur.Radius);
+                Assert.Equal(0.55, content.Opacity);
+            }
+
+            Assert.Null(content.Effect);
+            Assert.Equal(1, content.Opacity);
+            owner.Close();
         });
     }
 
