@@ -166,7 +166,7 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="8" CornerRadius="14" ClipToBounds="True" BorderThickness="1"
+    <Border Margin="12" CornerRadius="14" ClipToBounds="True" BorderThickness="1"
             BorderBrush="{DynamicResource BorderLightBrush}" Background="{DynamicResource CardBrush}">
         <Border.Effect>
             <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="18" ShadowDepth="4"/>
@@ -180,7 +180,7 @@
             </Grid.RowDefinitions>
 
             <!-- Top Header with Brand + Step Indicators + Close -->
-            <Border Grid.Row="0" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" CornerRadius="13,13,0,0" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
                     Padding="16,12" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -315,7 +315,7 @@
             </Grid>
 
             <!-- Footer -->
-            <Border Grid.Row="2" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+            <Border Grid.Row="2" CornerRadius="0,0,13,13" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
                     Padding="16,12">
                 <Grid>
                     <Button x:Name="SkipBtn" HorizontalAlignment="Left" Style="{StaticResource OnbGhostButton}" Click="SkipOrFinish_Click"/>
