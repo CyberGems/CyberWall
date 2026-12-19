@@ -18,16 +18,16 @@ Adds a taskbar protection badge, a Silver monochrome tint and Gray accent tints,
 
 ### ✨ Key Features & Highlights
 
-- Protection state now appears as a taskbar overlay badge that follows theme and accent changes, clears when healthy, and keeps the branded icon when protection is off.
-- Limited protection reaches the tray and the floating traffic widget, with concise states and accessible details.
-- Gray gains accent tints, a Silver monochrome tint is available, and the About dialog keeps its cyan brand mark.
-- About is now a compact modal dialog; update notices stay usable above it, and the old unreachable switch is gone.
-- The unknown-country map is replaced with real land outlines, and notification badges match the selected accent color.
-- Tray flyouts align with the row that opened them, and both READMEs gain refreshed main and floating widget screenshots.
-- Every control without text is now named for screen readers, including controls built at runtime, alongside keyboard, icon and label fixes.
-- Switch and theme-card contrast is improved, and the maximize button updates when a maximized window is restored.
-- Installer fixes correct the AppId brace and uninstall entry name and remove the stale Start Menu folder left by older builds.
-- The floating update notice shows every release highlight, and the release notes footer includes a donation link.
+- 🛡️ Protection state now appears as a taskbar overlay badge that follows theme and accent changes, clears when healthy, and keeps the branded icon when protection is off.
+- ⚠️ Limited protection reaches the tray and the floating traffic widget, with concise states and accessible details.
+- 🎨 Gray gains accent tints, a Silver monochrome tint is available, and the About dialog keeps its cyan brand mark.
+- ℹ️ About is now a compact modal dialog; update notices stay usable above it, and the old unreachable switch is gone.
+- 🗺️ The unknown-country map is replaced with real land outlines, and notification badges match the selected accent color.
+- 🖱️ Tray flyouts align with the row that opened them, and both READMEs gain refreshed main and floating widget screenshots.
+- ♿ Every control without text is now named for screen readers, including controls built at runtime, alongside keyboard, icon and label fixes.
+- 👁️ Switch and theme-card contrast is improved, and the maximize button updates when a maximized window is restored.
+- 📦 Installer fixes correct the AppId brace and uninstall entry name and remove the stale Start Menu folder left by older builds.
+- 🔔 The floating update notice shows every release highlight, and the release notes footer includes a donation link.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
@@ -42,16 +42,16 @@ Añade un badge de protección en la barra de tareas, el tinte monocromo Silver 
 
 ### ✨ Novedades destacadas
 
-- El estado de protección aparece ahora como un badge superpuesto en la barra de tareas que sigue los cambios de tema y acento, desaparece cuando todo está sano y conserva el icono de marca con la protección desactivada.
-- La protección limitada llega a la bandeja y al widget flotante de tráfico, con estados concisos y detalles accesibles.
-- Gris gana tintes de acento, se añade el tinte monocromo Silver y el diálogo Acerca de mantiene su marca cian.
-- Acerca de es ahora un diálogo modal compacto; los avisos de actualización siguen siendo utilizables por encima y el interruptor inalcanzable ha desaparecido.
-- El mapa de países desconocidos se sustituye por contornos terrestres reales y los badges de notificaciones usan el color de acento elegido.
-- Los flyouts de la bandeja se alinean con la fila que los abre y ambos README incorporan capturas principales y del widget renovadas.
-- Todos los controles sin texto propio tienen ahora nombre para lectores de pantalla, incluidos los creados en tiempo de ejecución, junto con correcciones de teclado, iconos y etiquetas.
-- Mejora el contraste de interruptores y tarjetas de tema, y el botón de maximizar se actualiza al restaurar una ventana maximizada.
-- El instalador corrige la llave del AppId y el nombre de la entrada de desinstalación, y elimina la carpeta obsoleta del menú Inicio.
-- El aviso flotante de actualización muestra todos los puntos destacados del release y el pie de notas incluye un enlace de donación.
+- 🛡️ El estado de protección aparece ahora como un badge superpuesto en la barra de tareas que sigue los cambios de tema y acento, desaparece cuando todo está sano y conserva el icono de marca con la protección desactivada.
+- ⚠️ La protección limitada llega a la bandeja y al widget flotante de tráfico, con estados concisos y detalles accesibles.
+- 🎨 Gris gana tintes de acento, se añade el tinte monocromo Silver y el diálogo Acerca de mantiene su marca cian.
+- ℹ️ Acerca de es ahora un diálogo modal compacto; los avisos de actualización siguen siendo utilizables por encima y el interruptor inalcanzable ha desaparecido.
+- 🗺️ El mapa de países desconocidos se sustituye por contornos terrestres reales y los badges de notificaciones usan el color de acento elegido.
+- 🖱️ Los flyouts de la bandeja se alinean con la fila que los abre y ambos README incorporan capturas principales y del widget renovadas.
+- ♿ Todos los controles sin texto propio tienen ahora nombre para lectores de pantalla, incluidos los creados en tiempo de ejecución, junto con correcciones de teclado, iconos y etiquetas.
+- 👁️ Mejora el contraste de interruptores y tarjetas de tema, y el botón de maximizar se actualiza al restaurar una ventana maximizada.
+- 📦 El instalador corrige la llave del AppId y el nombre de la entrada de desinstalación, y elimina la carpeta obsoleta del menú Inicio.
+- 🔔 El aviso flotante de actualización muestra todos los puntos destacados del release y el pie de notas incluye un enlace de donación.
 
 ### ℹ️ Antes de instalar
 
