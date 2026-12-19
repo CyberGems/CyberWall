@@ -938,6 +938,12 @@ public partial class TrayContextMenuWindow : Window
         OpenUrl("https://github.com/CyberGems/CyberWall/wiki");
     }
 
+    private void SubShortcuts_Click(object sender, RoutedEventArgs e)
+    {
+        CloseMenu();
+        _mainWindow.Dispatcher.Invoke(() => _mainWindow.OpenKeyboardShortcuts());
+    }
+
     private void SubFaq_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();

@@ -83,6 +83,9 @@ public partial class FloatingTrafficWidget : Window
     /// <summary>Raised when the user asks to show the main window.</summary>
     public event Action? ShowMainWindowRequested;
 
+    /// <summary>Raised when the widget menu asks to open the keyboard shortcuts sheet.</summary>
+    public event Action? OpenKeyboardShortcutsRequested;
+
     /// <summary>True once the widget has been placed at a valid on-screen position.</summary>
     public bool PositionApplied => _positionApplied;
 
@@ -735,6 +738,9 @@ public partial class FloatingTrafficWidget : Window
     {
         PopulateAdapterMenu();
     }
+
+    private void WidgetShortcutsItem_Click(object sender, RoutedEventArgs e) =>
+        OpenKeyboardShortcutsRequested?.Invoke();
 
     private void PopulateAdapterMenu()
     {

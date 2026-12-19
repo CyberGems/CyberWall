@@ -333,6 +333,32 @@ if (!protectionStatusSource.includes('BrushKeyFor') ||
 }
 console.log('SMOKE PASS CyberWall taskbar overlay wiring');
 
+// Keyboard shortcuts sheet: searchable, localized, modal, theme-tokenized and
+// reachable from Ctrl+/, More > Help, the tray Help flyout and the widget Help submenu.
+const sheetModel = fs.readFileSync('src/CyberWall.UI/Controls/KeyboardShortcutsSheet.cs', 'utf8');
+const sheetWindow = fs.readFileSync('src/CyberWall.UI/Dialogs/KeyboardShortcutsWindow.xaml.cs', 'utf8');
+const sheetXaml = fs.readFileSync('src/CyberWall.UI/Dialogs/KeyboardShortcutsWindow.xaml', 'utf8');
+const mainShortcuts = fs.readFileSync('src/CyberWall.UI/MainWindow.Shortcuts.cs', 'utf8');
+const trayXaml = fs.readFileSync('src/CyberWall.UI/Tray/TrayContextMenuWindow.xaml', 'utf8');
+const widgetXaml = fs.readFileSync('src/CyberWall.UI/Dialogs/FloatingTrafficWidget.xaml', 'utf8');
+if (!sheetModel.includes('KeyboardShortcuts.About') ||
+    !sheetModel.includes('settings.GlobalHotkey') ||
+    !sheetModel.includes('internal static IReadOnlyList<KeyboardShortcutGroup> Filter(') ||
+    !sheetWindow.includes('ClearSearch(focusField: true)') ||
+    !sheetXaml.includes('x:Name="SearchBox"') ||
+    !sheetXaml.includes('TextFieldContextMenu.Enabled="True"') ||
+    !sheetXaml.includes('KeyboardNavigation.TabNavigation="Cycle"') ||
+    !sheetXaml.includes('AutomationProperties.AcceleratorKey="Esc"') ||
+    !mainXaml.includes('x:Name="MoreShortcutsItem"') ||
+    !mainShortcuts.includes('ModalBackdrop.ShowModal(dialog, dialog.Close') ||
+    !trayXaml.includes('x:Name="SubShortcutsBtn"') ||
+    !widgetXaml.includes('x:Name="WidgetShortcutsItem"') ||
+    !mainWindow.includes('case TitleBarShortcutAction.OpenShortcuts:')) {
+  console.error('SMOKE FAIL CyberWall - keyboard shortcuts sheet wiring, search or entry points are incomplete');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall keyboard shortcuts sheet');
+
 // Keyboard Everywhere pilot: the static inventory guard always runs; the
 // runtime harness shows real WPF windows offscreen over an isolated profile,
 // so it runs only on Windows (see ../SUITE-KEYBOARD.md).

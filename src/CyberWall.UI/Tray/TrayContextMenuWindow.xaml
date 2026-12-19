@@ -696,6 +696,20 @@
                                 </StackPanel>
                             </Button>
 
+                            <Button x:Name="SubShortcutsBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubShortcuts_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M 3 6 H 21 V 18 H 3 Z M 7 10 H 7.01 M 11 10 H 11.01 M 15 10 H 15.01 M 18 10 H 18.01 M 7 14 H 7.01 M 17 14 H 17.01 M 10 14 H 14"
+                                                      Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubShortcutsText" Text="{Binding [ShortcutsSheetTitle], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
                             <!-- 2. FAQ -->
                             <Button x:Name="SubFaqBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubFaq_Click">
                                 <StackPanel Orientation="Horizontal">
