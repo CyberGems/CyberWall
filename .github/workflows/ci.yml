@@ -40,5 +40,8 @@ jobs:
         shell: pwsh
         run: ./scripts/check-i18n.ps1
 
+      - name: Test Isolated Installer Startup Flow
+        run: node scripts/test-installer-startup.mjs
+
       - name: Run Tests
         run: dotnet test CyberWall.slnx --configuration Release --no-build

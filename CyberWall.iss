@@ -2,7 +2,29 @@
 ; Windows Filtering Platform Application Firewall
 ; Built by CyberGems (https://cybergems.org)
 
+; Isolated installer tests can override these identifiers before including this
+; script, so the real setup flow runs without touching production paths or keys.
+#ifndef AppName
 #define AppName "CyberWall"
+#endif
+#ifndef AppId
+#define AppId "{{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}"
+#endif
+#ifndef TaskName
+#define TaskName "CyberWall"
+#endif
+#ifndef RecoveryTaskName
+#define RecoveryTaskName "CyberWall Recovery"
+#endif
+#ifndef RunValueName
+#define RunValueName "CyberWall"
+#endif
+#ifndef MutexName
+#define MutexName "Global\CyberWall_SingleInstance_Mutex"
+#endif
+#ifndef ServiceName
+#define ServiceName "CyberWall"
+#endif
 #define AppPublisher "CyberGems"
 #define AppURL "https://cybergems.org"
 #define AppDescription "Choose which apps can connect, review new connections and keep the rules that work."
@@ -12,7 +34,7 @@
 ; A literal brace is escaped as {{, so the closing brace must be single. Every
 ; build up to 2.6.x wrote two, which named the uninstall key "{...}}_is1" and
 ; would have left that key behind forever once corrected. [Registry] deletes it.
-AppId={{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}
+AppId={#AppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
 ; Without this, Setup builds the display name from the localized NameAndVersion
@@ -126,11 +148,13 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 ; Startup uses a Task Scheduler entry so the app can start elevated without a UAC prompt
 
 [Registry]
+#ifndef IsolatedInstallerTest
 ; Uninstall key written by builds whose AppId ended in "}}". Setup writes the
 ; corrected key on its own; this removes the old one so Settings > Apps never
 ; shows the app twice. A literal brace in a subkey is escaped as {{, so the
 ; double closing brace below is the old name, not a typo.
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{C8B1E9A4-5A2C-4F71-9F3D-7E8B8B8B8B8B}}_is1"; ValueType: none; Flags: deletekey
+#endif
 ; Clean up any legacy AppCompatFlags from older installers that forced HIGHDPIAWARE (locks app to System 96 DPI)
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: none; ValueName: "{app}\{#AppExeName}"; Flags: deletevalue uninsdeletevalue
 Root: HKCU; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: none; ValueName: "{app}\{#AppExeName}"; Flags: deletevalue uninsdeletevalue
@@ -140,14 +164,18 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
 ; spawning schtasks.exe or netsh.exe from the installer is what makes heuristic
 ; engines read the setup as a dropper.
 Filename: "{app}\{#AppExeName}"; Parameters: "--register-startup"; Tasks: startup; Flags: runhidden
-Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser skipifsilent
 
 [UninstallRun]
+#ifndef IsolatedInstallerTest
 ; Restore the firewall policy first: the app may have left the machine in default-deny.
 Filename: "netsh"; Parameters: "advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound"; Flags: runhidden; RunOnceId: "RestoreFirewallPolicy"
-Filename: "schtasks"; Parameters: "delete /tn ""CyberWall"" /f"; Flags: runhidden; RunOnceId: "RemoveStartupTask"
-Filename: "schtasks"; Parameters: "delete /tn ""CyberWall Recovery"" /f"; Flags: runhidden; RunOnceId: "RemoveRecoveryTask"
+#endif
+Filename: "schtasks"; Parameters: "/delete /tn ""{#TaskName}"" /f"; Flags: runhidden; RunOnceId: "RemoveStartupTask"
+Filename: "schtasks"; Parameters: "/delete /tn ""{#RecoveryTaskName}"" /f"; Flags: runhidden; RunOnceId: "RemoveRecoveryTask"
+#ifndef IsolatedInstallerTest
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -Command ""Get-NetFirewallRule -DisplayName 'CyberWall-*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue"""; Flags: runhidden; RunOnceId: "RemoveFirewallRules"
+#endif
 
 [UninstallDelete]
 ; Removes the folder left by a pre-2.6.0 build. The current layout creates only
@@ -198,7 +226,7 @@ begin
   end;
 
   try
-    Service := OpenService(Manager, 'CyberWall', SERVICE_QUERY_STATUS);
+    Service := OpenService(Manager, '{#ServiceName}', SERVICE_QUERY_STATUS);
     if Service = 0 then
     begin
       ErrorCode := DLLGetLastError;
@@ -232,13 +260,13 @@ begin
 
   { Older builds and the per-user fallback used a Run value; remove both hives
     so no dead registration survives the uninstall of the scheduled task. }
-  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberWall');
-  RegDeleteValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberWall');
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunValueName}');
+  RegDeleteValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunValueName}');
 
   { Wait for the desktop app and the optional service before running firewall cleanup. }
   while True do
   begin
-    if CheckForMutexes('Global\CyberWall_SingleInstance_Mutex') then
+    if CheckForMutexes('{#MutexName}') then
       BlockMessage := CustomMessage('CloseBeforeUninstall')
     else
     begin
