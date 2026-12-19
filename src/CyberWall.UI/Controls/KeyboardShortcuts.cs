@@ -15,6 +15,7 @@ public enum TitleBarShortcutAction
     OpenNotifications,
     ToggleWidget,
     ToggleMoreMenu,
+    OpenShortcuts,
     RestoreOrMinimizeWindow,
     MaximizeWindow,
     CloseWindow
@@ -36,6 +37,9 @@ internal static class KeyboardShortcuts
     internal const string Notifications = "Alt+N";
     internal const string Widget = "Alt+W";
     internal const string More = "Alt+M";
+    internal const string Shortcuts = "Ctrl+/";
+    internal const string Search = "Ctrl+F";
+    internal const string Refresh = "F5";
     // The Windows gestures, repeated by the app only when the shell does not
     // take them (a frameless window can be left out of Aero Snap). Win+Down
     // restores a maximized window and minimizes a normal one.
@@ -49,6 +53,7 @@ internal static class KeyboardShortcuts
         {
             (ModifierKeys.None, Key.F1) => TitleBarShortcutAction.ToggleAbout,
             (ModifierKeys.Alt, Key.M) => TitleBarShortcutAction.ToggleMoreMenu,
+            (ModifierKeys.Control, Key.OemQuestion or Key.Divide) => TitleBarShortcutAction.OpenShortcuts,
             (ModifierKeys.Alt, Key.N) => TitleBarShortcutAction.OpenNotifications,
             (ModifierKeys.Alt, Key.F4) => TitleBarShortcutAction.CloseWindow,
             (ModifierKeys.Alt, Key.U) => TitleBarShortcutAction.CheckOrApplyUpdate,

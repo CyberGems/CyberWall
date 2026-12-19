@@ -67,6 +67,7 @@ internal static class Program
             Check("Settings: Escape closes when the search is empty", Settings_Escape_Closes_When_Search_Empty);
             Check("Settings: Escape clears a non-empty search first", Settings_Escape_Clears_Search_First);
             Check("Settings: the search field accepts focus while no recorder is active", Settings_Search_Accepts_Focus);
+            Check("Keyboard shortcuts: Escape clears the search and then closes", KeyboardShortcuts_Escape_Clears_Then_Closes);
         }
         finally
         {
@@ -230,6 +231,28 @@ internal static class Program
         {
             Assert(view.FocusSearch(), "FocusSearch should succeed while no recorder owns the keyboard");
         });
+    }
+
+    private static void KeyboardShortcuts_Escape_Clears_Then_Closes()
+    {
+        var window = ShowOffscreen(new KeyboardShortcutsWindow(App.Settings));
+        try
+        {
+            var search = (TextBox)window.FindName("SearchBox");
+            search.Text = "Ctrl+1";
+            Drain();
+            Assert(search.Text == "Ctrl+1", $"expected the query to stay in the field, got '{search.Text}'");
+
+            Assert(RaisePreviewKey(window, search, Key.Escape).Handled, "first Escape should be handled");
+            Drain();
+            Assert(window.IsLoaded, "first Escape should keep the sheet open after clearing the query");
+            Assert(search.Text == string.Empty, "first Escape should clear the query");
+
+            Assert(RaisePreviewKey(window, search, Key.Escape).Handled, "second Escape should be handled");
+            Drain();
+            Assert(!window.IsLoaded, "second Escape should close the sheet");
+        }
+        finally { CloseIfOpen(window); }
     }
 
     private static void WithSettingsView(Action<SettingsView, Window> body)

@@ -1027,6 +1027,17 @@
                                             </MenuItem.Icon>
                                         </MenuItem>
 
+                                        <MenuItem x:Name="MoreShortcutsItem" Header="{Binding [ShortcutsSheetTitle], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Ctrl+/" Style="{StaticResource ModernMenuItem}" Click="MoreShortcuts_Click">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M 3 6 H 21 V 18 H 3 Z M 7 10 H 7.01 M 11 10 H 11.01 M 15 10 H 15.01 M 18 10 H 18.01 M 7 14 H 7.01 M 17 14 H 17.01 M 10 14 H 14"
+                                                              Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+
                                         <MenuItem x:Name="MoreFaqItem" Header="{Binding [Faq], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="MoreFaq_Click">
                                             <MenuItem.Icon>
                                                 <Viewbox Width="13" Height="13" Stretch="Uniform">

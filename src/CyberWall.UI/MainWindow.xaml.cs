@@ -2694,6 +2694,7 @@ public partial class MainWindow : Window
                 };
                 _trafficWidget.OpenTrafficMonitorRequested += OpenTrafficMonitor;
                 _trafficWidget.ShowMainWindowRequested += ShowMainWindow;
+                _trafficWidget.OpenKeyboardShortcutsRequested += OpenKeyboardShortcuts;
             }
 
             var (_, widgetMode) = ResolveWidgetFirewallState(
@@ -3442,6 +3443,9 @@ public partial class MainWindow : Window
                 break;
             case TitleBarShortcutAction.ToggleMoreMenu:
                 MoreBtn_Click(MoreBtn, new RoutedEventArgs());
+                break;
+            case TitleBarShortcutAction.OpenShortcuts:
+                ShowKeyboardShortcutsDialog();
                 break;
             case TitleBarShortcutAction.RestoreOrMinimizeWindow:
                 if (WorkAreaMaximize.IsFilled(this) || WindowState == WindowState.Maximized)

@@ -137,10 +137,21 @@
 
             <MenuItem x:Name="WidgetAdapterMenu" Header="{Binding [NetworkAdapterMenu], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}">
                 <MenuItem.Icon>
-                    <Path Data="M 15 20 L 18 17 H 20 C 21.1 17 22 16.1 22 15 V 6 C 22 4.9 21.1 4 20 4 H 4 C 2.9 4 2 4.9 2 6 V 15 C 2 16.1 2.9 17 4 17 H 6 L 9 20 Z M 6 8 V 10 M 10 8 V 10 M 14 8 V 10 M 18 8 V 10"
+                    <Path Data="M 4 12 H 20 M 12 4 V 20 M 12 8 L 9 11 M 12 8 L 15 11 M 12 16 L 9 13 M 12 16 L 15 13"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                 </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator Style="{StaticResource ModernMenuSeparator}"/>
+
+            <MenuItem x:Name="WidgetHelpMenu" Header="{Binding [Help], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}">
+                <MenuItem.Icon>
+                    <Path Data="M 12 22 A 10 10 0 1 0 12 2 A 10 10 0 0 0 12 22 Z M 9.1 9 A 3 3 0 0 1 14.8 10 C 14.8 12 12 12.6 12 14.5 M 12 17.5 H 12.01"
+                          Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                </MenuItem.Icon>
+                <MenuItem x:Name="WidgetShortcutsItem" Header="{Binding [ShortcutsSheetTitle], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Ctrl+/" Style="{StaticResource ModernMenuItem}" Click="WidgetShortcutsItem_Click"/>
             </MenuItem>
         </ContextMenu>
     </Window.ContextMenu>

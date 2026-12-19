@@ -36,6 +36,12 @@ const promptStack = read('src/CyberWall.UI/Popup/PromptStackWindow.xaml.cs');
 const protectionStatus = read('src/CyberWall.UI/Controls/ProtectionStatusView.xaml.cs');
 const trayMenu = read('src/CyberWall.UI/Tray/TrayContextMenuWindow.xaml.cs');
 const connectionsLog = read('src/CyberWall.UI/Views/ConnectionsLogView.xaml.cs');
+const sheetWindow = read('src/CyberWall.UI/Dialogs/KeyboardShortcutsWindow.xaml.cs');
+const sheetXaml = read('src/CyberWall.UI/Dialogs/KeyboardShortcutsWindow.xaml');
+const sheetModel = read('src/CyberWall.UI/Controls/KeyboardShortcutsSheet.cs');
+const mainShortcuts = read('src/CyberWall.UI/MainWindow.Shortcuts.cs');
+const trayXaml = read('src/CyberWall.UI/Tray/TrayContextMenuWindow.xaml');
+const widgetXaml = read('src/CyberWall.UI/Dialogs/FloatingTrafficWidget.xaml');
 
 const problems = [];
 
@@ -55,6 +61,8 @@ const INVENTORY = [
   { chord: 'Alt+N', scope: 'notifications', source: shortcuts, anchors: ['internal const string Notifications = "Alt+N";', '(ModifierKeys.Alt, Key.N) => TitleBarShortcutAction.OpenNotifications'] },
   { chord: 'Alt+W', scope: 'floating widget', source: shortcuts, anchors: ['internal const string Widget = "Alt+W";', '(ModifierKeys.Alt, Key.W) => TitleBarShortcutAction.ToggleWidget'] },
   { chord: 'Alt+M', scope: 'more menu', source: shortcuts, anchors: ['internal const string More = "Alt+M";', '(ModifierKeys.Alt, Key.M) => TitleBarShortcutAction.ToggleMoreMenu'] },
+  { chord: 'Ctrl+/', scope: 'keyboard shortcuts sheet', source: shortcuts, anchors: ['internal const string Shortcuts = "Ctrl+/";', '(ModifierKeys.Control, Key.OemQuestion or Key.Divide) => TitleBarShortcutAction.OpenShortcuts'] },
+  { chord: 'Ctrl+/', scope: 'keyboard shortcuts sheet dispatch', source: mainWindow, anchors: ['case TitleBarShortcutAction.OpenShortcuts:', 'ShowKeyboardShortcutsDialog();'] },
   { chord: 'Alt+F4', scope: 'close window (Windows-owned chord)', source: shortcuts, anchors: ['internal const string Close = "Alt+F4";', '(ModifierKeys.Alt, Key.F4) => TitleBarShortcutAction.CloseWindow'] },
 
   // Main window handler.
@@ -87,6 +95,7 @@ const INVENTORY = [
   { chord: 'Escape', scope: 'protection details popup close and focus return', source: protectionStatus, anchors: ['if (e.Key != Key.Escape) return;', 'DetailsButton.Focus();'] },
   { chord: 'Escape/Left/Right', scope: 'tray menu and flyouts', source: trayMenu, anchors: ['if (e.Key == Key.Escape)', 'var openKey = _flyoutSide == TrayFlyoutSide.Left ? Key.Left : Key.Right;'] },
   { chord: 'Escape', scope: 'connections log search clear', source: connectionsLog, anchors: ['if (e.Key == System.Windows.Input.Key.Escape && !string.IsNullOrEmpty(SearchBox?.Text))'] },
+  { chord: 'Escape (shortcuts sheet)', scope: 'clear search then close', source: sheetWindow, anchors: ['if (!string.IsNullOrEmpty(SearchBox.Text))', 'ClearSearch(focusField: true);', 'Close();'] },
 ];
 
 for (const entry of INVENTORY) {
@@ -110,6 +119,27 @@ for (const name of ACTION_ENUM.split(',').map((part) => part.trim().split('=')[0
 if (mainWindow.includes('ModifierKeys.Control | ModifierKeys.Shift')) {
   problems.push('the two-modifier copy chord (Ctrl+Shift+C) is back in MainWindow.xaml.cs');
 }
+
+// Keyboard shortcuts sheet: modal, searchable, theme-tokenized, reachable from
+// every app menu surface that offers Help.
+for (const [label, source, anchor] of [
+  ['sheet search field', sheetXaml, 'x:Name="SearchBox"'],
+  ['sheet groups container', sheetXaml, 'x:Name="GroupsPanel"'],
+  ['sheet empty state', sheetXaml, 'x:Name="EmptyText"'],
+  ['sheet focus trap', sheetXaml, 'KeyboardNavigation.TabNavigation="Cycle"'],
+  ['sheet Esc badge', sheetXaml, 'AutomationProperties.AcceleratorKey="Esc"'],
+  ['sheet dynamic hotkeys', sheetModel, 'settings.GlobalHotkey'],
+  ['sheet widget hotkey', sheetModel, 'settings.WidgetHotkey'],
+  ['sheet text-field context menu', sheetXaml, 'TextFieldContextMenu.Enabled="True"'],
+  ['More > Help shortcuts item', mainWindowXaml, 'x:Name="MoreShortcutsItem"'],
+  ['More > Help shortcut gesture', mainWindowXaml, 'InputGestureText="Ctrl+/"'],
+  ['sheet modal backdrop', mainShortcuts, 'ModalBackdrop.ShowModal(dialog, dialog.Close'],
+  ['tray Help shortcuts item', trayXaml, 'x:Name="SubShortcutsBtn"'],
+  ['widget Help shortcuts item', widgetXaml, 'x:Name="WidgetShortcutsItem"'],
+]) {
+  if (anchor && !source.includes(anchor)) problems.push(`missing ${label}: ${anchor}`);
+}
+if (/#[0-9A-Fa-f]{6}/.test(sheetXaml)) problems.push('sheet XAML must use theme resources, not literal colors');
 
 // Global hotkey wiring: registration, the two ids, parsing and release on quit.
 for (const anchor of [
