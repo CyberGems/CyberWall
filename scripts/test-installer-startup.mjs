@@ -325,10 +325,10 @@ function buildStub() {
   }
   const stubExe = path.join(outDir, 'CyberWall.exe');
   if (!fs.existsSync(stubExe)) throw new Error('Installer stub executable was not produced.');
-  return stubExe;
+  return outDir;
 }
 
-function setupWorkspace(stubExe) {
+function setupWorkspace(stubOutDir) {
   fs.mkdirSync(path.join(workDir, 'installer'), { recursive: true });
   fs.mkdirSync(path.join(workDir, 'src', 'CyberWall.UI', 'Assets'), { recursive: true });
   fs.mkdirSync(path.join(workDir, 'publish-win64'), { recursive: true });
@@ -343,7 +343,12 @@ function setupWorkspace(stubExe) {
   fs.copyFileSync(
     path.join(root, 'src', 'CyberWall.UI', 'Assets', 'CyberWall.ico'),
     path.join(workDir, 'src', 'CyberWall.UI', 'Assets', 'CyberWall.ico'));
-  fs.copyFileSync(stubExe, path.join(workDir, 'publish-win64', 'CyberWall.exe'));
+  for (const entry of fs.readdirSync(stubOutDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    fs.copyFileSync(
+      path.join(stubOutDir, entry.name),
+      path.join(workDir, 'publish-win64', entry.name));
+  }
   fs.writeFileSync(path.join(workDir, 'publish-win64', 'test-task-name.txt'), taskName);
 
   const wrapper = [
@@ -371,8 +376,8 @@ try {
     throw new Error('The isolated installer startup test requires an elevated Windows shell. Run with --compile-only to verify compilation only.');
   }
 
-  const stubExe = buildStub();
-  setupWorkspace(stubExe);
+  const stubOutDir = buildStub();
+  setupWorkspace(stubOutDir);
 
   const iscc = findIscc();
   const compile = spawnSync(iscc, [path.join(workDir, 'isolated-test.iss')], {
