@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="CyberWall.Tests" />
+    <InternalsVisibleTo Include="CyberWall.Keyboard.Smoke" />
   </ItemGroup>
 
   <ItemGroup>

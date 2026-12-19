@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security;
 using CyberWall.Common;
+using CyberWall.Common.Settings;
 using Microsoft.Win32;
 
 namespace CyberWall.UI.Services;
@@ -37,6 +38,19 @@ public static class StartupHelper
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Aligns the stored preference with the real Windows registration, which
+    /// the installer and Settings own. It never creates or removes anything:
+    /// when the two disagree, the OS state wins and the profile is updated.
+    /// </summary>
+    public static bool Reconcile(AppSettings settings, bool? isEnabled = null)
+    {
+        var actual = isEnabled ?? IsStartupEnabled();
+        if (settings.RunAtStartup == actual) return false;
+        settings.RunAtStartup = actual;
+        return true;
     }
 
     public static void SetStartupEnabled(bool enable, bool startMinimized = true)

@@ -43,11 +43,11 @@ public sealed class AppSettings
     public int NotificationMonitor { get; set; } = -1; // -1 = Active monitor under cursor
     public bool AutoCheckForUpdates { get; set; } = true;
     public string? SkippedUpdateVersion { get; set; }
-    // A fresh install starts with the app and boots into the tray: the installer registers
-    // the logon task, so these defaults describe what that install actually does. A stored
-    // settings.json always carries an explicit value and wins, even "false", so a user who
-    // turns either off keeps that choice across updates.
-    public bool RunAtStartup { get; set; } = true;
+    // The installer owns the initial startup opt-in and Settings the permanent
+    // control. A fresh profile starts with startup off; App.OnStartup reconciles
+    // this value with the real Windows registration, so a task created by the
+    // installer or an older profile wins over the default.
+    public bool RunAtStartup { get; set; }
     public bool StartMinimized { get; set; } = true;
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool PlaySoundOnPrompt { get; set; } = true;
@@ -232,7 +232,14 @@ public sealed class AppSettings
 
     public static event Action? Saved;
 
-    private static string Path => System.IO.Path.Combine(AppDataPaths.RootDirectory, "settings.json");
+    /// <summary>
+    /// Test seam: points the settings file at a throwaway path without touching
+    /// the machine-wide profile. The app never sets it.
+    /// </summary>
+    internal static string? SettingsPathOverride { get; set; }
+
+    private static string Path => SettingsPathOverride
+        ?? System.IO.Path.Combine(AppDataPaths.RootDirectory, "settings.json");
 
     /// <summary>
     /// Copies user preferences from a restored settings snapshot onto this live instance,
@@ -337,7 +344,7 @@ public sealed class AppSettings
         BackupDirectory = "";
 
         // Startup and closing.
-        RunAtStartup = true;
+        RunAtStartup = false;
         StartMinimized = true;
         MinimizeToTrayOnClose = true;
 

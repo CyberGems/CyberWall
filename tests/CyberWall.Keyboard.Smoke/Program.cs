@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,9 +6,11 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using CyberWall.Common;
 using CyberWall.Common.I18n;
+using CyberWall.Common.Models;
 using CyberWall.Common.Settings;
 using CyberWall.UI;
 using CyberWall.UI.Dialogs;
+using CyberWall.UI.Localization;
 using CyberWall.UI.Views;
 
 namespace CyberWall.KeyboardSmoke;
@@ -44,6 +46,7 @@ internal static class Program
         Directory.CreateDirectory(_profile);
         Environment.SetEnvironmentVariable("CYBERWALL_USER_DATA_DIR", _profile);
 
+        App.SkipStartupForTests = true;
         var app = new App();
         app.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -63,6 +66,7 @@ internal static class Program
             Check("About: Escape closes", About_Escape_Closes);
             Check("About: F1 closes", About_F1_Closes);
             Check("Onboarding: Escape closes and counts as completed", Onboarding_Escape_Closes);
+            Check("Onboarding: initial focus, radio Enter/Space, Tab trap and Escape", Onboarding_KeyboardFlow);
             Check("Backup restore: Escape cancels", BackupRestore_Escape_Cancels);
             Check("Settings: Escape closes when the search is empty", Settings_Escape_Closes_When_Search_Empty);
             Check("Settings: Escape clears a non-empty search first", Settings_Escape_Clears_Search_First);
@@ -183,6 +187,105 @@ internal static class Program
         finally { CloseIfOpen(window); }
     }
 
+    private static void Onboarding_KeyboardFlow()
+    {
+        var previousLanguage = Strings.Current;
+        var settings = new AppSettings
+        {
+            Language = Languages.English,
+            Theme = AppTheme.CyberWall,
+            AccentTint = "cyan",
+            OnboardingCompleted = false
+        };
+        Strings.Current = Languages.English;
+        var window = ShowOffscreen(new OnboardingWindow(settings: settings, persist: false));
+        try
+        {
+            window.Activate();
+            Drain();
+
+            var focus = Keyboard.FocusedElement as DependencyObject;
+            Assert(focus != null && IsInside(window, focus), "initial focus must be inside the dialog");
+            Assert(!ReferenceEquals(focus, window.FindName("CloseBtn")) && !ReferenceEquals(focus, window.FindName("SkipBtn")),
+                "initial focus must not be on close or skip");
+
+            var cards = ((StackPanel)window.FindName("LangCardsPanel")).Children.OfType<RadioButton>().ToList();
+            var germanCard = cards.Single(card => card.Content is TextBlock label && label.Text == "Deutsch");
+            Keyboard.Focus(germanCard);
+            Drain();
+            var enterOnCard = RaisePreviewKey(window, germanCard, Key.Enter);
+            Assert(enterOnCard.Handled, "Enter on a language card should be handled");
+            Drain();
+            Assert(settings.Language == Languages.German, "Enter should select the focused language card");
+            Assert(((FrameworkElement)window.FindName("Step0Panel")).IsVisible, "Enter on a card must not advance the wizard");
+
+            var englishCard = cards.Single(card => card.Content is TextBlock label && label.Text == "English");
+            englishCard.IsChecked = true;
+            Drain();
+
+            var heading = (TextBlock)window.FindName("Step1TitleText");
+            Keyboard.Focus(heading);
+            Drain();
+            var enter = RaisePreviewKey(window, heading, Key.Enter);
+            Assert(enter.Handled, "Enter on the step content should advance");
+            Drain();
+            Assert(((FrameworkElement)window.FindName("Step1Panel")).IsVisible, "Enter should move to step 2");
+
+            var blockAll = (RadioButton)window.FindName("ModeBlockAllCard");
+            Keyboard.Focus(blockAll);
+            Drain();
+            var enterOnMode = RaisePreviewKey(window, blockAll, Key.Enter);
+            Assert(enterOnMode.Handled, "Enter on a mode card should be handled");
+            Drain();
+            Assert(settings.FirewallMode == FirewallMode.BlockAll, "Enter should select the focused mode card");
+            Assert(((FrameworkElement)window.FindName("Step1Panel")).IsVisible, "Enter on a mode card must not advance");
+
+            var ask = (RadioButton)window.FindName("ModeAskCard");
+            Keyboard.Focus(ask);
+            Drain();
+            var spaceOnMode = RaisePreviewKey(window, ask, Key.Space);
+            Assert(spaceOnMode.Handled, "Space on a mode card should be handled");
+            Drain();
+            Assert(settings.FirewallMode == FirewallMode.Ask, "Space should select the focused mode card");
+
+            var next = (Button)window.FindName("NextBtn");
+            Keyboard.Focus(next);
+            Drain();
+            var tab = RaisePreviewKey(window, next, Key.Tab);
+            Assert(tab.Handled, "Tab should be trapped by the dialog");
+            Drain();
+            var afterTab = Keyboard.FocusedElement as DependencyObject;
+            Assert(afterTab != null && IsInside(window, afterTab) && !ReferenceEquals(afterTab, next),
+                "Tab must move focus and keep it inside the dialog");
+
+            var escape = RaisePreviewKey(window, window, Key.Escape);
+            Assert(escape.Handled, "Escape should be handled");
+            Drain();
+            Assert(!window.IsLoaded, "Escape should close the onboarding dialog");
+            Assert(settings.OnboardingCompleted, "Escape should complete onboarding");
+            Assert(window.CompletedNormally, "Escape should count as completing the guide");
+        }
+        finally
+        {
+            CloseIfOpen(window);
+            Strings.Current = previousLanguage;
+            Loc.Instance.Refresh();
+        }
+    }
+
+    private static bool IsInside(Window window, DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current != null)
+        {
+            if (ReferenceEquals(current, window)) return true;
+            current = current is System.Windows.Media.Visual
+                ? System.Windows.Media.VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+        return false;
+    }
+
     private static void BackupRestore_Escape_Cancels()
     {
         var window = new BackupRestoreDialog(App.Settings)
@@ -275,4 +378,5 @@ internal static class Program
             CloseIfOpen(host);
         }
     }
+
 }

@@ -225,7 +225,7 @@ internal static class Program
 
                 Click(WaitForElement(automation, ResolveOnboarding, "Next",
                     TimeSpan.FromSeconds(10), ControlType.Button));
-                WaitForElement(automation, ResolveOnboarding, "Protection and startup",
+                WaitForElement(automation, ResolveOnboarding, "Protection and behavior",
                     TimeSpan.FromSeconds(10), ControlType.Text);
 
                 Click(WaitForElement(automation, ResolveOnboarding, "Next",

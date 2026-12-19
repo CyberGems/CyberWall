@@ -19,6 +19,13 @@ public partial class App : System.Windows.Application
 
     public static AppSettings Settings { get; private set; } = null!;
 
+    /// <summary>
+    /// Test-only seam: lets the keyboard smoke host load the shipped application
+    /// resources without starting the main window, tray, firewall service or
+    /// onboarding modal. Production never sets it.
+    /// </summary>
+    internal static bool SkipStartupForTests { get; set; }
+
     private static Mutex? _singleInstanceMutex;
 #if DEBUG
     private TestCommandWatcher? _testCommands;
@@ -68,6 +75,12 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
+        if (SkipStartupForTests)
+        {
+            base.OnStartup(e);
+            return;
+        }
+
         DpiAwarenessHelper.Initialize();
         Settings = AppSettings.Load();
 
@@ -86,6 +99,15 @@ public partial class App : System.Windows.Application
             base.OnStartup(e);
             Shutdown();
             return;
+        }
+
+        // The installer owns the initial opt-in and Settings the permanent control.
+        // Reconcile the saved preference with Windows so an unchecked installer
+        // task is never re-enabled by the profile default, and a task created
+        // outside the app is honored on the next launch.
+        if (!CyberWall.Common.AppDataPaths.UsesTestProfile && StartupHelper.Reconcile(Settings))
+        {
+            Settings.Save();
         }
 
         bool isStartingMinimized = ShouldStartMinimized(
@@ -154,7 +176,7 @@ public partial class App : System.Windows.Application
 
             try
             {
-                if (Settings.RunAtStartup || StartupHelper.IsStartupEnabled())
+                if (Settings.RunAtStartup)
                 {
                     StartupHelper.EnsureTaskConfigured(Settings.StartMinimized);
                 }
