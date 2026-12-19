@@ -225,7 +225,7 @@ if (!mainWindow.includes('ModalBackdrop.ShowModal(dlg)') ||
   process.exit(1);
 }
 if (!installerSource.includes('Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"; Flags: unchecked') ||
-    !installerSource.includes("RegDeleteValue(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'CyberWall');") ||
+    !installerSource.includes("RegDeleteValue(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', '{#RunValueName}');") ||
     !appSettingsSourceForOnboarding.match(/public bool RunAtStartup \{ get; set; \}/) ||
     !startupHelperSourceForOnboarding.includes('public static bool Reconcile(AppSettings settings') ||
     !appSourceForOnboarding.includes('StartupHelper.Reconcile(Settings)')) {
