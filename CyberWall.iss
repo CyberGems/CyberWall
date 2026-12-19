@@ -105,7 +105,7 @@ brazilianportuguese.ServiceStatusUnknownBeforeUninstall=O desinstalador não con
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CyberWallShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"
-Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"
+Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"; Flags: unchecked
 
 [Files]
 Source: ".\publish-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -229,6 +229,11 @@ var
 begin
   if CurUninstallStep <> usUninstall then
     Exit;
+
+  { Older builds and the per-user fallback used a Run value; remove both hives
+    so no dead registration survives the uninstall of the scheduled task. }
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberWall');
+  RegDeleteValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberWall');
 
   { Wait for the desktop app and the optional service before running firewall cleanup. }
   while True do

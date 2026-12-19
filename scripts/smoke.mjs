@@ -208,6 +208,31 @@ if (!onboardingDialog.includes('OnboardingWindow') || !mainWindow.includes('Onbo
   console.error('SMOKE FAIL CyberWall onboarding integration missing');
   process.exit(1);
 }
+const onboardingXaml = fs.readFileSync(path.resolve('src/CyberWall.UI/Dialogs/OnboardingWindow.xaml'), 'utf8');
+const installerSource = fs.readFileSync(path.resolve('CyberWall.iss'), 'utf8');
+const appSettingsSourceForOnboarding = fs.readFileSync(path.resolve('src/CyberWall.Common/Settings/AppSettings.cs'), 'utf8');
+const startupHelperSourceForOnboarding = fs.readFileSync(path.resolve('src/CyberWall.UI/Services/StartupHelper.cs'), 'utf8');
+const appSourceForOnboarding = fs.readFileSync(path.resolve('src/CyberWall.UI/App.xaml.cs'), 'utf8');
+if (!mainWindow.includes('ModalBackdrop.ShowModal(dlg)') ||
+    mainWindow.includes('ShowModeless(dlg') ||
+    onboardingDialog.includes('StartupCheck') ||
+    onboardingXaml.includes('StartupCheck') ||
+    !onboardingXaml.includes('x:Name="StepBodyScrollViewer"') ||
+    !onboardingXaml.includes('x:Name="LangCardsPanel" Orientation="Horizontal"') ||
+    !onboardingDialog.includes('TryCompleteOnboarding') ||
+    !onboardingXaml.includes('SaveErrorBanner')) {
+  console.error('SMOKE FAIL CyberWall onboarding must be a fixed-height modal without a startup toggle');
+  process.exit(1);
+}
+if (!installerSource.includes('Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"; Flags: unchecked') ||
+    !installerSource.includes("RegDeleteValue(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'CyberWall');") ||
+    !appSettingsSourceForOnboarding.match(/public bool RunAtStartup \{ get; set; \}/) ||
+    !startupHelperSourceForOnboarding.includes('public static bool Reconcile(AppSettings settings') ||
+    !appSourceForOnboarding.includes('StartupHelper.Reconcile(Settings)')) {
+  console.error('SMOKE FAIL CyberWall startup ownership must stay with the installer and OS reconciliation');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall onboarding modal and startup ownership');
 
 const settingsXaml = fs.readFileSync(path.resolve('src/CyberWall.UI/Views/SettingsView.xaml'), 'utf8');
 const settingsCode = fs.readFileSync(path.resolve('src/CyberWall.UI/Views/SettingsView.xaml.cs'), 'utf8');

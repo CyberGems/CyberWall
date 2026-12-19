@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using CyberWall.Common;
 using CyberWall.Common.Backups;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
@@ -148,7 +149,11 @@ public partial class SettingsView : UserControl
         ToastInternetToggle.IsChecked = _s.ToastInternetEventsEnabled;
         ToastProtectionToggle.IsChecked = _s.ToastProtectionEventsEnabled;
         ToastAutoBlockToggle.IsChecked = _s.ToastAutoBlockEnabled;
-        StartupToggle.IsChecked = StartupHelper.IsStartupEnabled();
+        if (!AppDataPaths.UsesTestProfile && StartupHelper.Reconcile(_s))
+        {
+            _s.Save();
+        }
+        StartupToggle.IsChecked = _s.RunAtStartup;
         StartMinimizedToggle.IsChecked = _s.StartMinimized;
         MinimizeToTrayToggle.IsChecked = _s.MinimizeToTrayOnClose;
         UpdateNotificationsToggle.IsChecked = _s.AutoCheckForUpdates;
@@ -1005,9 +1010,16 @@ public partial class SettingsView : UserControl
     {
         if (_loading) return;
         var enabled = StartupToggle.IsChecked == true;
-        _s.RunAtStartup = enabled;
         StartupHelper.SetStartupEnabled(enabled, _s.StartMinimized);
+        var actual = AppDataPaths.UsesTestProfile ? enabled : StartupHelper.IsStartupEnabled();
+        _s.RunAtStartup = actual;
         _s.Save();
+        if (StartupToggle.IsChecked != actual)
+        {
+            _loading = true;
+            try { StartupToggle.IsChecked = actual; }
+            finally { _loading = false; }
+        }
         UpdateStartupTogglesState();
     }
 
