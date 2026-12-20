@@ -186,11 +186,9 @@ If the installer is still blocked, the portable archive from the same release co
 
 ### 🔏 Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+CyberWall is not signed yet. No app in the CyberGems suite currently qualifies for free open-source signing and no code-signing certificate has been obtained. If the project receives donations, they would go toward acquiring one.
 
-CyberWall is maintained by [CyberGems](https://github.com/CyberGems), who is also the committer, reviewer and approver of every release. Builds are produced by GitHub Actions from tagged commits, and each signing request is approved manually. The full policy, with the signing order, the artifact metadata and the privacy statement, is in the wiki: [Code signing policy](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy).
-
-Releases published before the project is approved are unsigned and are identified by the SHA256 in their release notes.
+CyberWall is maintained by [CyberGems](https://github.com/CyberGems), who is also the committer, reviewer and approver of every release. Builds are produced by GitHub Actions from tagged commits. Every release published so far is unsigned and is identified by the SHA256 in its release notes. The wiki explains the current state: [Code signing policy](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy).
 
 ---
 
@@ -276,7 +274,7 @@ dotnet test
 
 > **Desktop end-to-end test**: `scripts/Test-DesktopE2E.ps1` launches the real app over an isolated profile, walks the onboarding flow, checks theme persistence across a relaunch, picks the Rose accent tint and checks it reloads in Settings, moves and resizes the main window, opens and closes the floating traffic widget, the About dialog and the tray menu, drags the widget and proves the main window bounds and dragged widget position are restored after another relaunch, checks the restored widget graph and session visibility preferences and their menu entries are disabled in compact mode, maximizes the main window over the work area, turns off the widget always-on-top pin, turns on widget compact mode, double-clicks the widget to toggle compact mode off and on, then switches the interface to Spanish and proves the translated UI, language setting, maximized window over the work area and restored normal bounds when unmaximized, floating widget labels, tray menu labels, About dialog text, always-on-top pin state, compact mode preference and disabled graph and session menu entries persist after a further relaunch. It needs an elevated PowerShell session because `CyberWall.exe` requires Administrator; the isolated profile leaves the real ProgramData profile untouched.
 
-> **Signing setup**: the SignPath onboarding, artifact configurations and workflow steps for maintainers are documented in [`.github/SIGNING.md`](.github/SIGNING.md). See also the [code signing policy](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy).
+> **Signing setup**: the maintainer notes in [`.github/SIGNING.md`](.github/SIGNING.md) describe a possible SignPath setup. It is not active because the project does not currently meet the requirements.
 
 ### 🔍 How It Works
 

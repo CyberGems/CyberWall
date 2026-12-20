@@ -4,9 +4,9 @@
 
 CyberWall ships an unsigned installer. Unsigned, compressed installers are a classic false positive pattern for antivirus engines: with `v2.3.0`, Microsoft flagged the setup with `Trojan:Win32/Wacatac.B!ml` and Kaspersky with `HEUR:Trojan.Win32.Sdum.gen`, even though the application executable and the portable archive were clean and the installer matched the SHA256 published by CI. SmartScreen also blocks the download until the file earns reputation.
 
-Signing removes the "anonymous binary" from the equation and is the only durable fix. Instead of buying a certificate, CyberWall targets [SignPath Foundation](https://signpath.org/), which issues a free code signing certificate to open source projects and signs builds from GitHub Actions.
+Signing removes the "anonymous binary" from the equation. The maintainer's plan was to use [SignPath Foundation](https://signpath.org/), which can issue a free code signing certificate to open source projects. That plan is not active: no app in the CyberGems suite currently meets the requirements, no certificate has been obtained and every release published so far is unsigned. If the project receives donations, they would go toward acquiring signing.
 
-> **Status: not configured yet.** Every release published so far is unsigned. This document describes the setup that has to be completed before the signing steps are added to `.github/workflows/release.yml`.
+> **Status: not configured yet.** This document describes a possible setup that has not been completed. No signing steps are present in `.github/workflows/release.yml`.
 
 ## Signing order
 
@@ -36,11 +36,11 @@ SignPath Foundation requires the workflow to run on GitHub-hosted runners, and t
 
 ## Code signing policy page
 
-The SignPath Foundation code of conduct requires the home and download pages to name the signing service and to publish the project's roles and privacy policy. The policy lives on the wiki at <https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy>, and the READMEs and <https://cybergems.org/apps/cyberwall> link to it.
+If this setup is ever completed, the SignPath Foundation code of conduct would require the home and download pages to name the signing service and to publish the project's roles and privacy policy. Until then, the policy page must describe the unsigned state honestly. The policy lives on the wiki at <https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy>, and the READMEs and <https://cybergems.org/apps/cyberwall> link to it.
 
 Keep these elements in the policy page:
 
-- The exact sentence "Free code signing provided by SignPath.io, certificate by SignPath Foundation".
+- The current unsigned status and the fact that no certificate has been obtained, without implying that signing is active.
 - Committers, reviewers and approvers, with links to the accounts that hold each role.
 - The privacy policy link and an accurate description of every automatic network request the application makes.
 

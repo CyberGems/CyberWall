@@ -186,11 +186,9 @@ Si el instalador sigue bloqueado, el archivo portable del mismo release contiene
 
 ### 🔏 Política de firma de código (Code signing policy)
 
-Firma de código gratuita proporcionada por [SignPath.io](https://about.signpath.io), certificado de [SignPath Foundation](https://signpath.org).
+CyberWall aún no está firmado. Ninguna app de CyberGems cumple hoy los requisitos de la firma gratuita para código abierto y todavía no se ha obtenido ningún certificado de firma de código. Si el proyecto recibe donaciones, se destinarían a adquirir uno.
 
-CyberWall lo mantiene [CyberGems](https://github.com/CyberGems), que también es el committer, revisor y aprobador de cada release. Las compilaciones se generan con GitHub Actions a partir de commits etiquetados y cada solicitud de firma se aprueba manualmente. La política completa, con el orden de firma, los metadatos de los artefactos y la declaración de privacidad, está en la wiki: [Code signing policy](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy-es).
-
-Los releases publicados antes de la aprobación del proyecto no están firmados y se identifican por el SHA256 de sus notas del release.
+CyberWall lo mantiene [CyberGems](https://github.com/CyberGems), que también es el committer, revisor y aprobador de cada release. Las compilaciones se generan con GitHub Actions a partir de commits etiquetados. Todos los releases publicados hasta ahora están sin firmar y se identifican por el SHA256 de sus notas del release. La wiki explica el estado actual: [Code signing policy](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy-es).
 
 ---
 
@@ -276,7 +274,7 @@ dotnet test
 
 > **Prueba E2E de escritorio**: `scripts/Test-DesktopE2E.ps1` arranca la app real con un perfil aislado, recorre el onboarding, comprueba que el tema persiste tras relanzar, elige el tinte de acento Rose y comprueba que se recarga en Ajustes, mueve y redimensiona la ventana principal, abre y cierra el widget flotante de tráfico, el diálogo Acerca de y el menú de la bandeja, arrastra el widget y comprueba que la posición y el tamaño de la ventana principal y la posición arrastrada del widget se restauran tras otro relanzamiento, comprueba las preferencias restauradas de gráfico y totales de sesión del widget y que sus entradas del menú quedan deshabilitadas en modo compacto, maximiza la ventana principal sobre el área de trabajo, desactiva el anclaje Siempre encima del widget, activa el modo compacto del widget, hace doble clic en el widget para activar y desactivar el modo compacto, y luego cambia la interfaz a español y comprueba que la interfaz traducida, el ajuste de idioma, la ventana maximizada sobre el área de trabajo y los límites normales restaurados al desmaximizar, las etiquetas del widget flotante, las del menú de la bandeja, el texto del diálogo Acerca de, el estado de Siempre encima, la preferencia de modo compacto y las entradas deshabilitadas de gráfico y sesión persisten tras otro relanzamiento. Necesita una sesión de PowerShell elevada porque `CyberWall.exe` requiere Administrador; el perfil aislado deja intacto el perfil real de ProgramData.
 
-> **Configuración de firma**: el alta en SignPath, las configuraciones de artefactos y los pasos del flujo de trabajo para mantenedores están documentados en [`.github/SIGNING.md`](.github/SIGNING.md). Consulta también la [política de firma de código](https://github.com/CyberGems/CyberWall/wiki/Code-signing-policy-es).
+> **Configuración de firma**: las notas para mantenedores en [`.github/SIGNING.md`](.github/SIGNING.md) describen una posible configuración con SignPath. No está activa porque el proyecto no cumple todavía los requisitos.
 
 ### 🔍 Cómo funciona
 
