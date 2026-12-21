@@ -240,7 +240,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock x:Name="TitleLbl" Text="{Binding [Settings], Source={x:Static i18n:Loc.Instance}}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                    <TextBlock x:Name="SubtitleLbl" Text="{Binding [SettingsSubtitle], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0"/>
+                    <TextBlock x:Name="SubtitleLbl" Text="{Binding [SettingsSubtitle], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -284,7 +284,7 @@
                 <Border x:Name="SearchEmptyPanel" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="24" Margin="0,4,0,16">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Path Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" Fill="Transparent" Opacity="0.7"/>
-                        <TextBlock x:Name="SearchEmptyLbl" Text="{Binding [SettingsSearchEmpty], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="SearchEmptyLbl" Text="{Binding [SettingsSearchEmpty], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
                 </Border>
 
@@ -292,8 +292,8 @@
                 <Expander x:Name="GeneralSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecGeneralLbl" Text="{Binding [SecGeneralAppearance], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecGeneralDescLbl" Text="{Binding [SecGeneralAppearanceDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecGeneralLbl" Text="{Binding [SecGeneralAppearance], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecGeneralDescLbl" Text="{Binding [SecGeneralAppearanceDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="GeneralCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
@@ -305,8 +305,8 @@
                                 <ColumnDefinition Width="220"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="LangLbl" Text="{Binding [OnboardingLanguageLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="LangDescLbl" Text="{Binding [LanguageDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="LangLbl" Text="{Binding [OnboardingLanguageLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="LangDescLbl" Text="{Binding [LanguageDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <!-- Items come from the Languages registry in the code-behind. -->
                             <ComboBox x:Name="LangBox" AutomationProperties.LabeledBy="{Binding ElementName=LangLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="Lang_Changed"/>
@@ -317,8 +317,8 @@
                         <!-- Theme Selection -->
                         <StackPanel Margin="0,0,0,4">
                             <StackPanel x:Name="ThemeSection">
-                                <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,12"/>
+                                <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,12"/>
 
                                 <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
                                     <StackPanel>
@@ -334,8 +334,8 @@
 
                             <!-- Accent tint: active across CyberWall, Gray, and Light themes. -->
                             <StackPanel x:Name="TintSection">
-                                <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
-                                <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                                <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
                                 <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
                                     <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
                                 </Border>
@@ -351,8 +351,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="WelcomeGuideTitleLbl" Text="{Binding [ShowWelcomeGuideTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="WelcomeGuideDescLbl" Text="{Binding [ShowWelcomeGuideDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="WelcomeGuideTitleLbl" Text="{Binding [ShowWelcomeGuideTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="WelcomeGuideDescLbl" Text="{Binding [ShowWelcomeGuideDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <Button x:Name="WelcomeGuideBtn" Grid.Column="1" Content="{Binding [ShowWelcomeGuide], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="16,6" Style="{StaticResource SecondaryButtonStyle}" Click="WelcomeGuideBtn_Click"/>
                         </Grid>
@@ -364,14 +364,14 @@
                 <Expander x:Name="LocationSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecLocationLbl" Text="{Binding [SecLocationAlerts], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecLocationDescLbl" Text="{Binding [SecLocationAlertsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecLocationLbl" Text="{Binding [SecLocationAlerts], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecLocationDescLbl" Text="{Binding [SecLocationAlertsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="LocationCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
                     <StackPanel>
                         <!-- Subsection 2A: Shared On-Screen Location -->
-                        <TextBlock x:Name="LocationSharedHdrLbl" Text="{Binding [SettingsLocationSharedHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,10"/>
+                        <TextBlock x:Name="LocationSharedHdrLbl" Text="{Binding [SettingsLocationSharedHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,10"/>
 
                         <!-- Row 1: Notification Position Grid Picker -->
                         <Grid x:Name="PositionRow" Margin="0,4,0,14">
@@ -386,8 +386,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="PosTitleLbl" Text="{Binding [NotificationPosition], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="PosDescLbl" Text="{Binding [NotificationPositionDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="PosTitleLbl" Text="{Binding [NotificationPosition], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="PosDescLbl" Text="{Binding [NotificationPositionDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <!-- 16:9 Monitor Frame with 3x3 Position Grid -->
@@ -455,8 +455,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="MonTitleLbl" Text="{Binding [NotificationMonitor], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="MonDescLbl" Text="{Binding [NotificationMonitorDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="MonTitleLbl" Text="{Binding [NotificationMonitor], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="MonDescLbl" Text="{Binding [NotificationMonitorDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <ComboBox x:Name="MonBox" AutomationProperties.LabeledBy="{Binding ElementName=MonTitleLbl}" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="MonBox_SelectionChanged"/>
@@ -477,17 +477,17 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="TestTitleLbl" Text="{Binding [TestNotification], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="TestDescLbl" Text="{Binding [TestNotifDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TestTitleLbl" Text="{Binding [TestNotification], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="TestDescLbl" Text="{Binding [TestNotifDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <Button x:Name="PreviewBtn" Grid.Column="2" Content="{Binding [PreviewPopup], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewBtn_Click"/>
+                            <Button x:Name="PreviewBtn" Grid.Column="2" Content="{Binding [PreviewPopup], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewBtn_Click"/>
                         </Grid>
 
                         <Border x:Name="LocationSep3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
 
                         <!-- Subsection 2B: Connection Permission Prompts -->
-                        <TextBlock x:Name="PermPromptsHdrLbl" Text="{Binding [SettingsPermissionPromptsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
+                        <TextBlock x:Name="PermPromptsHdrLbl" Text="{Binding [SettingsPermissionPromptsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
                         <TextBlock x:Name="PermPromptsNoteLbl" Text="{Binding [SettingsPermissionPromptsNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
                         <!-- Sound Alert Toggle -->
@@ -503,8 +503,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="SoundTitleLbl" Text="{Binding [PromptSoundToggle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="SoundDescLbl" Text="{Binding [PromptSoundDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="SoundTitleLbl" Text="{Binding [PromptSoundToggle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="SoundDescLbl" Text="{Binding [PromptSoundDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="SoundToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -524,8 +524,8 @@
                                 <TextBlock x:Name="SoundPathDisplay" Text="{Binding [DefaultSound], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </Border>
 
-                            <Button x:Name="BrowseSoundBtn" Grid.Column="1" Content="{Binding [BrowseSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="BrowseSound_Click" Margin="0,0,6,0"/>
-                            <Button x:Name="ResetSoundBtn" Grid.Column="2" Content="{Binding [ResetSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="ResetSound_Click" Margin="0,0,6,0"/>
+                            <Button x:Name="BrowseSoundBtn" Grid.Column="1" Content="{Binding [BrowseSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" Click="BrowseSound_Click" Margin="0,0,6,0"/>
+                            <Button x:Name="ResetSoundBtn" Grid.Column="2" Content="{Binding [ResetSound], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="14,6" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" Click="ResetSound_Click" Margin="0,0,6,0"/>
                             <Button x:Name="PreviewSoundBtn" Grid.Column="3" Width="36" Height="34" Padding="0" ToolTip="{Binding [PreviewSound], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [PreviewSound], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryButtonStyle}" Click="PreviewSound_Click">
                                 <Path Data="M 6 4 L 16 10 L 6 16 Z" Fill="{DynamicResource AccentBrush}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1.5,0,0,0"/>
                             </Button>
@@ -534,7 +534,7 @@
                         <Border x:Name="LocationSep4" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,14"/>
 
                         <!-- Subsection 2C: Regular Floating Toast Notifications -->
-                        <TextBlock x:Name="ToastHdrLbl" Text="{Binding [ToastNotificationsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
+                        <TextBlock x:Name="ToastHdrLbl" Text="{Binding [ToastNotificationsHdr], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,4"/>
                         <TextBlock x:Name="ToastNoteLbl" Text="{Binding [ToastNotificationsNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                         <!-- Active Tray Pause Banner -->
@@ -571,7 +571,7 @@
                                 <Path Data="M 12 2 C 6.48 2 2 6.48 2 12 C 2 17.52 6.48 22 12 22 C 17.52 22 22 17.52 22 12 C 22 6.48 17.52 2 12 2 Z M 12 7 A 1.25 1.25 0 1 1 12 9.5 A 1.25 1.25 0 1 1 12 7 Z M 11 11 L 13 11 L 13 17 L 11 17 Z" Fill="{DynamicResource AccentBrush}" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="ToastAppInfoTitleLbl" Text="{Binding [ToastAppInfoTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ToastAppInfoTitleLbl" Text="{Binding [ToastAppInfoTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastAppInfoDescLbl" Text="{Binding [ToastAppInfoDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="ToastAppInfoToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -589,7 +589,7 @@
                                 <Path Data="M 12,19 L 12,19.01 M 8.5,15.5 C 10.5,13.8 13.5,13.8 15.5,15.5 M 5.5,12 C 9.2,8.5 14.8,8.5 18.5,12 M 2.5,8.5 C 8,3.5 16,3.5 21.5,8.5" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="ToastInternetTitleLbl" Text="{Binding [ToastInternetTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ToastInternetTitleLbl" Text="{Binding [ToastInternetTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastInternetDescLbl" Text="{Binding [ToastInternetDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="ToastInternetToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -607,7 +607,7 @@
                                 <Path Data="M 12,2 L 4,5 L 4,11 C 4,16.5 7.5,21.3 12,22.5 C 16.5,21.3 20,16.5 20,11 L 20,5 Z" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.3" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="ToastProtectionTitleLbl" Text="{Binding [ToastProtectionTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ToastProtectionTitleLbl" Text="{Binding [ToastProtectionTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastProtectionDescLbl" Text="{Binding [ToastProtectionDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="ToastProtectionToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -625,7 +625,7 @@
                                 <Path Data="M 12,2 C 6.5,2 2,6.5 2,12 C 2,17.5 6.5,22 12,22 C 17.5,22 22,17.5 22,12 C 22,6.5 17.5,2 12,2 Z M 12,6 L 12,12 L 16,14" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.3" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="ToastAutoBlockTitleLbl" Text="{Binding [ToastAutoBlockTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ToastAutoBlockTitleLbl" Text="{Binding [ToastAutoBlockTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ToastAutoBlockDescLbl" Text="{Binding [ToastAutoBlockDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="ToastAutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -648,8 +648,8 @@
                                       Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="NetworkAdapterTitleLbl" Text="{Binding [NetworkAdapter], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="NetworkAdapterDescLbl" Text="{Binding [NetworkAdapterDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="NetworkAdapterTitleLbl" Text="{Binding [NetworkAdapter], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="NetworkAdapterDescLbl" Text="{Binding [NetworkAdapterDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <ComboBox x:Name="NetworkAdapterBox" AutomationProperties.LabeledBy="{Binding ElementName=NetworkAdapterTitleLbl}" Grid.Column="2" Width="220" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="NetworkAdapterBox_SelectionChanged"/>
                         </Grid>
@@ -661,8 +661,8 @@
                 <Expander x:Name="SystemSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemHeader], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecSystemDescLbl" Text="{Binding [SystemHeaderDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemHeader], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecSystemDescLbl" Text="{Binding [SystemHeaderDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="SystemCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
@@ -683,8 +683,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="StartupTitleLbl" Text="{Binding [RunAtStartupShort], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="StartupDescLbl" Text="{Binding [RunAtStartupDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="StartupTitleLbl" Text="{Binding [RunAtStartupShort], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="StartupDescLbl" Text="{Binding [RunAtStartupDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -698,7 +698,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="StartMinimizedTitleLbl" Text="{Binding [StartMinimized], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="StartMinimizedTitleLbl" Text="{Binding [StartMinimized], Source={x:Static i18n:Loc.Instance}}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="StartMinimizedDescLbl" Text="{Binding [StartMinimizedDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="StartMinimizedToggle" Grid.Column="1" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -720,8 +720,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="MinimizeToTrayTitleLbl" Text="{Binding [MinimizeToTrayOnClose], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="MinimizeToTrayDescLbl" Text="{Binding [MinimizeToTrayOnCloseDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="MinimizeToTrayTitleLbl" Text="{Binding [MinimizeToTrayOnClose], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="MinimizeToTrayDescLbl" Text="{Binding [MinimizeToTrayOnCloseDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="MinimizeToTrayToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -743,8 +743,8 @@
                                 <Path Data="M 4 4 V 9 H 9 M 20 20 V 15 H 15 M 20 9 A 9 9 0 0 0 5.64 5.64 L 4 9 M 4 15 A 9 9 0 0 0 18.36 18.36 L 20 15" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="UpdateNotificationsTitleLbl" Text="{Binding [AutoUpdateTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="UpdateNotificationsDescLbl" Text="{Binding [AutoUpdateDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="UpdateNotificationsTitleLbl" Text="{Binding [AutoUpdateTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="UpdateNotificationsDescLbl" Text="{Binding [AutoUpdateDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <CheckBox x:Name="UpdateNotificationsToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
                                       AutomationProperties.LabeledBy="{Binding ElementName=UpdateNotificationsTitleLbl}" Click="UpdateNotificationsToggle_Click"/>
@@ -767,8 +767,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="ShowRecommendationsTitleLbl" Text="{Binding [ShowAppRecommendations], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="ShowRecommendationsDescLbl" Text="{Binding [ShowAppRecommendationsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ShowRecommendationsTitleLbl" Text="{Binding [ShowAppRecommendations], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="ShowRecommendationsDescLbl" Text="{Binding [ShowAppRecommendationsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="ShowRecommendationsToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -793,8 +793,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="AutoBlockTitleLbl" Text="{Binding [PopupAutoBlock], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="AutoBlockDescLbl" Text="{Binding [PopupAutoBlockDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="AutoBlockTitleLbl" Text="{Binding [PopupAutoBlock], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="AutoBlockDescLbl" Text="{Binding [PopupAutoBlockDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="AutoBlockToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -806,7 +806,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="220"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="AutoBlockWaitLbl" Text="{Binding [PopupAutoBlockWait], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <TextBlock x:Name="AutoBlockWaitLbl" Text="{Binding [PopupAutoBlockWait], Source={x:Static i18n:Loc.Instance}}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                             <ComboBox x:Name="AutoBlockWaitBox" AutomationProperties.LabeledBy="{Binding ElementName=AutoBlockWaitLbl}" Grid.Column="1" Height="35" Style="{StaticResource ModernComboBox}" SelectionChanged="AutoBlockWaitBox_SelectionChanged"/>
                         </Grid>
 
@@ -831,15 +831,15 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="GlobalHotkeyTitleLbl" Text="{Binding [GlobalHotkeyTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="GlobalHotkeyDescLbl" Text="{Binding [GlobalHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="GlobalHotkeyTitleLbl" Text="{Binding [GlobalHotkeyTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="GlobalHotkeyDescLbl" Text="{Binding [GlobalHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,0" Height="34" Width="160" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <TextBox x:Name="GlobalHotkeyBox"
                                              Background="Transparent" BorderThickness="0"
-                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="12.5"
+                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="11.5"
                                              Foreground="{DynamicResource TextBrush}"
                                              CaretBrush="{DynamicResource AccentBrush}"
                                              controls:TextFieldContextMenu.Enabled="True"
@@ -873,15 +873,15 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="WidgetHotkeyTitleLbl" Text="{Binding [WidgetHotkeyTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="WidgetHotkeyDescLbl" Text="{Binding [WidgetHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="WidgetHotkeyTitleLbl" Text="{Binding [WidgetHotkeyTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="WidgetHotkeyDescLbl" Text="{Binding [WidgetHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,0" Height="34" Width="160" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <TextBox x:Name="WidgetHotkeyBox"
                                              Background="Transparent" BorderThickness="0"
-                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="12.5"
+                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="11.5"
                                              Foreground="{DynamicResource TextBrush}"
                                              CaretBrush="{DynamicResource AccentBrush}"
                                              controls:TextFieldContextMenu.Enabled="True"
@@ -906,8 +906,8 @@
                 <Expander x:Name="RulesSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecRulesLbl" Text="{Binding [SecRules], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecRulesDescLbl" Text="{Binding [SecRulesDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecRulesLbl" Text="{Binding [SecRules], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecRulesDescLbl" Text="{Binding [SecRulesDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="RulesCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
@@ -923,11 +923,11 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock x:Name="ClearAllTitleLbl" Text="{Binding [ClearAllRules], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="ClearAllDescLbl" Text="{Binding [ClearAllRulesDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="ClearAllTitleLbl" Text="{Binding [ClearAllRules], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock x:Name="ClearAllDescLbl" Text="{Binding [ClearAllRulesDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
 
-                        <Button x:Name="ClearAllBtn" Grid.Column="2" Content="{Binding [ClearAllRulesShort], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="12.5" Style="{StaticResource DangerButtonStyle}" Click="ClearAllRules_Click"/>
+                        <Button x:Name="ClearAllBtn" Grid.Column="2" Content="{Binding [ClearAllRulesShort], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="11.5" Style="{StaticResource DangerButtonStyle}" Click="ClearAllRules_Click"/>
                     </Grid>
                     </Border>
                 </Expander>
@@ -936,8 +936,8 @@
                 <Expander x:Name="BackupsSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecBackupsLbl" Text="{Binding [SecBackups], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecBackupsDescLbl" Text="{Binding [SecBackupsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecBackupsLbl" Text="{Binding [SecBackups], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecBackupsDescLbl" Text="{Binding [SecBackupsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="BackupsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
@@ -955,8 +955,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock x:Name="AutoBackupTitleLbl" Text="{Binding [AutoBackupEnabled], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="AutoBackupDescLbl" Text="{Binding [AutoBackupEnabledDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="AutoBackupTitleLbl" Text="{Binding [AutoBackupEnabled], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="AutoBackupDescLbl" Text="{Binding [AutoBackupEnabledDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <CheckBox x:Name="AutoBackupToggle" Grid.Column="2" Style="{StaticResource ModernToggleSwitch}" VerticalAlignment="Center"
@@ -971,7 +971,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                                    <TextBlock x:Name="BackupFreqLbl" Text="{Binding [AutoBackupFreq], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="BackupFreqLbl" Text="{Binding [AutoBackupFreq], Source={x:Static i18n:Loc.Instance}}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                     <TextBlock x:Name="BackupFreqDescLbl" Text="{Binding [AutoBackupFreqDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ComboBox x:Name="BackupFreqBox" AutomationProperties.LabeledBy="{Binding ElementName=BackupFreqLbl}" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupFreqBox_SelectionChanged"/>
@@ -983,7 +983,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                                    <TextBlock x:Name="BackupRetentionLbl" Text="{Binding [BackupRetentionCount], Source={x:Static i18n:Loc.Instance}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="BackupRetentionLbl" Text="{Binding [BackupRetentionCount], Source={x:Static i18n:Loc.Instance}}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                                     <TextBlock x:Name="BackupRetentionDescLbl" Text="{Binding [BackupRetentionCountDescShort], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ComboBox x:Name="BackupRetentionBox" AutomationProperties.LabeledBy="{Binding ElementName=BackupRetentionLbl}" Grid.Column="1" Width="210" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="BackupRetentionBox_SelectionChanged"/>
@@ -994,8 +994,8 @@
 
                         <!-- Backup Destination Folder -->
                         <StackPanel x:Name="BackupFolderSection">
-                            <TextBlock x:Name="BackupFolderTitleLbl" Text="{Binding [BackupFolder], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="BackupFolderDescLbl" Text="{Binding [BackupFolderDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="BackupFolderTitleLbl" Text="{Binding [BackupFolder], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock x:Name="BackupFolderDescLbl" Text="{Binding [BackupFolderDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -1009,7 +1009,7 @@
                                     <TextBox x:Name="BackupFolderBox"
                                              AutomationProperties.LabeledBy="{Binding ElementName=BackupFolderTitleLbl}"
                                              Background="Transparent" BorderThickness="0"
-                                             VerticalContentAlignment="Center" FontSize="12.5"
+                                             VerticalContentAlignment="Center" FontSize="11.5"
                                              Foreground="{DynamicResource TextBrush}"
                                              CaretBrush="{DynamicResource AccentBrush}"
                                              controls:TextFieldContextMenu.Enabled="True"
@@ -1052,8 +1052,8 @@
                 <Expander x:Name="RestoreDefaultsSection" Style="{StaticResource SettingsSectionExpander}" Expanded="Section_ExpandedChanged" Collapsed="Section_ExpandedChanged">
                     <Expander.Header>
                         <StackPanel>
-                            <TextBlock x:Name="SecRestoreDefaultsLbl" Text="{Binding [SecRestoreDefaults], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="15.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
-                            <TextBlock x:Name="SecRestoreDefaultsDescLbl" Text="{Binding [SecRestoreDefaultsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SecRestoreDefaultsLbl" Text="{Binding [SecRestoreDefaults], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SecRestoreDefaultsDescLbl" Text="{Binding [SecRestoreDefaultsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander.Header>
                     <Border x:Name="RestoreDefaultsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="18,14">
@@ -1063,10 +1063,10 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock x:Name="RestoreDefaultsTitleLbl" Text="{Binding [RestoreDefaultsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="RestoreDefaultsDescLbl" Text="{Binding [RestoreDefaultsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="RestoreDefaultsTitleLbl" Text="{Binding [RestoreDefaultsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock x:Name="RestoreDefaultsDescLbl" Text="{Binding [RestoreDefaultsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Button x:Name="RestoreDefaultsBtn" Grid.Column="1" Content="{Binding [RestoreDefaultsBtn], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="12.5" Style="{StaticResource SecondaryButtonStyle}" Click="RestoreDefaultsBtn_Click"/>
+                        <Button x:Name="RestoreDefaultsBtn" Grid.Column="1" Content="{Binding [RestoreDefaultsBtn], Source={x:Static i18n:Loc.Instance}}" Height="34" Padding="18,6" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" Click="RestoreDefaultsBtn_Click"/>
                     </Grid>
                     </Border>
                 </Expander>
@@ -1076,7 +1076,7 @@
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
                             <Image Source="pack://application:,,,/Assets/CyberWall.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="FooterVerText" Text="CyberWall" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FooterVerText" Text="CyberWall" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="© 2026 CyberGems" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Opacity="0.75" HorizontalAlignment="Center"/>
                     </StackPanel>
