@@ -114,7 +114,7 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
 
 ## ✨ Funciones principales
 
-- **Widget de tráfico de red flotante**: ventana compañera ligera para el escritorio con gráficos spline de velocidad en tiempo real, totales de sesión, modo compacto y fijación siempre encima.
+- **Widget de tráfico de red flotante**: ventana compañera ligera para el escritorio con gráficos spline de velocidad en tiempo real, totales de sesión, vistas Completa, Compacta y Mini seleccionables desde el menú del widget y fijación siempre encima.
 - **Panel ejecutivo de protección unificado**: diseño compacto en una sola fila que integra el interruptor maestro, selector de modo, onda de tráfico en vivo, escala dinámica y píldoras de velocidad con rangos de 1 min, 5 min y 10 min.
 - **Filtro rápido por país**: banderas de país de destino en las reglas con filtrado en un clic, chips de filtro activo e insignias de múltiples países.
 - **Búsqueda expandible animada**: resaltado de texto coincidente en tiempo real, contador de coincidencias e historial de búsquedas recientes en la cabecera de reglas.
@@ -126,10 +126,10 @@ Así es como CyberWall protege tu equipo frente a amenazas reales, en términos 
 - **Arquitectura denegar por defecto / lista blanca**: aplica una política estricta de bloqueo por defecto en entrada y salida, permitiendo solo las aplicaciones autorizadas por el usuario.
 - **Avisos tipo GlassWire**: elegantes notificaciones de «Primera actividad de red» con insignias gráficas de dirección (`↑ Saliente` / `↓ Entrante`).
 - **Visor de registro de conexiones dedicado**: registro de eventos en tiempo real con filtrado instantáneo (por programa, IP, puerto o PID), copia al portapapeles con un clic y acceso directo al archivo de registro.
-- **Motor de tema visual (`ThemeCard`)**: tarjetas visuales interactivas con vistas previas en vivo y cambio instantáneo:
-  - **CyberWall**: obsidiana y azul marino profundos con acentos de cian neón eléctrico y esmeralda.
-  - **Gris**: carbón refinado y pizarra neutra con acentos índigo vibrantes.
-  - **Claro**: pizarra nítida y blanco puro con acentos cian.
+- **Motor de tema visual (`ThemeCard`)**: tarjetas interactivas con vistas previas en vivo y cambio instantáneo sin reiniciar. **CyberWall** conserva las superficies de obsidiana y azul marino profundos con su sello cian neón eléctrico, **Gris** usa carbón refinado y pizarra neutra, y **Claro** usa pizarra nítida y superficies claras.
+- **Ocho tintes de acento**: Cian (predeterminado), Coral, Azul, Violeta, Verde, Ámbar, Rosa y Plata recolorean resaltados y acentos en los tres temas. Plata convierte el acento en gris monocromo.
+- **Guía de bienvenida inicial**: un asistente de tres pasos elige el idioma de la interfaz, el tema y el tinte de acento, el modo inicial del cortafuegos y las preferencias de bandeja o sonido de avisos, y luego resume el modo activo y el atajo global. Vuelve a abrirla cuando quieras desde **Configuración → General y apariencia → Mostrar guía de bienvenida**.
+- **Búsqueda en Configuración**: un campo de búsqueda fijado filtra las seis secciones de Configuración mientras escribes, buscando en etiquetas, descripciones, títulos de sección, nombres de temas y tintes y etiquetas de opciones sin distinguir mayúsculas ni acentos. Todas las palabras deben aparecer en el mismo ajuste, y nunca se buscan valores actuales, rutas de archivo, secretos ni el contenido de los respaldos. `Ctrl+F` enfoca el campo y `Escape` limpia la consulta antes de salir de Configuración.
 - **Selección de adaptador de red**: Monitorea el tráfico en modo **Automático** o fija un adaptador de red específico desde Configuración, el gráfico del encabezado, el Monitor de tráfico y el Widget flotante.
 - **Chrome nativo de Windows 11**: esquinas redondeadas DWM puras con buffers de suavizado de subpíxeles, barra de título personalizada, iconos de navegación renovados y cuadrícula de posicionamiento multi-monitor.
 - **Centro de notificaciones y diálogo Acerca de**: Centro de notificaciones integrado con ordenación por Fecha, Tipo o Aplicación, descarte individual de tarjetas al pasar el cursor y pausas temporizadas de avisos flotantes (1, 6, 12 o 24 horas, o hasta que los reactives), junto con un diálogo Acerca de compacto que busca actualizaciones, destaca el resultado y muestra la barra de la suite CyberGems. Pulsa el fondo para cerrarlo sin salir de la vista actual.
