@@ -114,7 +114,7 @@ Here is how CyberWall protects your computer against real-world threats in plain
 
 ## ✨ Key Features
 
-- **Floating Network Traffic Widget**: Lightweight companion desktop window with real-time spline throughput graphs, session statistics, compact mode, and always-on-top pinning.
+- **Floating Network Traffic Widget**: Lightweight companion desktop window with real-time spline throughput graphs, session statistics, Full, Compact and Mini views selectable from the widget menu, and always-on-top pinning.
 - **Executive Hero Dashboard**: Compact single-row layout uniting master protection switch, mode selector, live traffic wave, dynamic scale indicator, and throughput pills with 1m, 5m, and 10m time ranges.
 - **Quick Country Filtering**: Destination country flags in rule rows with one-click filtering, active filter chips, and multi-country badges.
 - **Animated Expandable Search**: Real-time keyword highlighting, match counters, and recent search history in the rules header.
@@ -126,10 +126,10 @@ Here is how CyberWall protects your computer against real-world threats in plain
 - **Default-Deny / Whitelist Architecture**: Enforces a strict inbound and outbound block-by-default policy, allowing only user-authorized applications.
 - **GlassWire-Style Toast Alerts**: Sleek "First Network Activity" notification toasts with graphic direction badges (`↑ Outbound` / `↓ Inbound`).
 - **Dedicated Connection Log Viewer**: Real-time event log with instant filtering (by program, IP, port, or PID), one-click clipboard copying, and direct log file access.
-- **Visual Theme Engine (`ThemeCard`)**: Interactive visual cards with live UI previews and instant switching:
-  - **CyberWall**: Deep obsidian/navy with electric neon cyan and emerald accents.
-  - **Gray**: Refined charcoal and neutral slate with vibrant indigo accents.
-  - **Light**: Crisp slate and pure white with cyan accents.
+- **Visual Theme Engine (`ThemeCard`)**: Interactive cards with live previews and instant switching without restarting. **CyberWall** keeps the deep obsidian and navy surfaces with its electric neon cyan signature, **Gray** uses refined charcoal and neutral slate, and **Light** uses crisp slate and light surfaces.
+- **Eight Accent Tints**: Cyan (default), Coral, Blue, Violet, Green, Amber, Rose and Silver recolor highlights and accents across all three themes. Silver turns the accent to monochrome gray.
+- **First-Run Welcome Guide**: A three-step assistant chooses the interface language, theme and accent tint, initial firewall mode, and tray or prompt-sound preferences, then summarizes the active mode and global shortcut. Reopen it anytime from **Settings → General & Appearance → Show welcome guide**.
+- **Searchable Settings**: A pinned search field filters all six Settings sections as you type, matching labels, descriptions, section titles, theme and tint names, and option labels while ignoring case and accents. Every word must appear in the same setting, and current values, file paths, secrets and backup contents are never searched. `Ctrl+F` focuses the field and `Escape` clears the query before leaving Settings.
 - **Network Adapter Selection**: Monitor **Automatic** active traffic or pin a specific network interface across Settings, the Firewall header graph, Traffic Monitor, and the Floating Traffic Widget.
 - **Native Windows 11 Chrome**: Pure DWM-rounded corners with subpixel anti-aliasing buffers, custom title bar, redesigned navigation icons, and multi-monitor positioning grid.
 - **Notification Center & About Dialog**: Integrated Notification Center with Date/Type/App sorting, hover card dismiss, and timed floating-alert pauses (1, 6, 12 or 24 hours, or until you turn them back on), alongside a compact About dialog that checks for updates, highlights the result, and displays the CyberGems suite bar. Click its backdrop to close it without leaving your current view.
