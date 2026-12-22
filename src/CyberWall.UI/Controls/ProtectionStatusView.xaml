@@ -34,13 +34,16 @@
         </Grid.RowDefinitions>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="15"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource BadgeAllowFgBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <TextBlock x:Name="MasterLabel" Grid.Column="1" Text="{Binding [ProtectionDisabled], Source={x:Static i18n:Loc.Instance}}"
+            <TextBlock x:Name="MasterLabel" Text="{Binding [ProtectionDisabled], Source={x:Static i18n:Loc.Instance}}"
                        Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" svc:TrimmedToolTip.Enable="True"/>
+            <!-- The LED trails the title so the text keeps the left edge it
+                 shares with the status summary below. -->
+            <Ellipse x:Name="StatusDot" Grid.Column="1" Width="8" Height="8" Margin="8,0,0,0"
+                     Fill="{DynamicResource BadgeAllowFgBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
         </Grid>
         <Grid Grid.Row="1" Margin="0,2,0,0">
             <Grid.ColumnDefinitions>

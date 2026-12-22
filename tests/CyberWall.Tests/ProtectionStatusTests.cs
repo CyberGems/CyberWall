@@ -122,5 +122,45 @@ public class ProtectionStatusTests
         });
     }
 
+    [Fact]
+    public void StatusDotTrailsTheTitleOnItsRight()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var view = new ProtectionStatusView { FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI") };
+            var host = new Window { Content = view, Width = 240, SizeToContent = SizeToContent.Height, Opacity = 0, ShowInTaskbar = false };
+            try
+            {
+                host.Show();
+                view.ApplyPresentation(ProtectionStatusView.Resolve(false, false, true, true, false, FirewallMode.Ask));
+                host.UpdateLayout();
+
+                var titleOrigin = view.MasterLabel.TranslatePoint(new Point(0, 0), view);
+                var titleEnd = view.MasterLabel.TranslatePoint(new Point(view.MasterLabel.ActualWidth, 0), view);
+                var dotOrigin = view.StatusDot.TranslatePoint(new Point(0, 0), view);
+                Assert.Equal(0, titleOrigin.X, precision: 1);
+                Assert.InRange(dotOrigin.X - titleEnd.X, 1, 12);
+                var titleCenter = titleOrigin.Y + view.MasterLabel.ActualHeight / 2;
+                var dotCenter = dotOrigin.Y + view.StatusDot.ActualHeight / 2;
+                Assert.InRange(Math.Abs(dotCenter - titleCenter), 0, 1.5);
+            }
+            finally
+            {
+                host.Close();
+            }
+        });
+    }
+
+    [Theory]
+    [InlineData(true, true, 4096, 4096, false)]
+    [InlineData(false, true, 4096, 4096, true)]
+    [InlineData(false, true, 200, 200, false)]
+    [InlineData(false, false, 4096, 4096, false)]
+    public void StatusDotOnlyPulsesWithSettledProtectionAndTraffic(bool enabling, bool masterOn, double downBps, double upBps, bool expected)
+    {
+        Assert.Equal(expected, CyberWall.UI.MainWindow.ShouldPulseStatusDot(
+            visible: true, minimized: false, renderPaused: false, enabling, masterOn, downBps, upBps));
+    }
+
     private static object BrushFor(string key) => Application.Current.Resources[key];
 }
