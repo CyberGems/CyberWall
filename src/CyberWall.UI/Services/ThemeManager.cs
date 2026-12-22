@@ -27,9 +27,9 @@ public static class ThemeManager
         string BadgeWarnFg,
         string SearchBg,
         string InputBg,
-        string SwitchActive,
         string SwitchTrack,
         string SwitchThumb,
+        string SwitchCheck,
         string TrafficDown,
         string TrafficUpload,
         string WorldMapOcean, string WorldMapLand, string WorldMapBorder);
@@ -59,9 +59,9 @@ public static class ThemeManager
             BadgeWarnFg: "#FB923C",
             SearchBg: "#101520",
             InputBg: "#101520",
-            SwitchActive: "#00E5FF",
             SwitchTrack: "#242F41",
-            SwitchThumb: "#94A0B4",
+            SwitchThumb: "#FFFFFF",
+            SwitchCheck: "#0F141C",
             TrafficDown: "#00E5FF",
             TrafficUpload: "#22C55E",
             WorldMapOcean: "#134E7A", WorldMapLand: "#4ADE80", WorldMapBorder: "#266B9E"),
@@ -89,9 +89,9 @@ public static class ThemeManager
             BadgeWarnFg: "#FB923C",
             SearchBg: "#16161A",
             InputBg: "#16161A",
-            SwitchActive: "#6366F1",
             SwitchTrack: "#2E2E38",
-            SwitchThumb: "#9E9EA8",
+            SwitchThumb: "#FFFFFF",
+            SwitchCheck: "#0F141C",
             TrafficDown: "#38BDF8",
             TrafficUpload: "#4ADE80",
             WorldMapOcean: "#242830", WorldMapLand: "#BEC8D3", WorldMapBorder: "#566271"),
@@ -121,9 +121,9 @@ public static class ThemeManager
             BadgeWarnFg: "#C2410C",
             SearchBg: "#FFFFFF",
             InputBg: "#FFFFFF",
-            SwitchActive: "#0D6B7B",
-            SwitchTrack: "#CBD5E1",
-            SwitchThumb: "#55657A",
+            SwitchTrack: "#7F949F",
+            SwitchThumb: "#FFFFFF",
+            SwitchCheck: "#0F141C",
             TrafficDown: "#0E7490",
             TrafficUpload: "#15803D",
             WorldMapOcean: "#DBEEF7", WorldMapLand: "#176A45", WorldMapBorder: "#7BA2B8"),
@@ -195,9 +195,9 @@ public static class ThemeManager
         Set("BadgeWarnFgBrush", p.BadgeWarnFg);
         Set("SearchBgBrush", p.SearchBg);
         Set("InputBgBrush", p.InputBg);
-        Set("SwitchActiveBrush", p.SwitchActive);
         Set("SwitchTrackBrush", p.SwitchTrack);
         Set("SwitchThumbBrush", p.SwitchThumb);
+        Set("SwitchCheckBrush", p.SwitchCheck);
         Set("TrafficDownBrush", p.TrafficDown);
         Set("TrafficUploadBrush", p.TrafficUpload);
         Set("WorldMapOceanBrush", p.WorldMapOcean);
@@ -208,7 +208,6 @@ public static class ThemeManager
         var (accent, accentInk) = AccentTints.For(theme, AccentTint);
         Set("AccentBrush", accent);
         Set("AccentFgBrush", accentInk);
-        Set("SwitchActiveBrush", accent);
         var (brandAccent, _) = AccentTints.For(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
@@ -240,7 +239,6 @@ public static class ThemeManager
             Accent = accent,
             AccentGlow = "#33" + accent.TrimStart('#').ToUpperInvariant(),
             AccentFg = ink,
-            SwitchActive = accent,
         };
     }
 }

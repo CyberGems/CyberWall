@@ -40,33 +40,31 @@ public class ThemeTokenContrastTests
 
     /// <summary>
     /// A thumb is a graphical object, not text, so 3:1 is the bar under WCAG
-    /// 1.4.11. The light face failed the off state at 1:1 because the thumb and
-    /// the track were the same hex.
+    /// 1.4.11. The suite thumb is always white, so the off track has to be
+    /// dark enough on every face for the white disc to separate from it.
     /// </summary>
-    [Fact]
-    public void TheOffThumbSeparatesFromItsTrackOnEveryFace()
+    [Theory]
+    [InlineData(AppTheme.CyberWall)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void TheOffThumbSeparatesFromItsTrackOnEveryFace(AppTheme theme)
     {
-        foreach (var (theme, palette) in Faces())
-        {
-            var ratio = Contrast(palette.SwitchThumb, palette.SwitchTrack);
-            Assert.True(ratio >= 3.0, $"{theme}: the off thumb is {ratio:F2}:1 on its track");
-        }
+        var palette = ThemeManager.Get(theme);
+        var ratio = Contrast(palette.SwitchThumb, palette.SwitchTrack);
+        Assert.True(ratio >= 3.0, $"{theme}: the off thumb is {ratio:F2}:1 on its track");
     }
 
     /// <summary>
-    /// The token guard above measures #CBD5E1 against #CBD5E1 only if both come
-    /// from the palette. AboutView carried its own copy of the switch with
-    /// <c>Fill="#CBD5E1"</c>, which matched the light track exactly and made the
-    /// thumb vanish there. Nothing in the suite painted it, but a literal in a
-    /// template is invisible to every palette test, so the rule is checked at the
-    /// source: a switch thumb takes its colour from a resource.
+    /// A literal in a template is invisible to every palette test, so the rule
+    /// is checked at the source: the switch thumb disc takes its colour from a
+    /// resource, and the check stroke takes its colour from a resource too.
     /// </summary>
     [Fact]
     public void NoSwitchThumbPaintsAColourLiteral()
     {
         var root = StringsTests.RepositoryRoot();
         var thumb = new System.Text.RegularExpressions.Regex(
-            @"<Ellipse\b[^>]*x:Name=""Thumb""[^>]*>",
+            @"<Ellipse\b[^>]*x:Name=""Dot""[^>]*>",
             System.Text.RegularExpressions.RegexOptions.Compiled);
         var fill = new System.Text.RegularExpressions.Regex(
             @"Fill=""(?<value>[^""]*)""",
@@ -121,10 +119,9 @@ public class ThemeTokenContrastTests
     }
 
     /// <summary>
-    /// Settings paints its switch thumb with TextBrush and MainWindow, the tray
-    /// and the widget use SwitchThumbBrush. Both are measured here on every face
-    /// and on both states, because the two tokens differ and a swap would only
-    /// fail on one of the three faces.
+    /// One template paints every switch: the white thumb separates from both
+    /// the off track and the checked accent, and the dark check stroke reads on
+    /// the white disc. Measured here on every face and every accent tint.
     /// </summary>
     [Theory]
     [InlineData(AppTheme.CyberWall)]
@@ -134,11 +131,11 @@ public class ThemeTokenContrastTests
     {
         var palette = ThemeManager.Get(theme);
 
-        var settings = Contrast(palette.Text, palette.SwitchTrack);
-        Assert.True(settings >= 3.0, $"{theme}: the settings thumb is {settings:F2}:1 on its track");
+        var off = Contrast(palette.SwitchThumb, palette.SwitchTrack);
+        Assert.True(off >= 3.0, $"{theme}: the off thumb is {off:F2}:1 on the track");
 
-        var compact = Contrast(palette.SwitchThumb, palette.SwitchTrack);
-        Assert.True(compact >= 3.0, $"{theme}: the compact thumb is {compact:F2}:1 on its track");
+        var check = Contrast(palette.SwitchCheck, palette.SwitchThumb);
+        Assert.True(check >= 3.0, $"{theme}: the check is {check:F2}:1 on the thumb");
 
         foreach (var tint in AccentTints.All)
         {

@@ -27,9 +27,9 @@
         <SolidColorBrush x:Key="BadgeWarnFgBrush" Color="#FB923C"/>
         <SolidColorBrush x:Key="SearchBgBrush" Color="#101520"/>
         <SolidColorBrush x:Key="InputBgBrush" Color="#101520"/>
-        <SolidColorBrush x:Key="SwitchActiveBrush" Color="#00E5FF"/>
         <SolidColorBrush x:Key="SwitchTrackBrush" Color="#242F41"/>
-        <SolidColorBrush x:Key="SwitchThumbBrush" Color="#94A0B4"/>
+        <SolidColorBrush x:Key="SwitchThumbBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SwitchCheckBrush" Color="#0F141C"/>
         <SolidColorBrush x:Key="TrafficDownBrush" Color="#00E5FF"/>
         <SolidColorBrush x:Key="TrafficUploadBrush" Color="#22C55E"/>
 
@@ -481,51 +481,60 @@
             </Setter>
         </Style>
 
-        <!-- One switch template for the whole suite, in four sizes. The hero
-             toggle in the firewall card, the switches in the settings and tray
-             lists, and the row switch inside the rules grid were four
-             near-identical copies that had already drifted: they painted the
-             thumb with different tokens and only one told a keyboard user where
-             the focus was. The geometry now travels through SwitchGeometry.Size,
-             so there is a single template to keep right. -->
-        <Style x:Key="ModernSwitchBase" TargetType="CheckBox">
+        <!-- Suite pill toggle (CyberSnap pattern): the one style every on/off
+             switch uses. The thumb is always white, so the check stroke keeps a
+             fixed dark color in every theme; the track and focus border come
+             from theme tokens. The four sizes differ only in geometry, which
+             travels through SwitchGeometry.Size. -->
+        <Style x:Key="SuiteToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="24"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="ctrl:SwitchGeometry.Size" Value="Compact"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <!-- The margin is symmetric on purpose: with
-                                 HorizontalAlignment Left the right inset is inert
-                                 and with Right the left one is, so one value covers
-                                 both states and the size trigger stays single. -->
-                            <Border x:Name="Track" Width="40" Height="22" CornerRadius="11" Background="{DynamicResource SwitchTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.2">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="4" ShadowDepth="1"/>
-                                </Border.Effect>
-                            </Border>
-                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="3,0,3,0">
-                                <Ellipse.Effect>
-                                    <DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="3" ShadowDepth="1"/>
-                                </Ellipse.Effect>
-                            </Ellipse>
-                        </Grid>
+                        <Border x:Name="Track"
+                                Width="44"
+                                Height="24"
+                                CornerRadius="12"
+                                Background="{DynamicResource SwitchTrackBrush}"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                SnapsToDevicePixels="True">
+                            <Grid x:Name="Thumb"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="3,0,0,0"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center">
+                                <Ellipse x:Name="Dot" Fill="{DynamicResource SwitchThumbBrush}"/>
+                                <Path x:Name="Check"
+                                      Data="M5,9.5 L8,12.5 L13,6"
+                                      Stroke="{DynamicResource SwitchCheckBrush}"
+                                      StrokeThickness="2.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchActiveBrush}"/>
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SwitchActiveBrush}"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <!-- A switch carries no visible label of its own, so the
                                  ring is the only thing telling a keyboard user where
-                                 the focus is. It thickens the existing track border
-                                 instead of adding a colour, so it reads on every
-                                 theme and on both states. -->
+                                 the focus is. Accent, not the light border grey: the
+                                 focus was near-invisible on the default border. -->
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Track" Property="BorderThickness" Value="2.4"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.45"/>
                             </Trigger>
 
                             <!-- Geometry per size. -->
@@ -533,25 +542,21 @@
                                 <Setter TargetName="Track" Property="Width" Value="52"/>
                                 <Setter TargetName="Track" Property="Height" Value="28"/>
                                 <Setter TargetName="Track" Property="CornerRadius" Value="14"/>
-                                <Setter TargetName="Track" Property="BorderThickness" Value="1.5"/>
                                 <Setter TargetName="Thumb" Property="Width" Value="20"/>
                                 <Setter TargetName="Thumb" Property="Height" Value="20"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="4,0,4,0"/>
                             </Trigger>
-                            <Trigger Property="ctrl:SwitchGeometry.Size" Value="Menu">
-                                <Setter TargetName="Thumb" Property="Width" Value="16"/>
-                                <Setter TargetName="Thumb" Property="Height" Value="16"/>
+                            <Trigger Property="ctrl:SwitchGeometry.Size" Value="Large">
+                                <Setter TargetName="Check" Property="StrokeThickness" Value="2.6"/>
                             </Trigger>
                             <Trigger Property="ctrl:SwitchGeometry.Size" Value="Mini">
                                 <Setter TargetName="Track" Property="Width" Value="32"/>
                                 <Setter TargetName="Track" Property="Height" Value="16"/>
                                 <Setter TargetName="Track" Property="CornerRadius" Value="8"/>
-                                <Setter TargetName="Track" Property="BorderThickness" Value="1"/>
-                                <Setter TargetName="Track" Property="Effect" Value="{x:Null}"/>
-                                <Setter TargetName="Thumb" Property="Width" Value="11"/>
-                                <Setter TargetName="Thumb" Property="Height" Value="11"/>
-                                <Setter TargetName="Thumb" Property="Margin" Value="2.5,0,2.5,0"/>
-                                <Setter TargetName="Thumb" Property="Effect" Value="{x:Null}"/>
+                                <Setter TargetName="Thumb" Property="Width" Value="12"/>
+                                <Setter TargetName="Thumb" Property="Height" Value="12"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="2,0,2,0"/>
+                                <Setter TargetName="Check" Property="StrokeThickness" Value="1.8"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -560,22 +565,20 @@
         </Style>
 
         <!-- Hero switch in the firewall card. -->
-        <Style x:Key="MasterToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource ModernSwitchBase}">
+        <Style x:Key="MasterToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource SuiteToggleSwitch}">
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="ctrl:SwitchGeometry.Size" Value="Large"/>
         </Style>
 
         <!-- Compact switch in the settings page. -->
-        <Style x:Key="ModernToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource ModernSwitchBase}"/>
+        <Style x:Key="ModernToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource SuiteToggleSwitch}"/>
 
         <!-- Tray menu row switch. -->
-        <Style x:Key="MenuToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource ModernSwitchBase}">
-            <Setter Property="ctrl:SwitchGeometry.Size" Value="Menu"/>
-        </Style>
+        <Style x:Key="MenuToggleSwitch" TargetType="CheckBox" BasedOn="{StaticResource SuiteToggleSwitch}"/>
 
         <!-- Row switch inside the rules grids. -->
-        <Style x:Key="MiniToggle" TargetType="CheckBox" BasedOn="{StaticResource ModernSwitchBase}">
+        <Style x:Key="MiniToggle" TargetType="CheckBox" BasedOn="{StaticResource SuiteToggleSwitch}">
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="ToolTipService.InitialShowDelay" Value="600"/>
