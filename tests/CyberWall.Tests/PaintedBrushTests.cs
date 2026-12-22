@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using CyberWall.Common.Settings;
+using CyberWall.UI.Controls;
 using CyberWall.UI.Services;
 
 namespace CyberWall.Tests;
@@ -164,6 +165,83 @@ public class PaintedBrushTests
             {
                 ThemeManager.Apply(previous);
             }
+        });
+    }
+
+    /// <summary>
+    /// The three sizes keep their own geometry while sharing the CyberSnap
+    /// template. The check lives in a fixed 18x18 layout inside its viewbox, so
+    /// every thumb scales the same drawing; measuring the path directly blew
+    /// the check up to fill the disc. The strings in the data are the style
+    /// keys the XAML surfaces use.
+    /// </summary>
+    [Theory]
+    [InlineData("MasterToggleSwitch", SwitchSize.Large, 52, 28, 14, 20, 4)]
+    [InlineData("ModernToggleSwitch", SwitchSize.Compact, 44, 24, 12, 18, 3)]
+    [InlineData("MenuToggleSwitch", SwitchSize.Compact, 44, 24, 12, 18, 3)]
+    [InlineData("MiniToggle", SwitchSize.Mini, 32, 16, 8, 12, 2)]
+    public void EverySwitchKeepsItsSizeAndGeometry(string styleKey, SwitchSize size, double width, double height,
+        double radius, double thumbSize, double inset)
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            WithApplicationResources(() =>
+            {
+                var style = (Style?)Application.Current.Resources[styleKey]
+                    ?? throw new InvalidOperationException($"App.xaml has no style named {styleKey}.");
+
+                foreach (var isChecked in new[] { false, true })
+                {
+                    var box = new CheckBox { Style = style, IsChecked = isChecked };
+                    box.ApplyTemplate();
+                    box.Measure(new Size(200, 200));
+                    box.Arrange(new Rect(0, 0, 200, 200));
+
+                    Assert.Equal(size, SwitchGeometry.GetSize(box));
+                    Assert.Equal(width, box.ActualWidth);
+                    Assert.Equal(height, box.ActualHeight);
+                    Assert.Equal(height / 2, radius);
+
+                    var track = Part<Border>(box, "Track");
+                    Assert.Equal(width, track.Width);
+                    Assert.Equal(height, track.Height);
+                    Assert.Equal(new CornerRadius(radius), track.CornerRadius);
+
+                    var thumb = Part<Grid>(box, "Thumb");
+                    Assert.Equal(thumbSize, thumb.Width);
+                    Assert.Equal(thumbSize, thumb.Height);
+                    Assert.Equal(VerticalAlignment.Center, thumb.VerticalAlignment);
+                    // The thumb is anchored to the track side it rests on, inset by
+                    // the same gap on every size; Large and Mini carry the gap on
+                    // both sides, Compact on the anchored side only.
+                    Assert.Equal(isChecked ? HorizontalAlignment.Right : HorizontalAlignment.Left, thumb.HorizontalAlignment);
+                    Assert.Equal(inset, isChecked ? thumb.Margin.Right : thumb.Margin.Left);
+                    Assert.Equal(0, thumb.Margin.Top);
+                    Assert.Equal(0, thumb.Margin.Bottom);
+
+                    var viewbox = Part<Viewbox>(box, "CheckBoxView");
+                    Assert.Equal(thumbSize, viewbox.Width);
+                    Assert.Equal(thumbSize, viewbox.Height);
+
+                    // The viewbox scales a fixed 18x18 layout that holds the check
+                    // at the CyberSnap coordinates, not the path itself.
+                    var layout = Assert.IsType<Grid>(viewbox.Child);
+                    Assert.Equal(18, layout.Width);
+                    Assert.Equal(18, layout.Height);
+
+                    var check = Part<System.Windows.Shapes.Path>(box, "Check");
+                    Assert.Same(layout, check.Parent);
+                    Assert.Equal(isChecked ? Visibility.Visible : Visibility.Collapsed, check.Visibility);
+
+                    // The stroke stays inside the thumb disc in every size.
+                    var half = check.StrokeThickness / 2;
+                    var bounds = check.Data.Bounds;
+                    Assert.True(bounds.Left - half > 0 && bounds.Top - half > 0
+                        && bounds.Right + half < 18 && bounds.Bottom + half < 18,
+                        $"{styleKey}: the check at {bounds} leaves the 18x18 thumb layout.");
+                }
+                return true;
+            });
         });
     }
 

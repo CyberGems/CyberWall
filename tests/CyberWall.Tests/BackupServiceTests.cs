@@ -243,36 +243,15 @@ public sealed class BackupServiceTests : IDisposable
         var res = BackupService.CreateBackup(SampleRules(2), settings, BackupReason.Manual, "2.4.0");
         Assert.True(res.Success);
 
-        Exception? captured = null;
-        var thread = new Thread(() =>
+        // Run on the shared STA dispatcher, not a private thread: creating a
+        // WPF Application and Window here made this thread own MainWindow, and
+        // a later ThemeManager.Apply from the shared dispatcher then failed
+        // with a cross-thread access error.
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
-            try
-            {
-                if (System.Windows.Application.Current == null)
-                    _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
-                var app = System.Windows.Application.Current!;
-                var resources = LimitedProtectionSurfacesTests.LoadApplicationResources();
-                app.Resources.MergedDictionaries.Add(resources);
-                try
-                {
-                    var dlg = new CyberWall.UI.Dialogs.BackupRestoreDialog(settings);
-                    dlg.Close();
-                }
-                finally
-                {
-                    app.Resources.MergedDictionaries.Remove(resources);
-                }
-            }
-            catch (Exception ex)
-            {
-                captured = ex;
-            }
+            var dlg = new CyberWall.UI.Dialogs.BackupRestoreDialog(settings);
+            dlg.Close();
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-
-        Assert.Null(captured);
     }
 }
 
