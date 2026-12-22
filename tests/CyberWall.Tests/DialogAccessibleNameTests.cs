@@ -97,7 +97,7 @@ public class DialogAccessibleNameTests
     [Fact]
     public void TheConfirmDialogNamesEveryButton()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previous = Strings.Current;
             try
@@ -116,7 +116,7 @@ public class DialogAccessibleNameTests
     [Fact]
     public void TheUpdateNoticeNamesEveryButton()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var window = new CyberWall.UI.Dialogs.UpdateNoticeWindow();
 
@@ -149,7 +149,7 @@ public class DialogAccessibleNameTests
     [Fact]
     public void TheTrayPinTipNamesEveryControl()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
             AssertEveryReachableControlIsNamed(
                 new CyberWall.UI.Dialogs.TrayPinTipWindow(automatic: true), "TrayPinTipWindow"));
     }
@@ -157,7 +157,7 @@ public class DialogAccessibleNameTests
     [Fact]
     public void TheBackupRestoreDialogNamesEveryControl()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
             AssertEveryReachableControlIsNamed(
                 new CyberWall.UI.Dialogs.BackupRestoreDialog(new CyberWall.Common.Settings.AppSettings()),
                 "BackupRestoreDialog"));
@@ -166,7 +166,7 @@ public class DialogAccessibleNameTests
     [Fact]
     public void TheOnboardingWindowNamesEveryControl()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
             AssertEveryReachableControlIsNamed(
                 new CyberWall.UI.Dialogs.OnboardingWindow(settings: new CyberWall.Common.Settings.AppSettings(), persist: false),
                 "OnboardingWindow"));

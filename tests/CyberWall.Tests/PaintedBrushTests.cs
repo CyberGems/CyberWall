@@ -71,7 +71,7 @@ public class PaintedBrushTests
     private static T WithApplicationResources<T>(Func<T> body)
     {
         var app = Application.Current!;
-        if (app.Resources.Contains("ModernSwitchBase")) return body();
+        if (app.Resources.Contains("SuiteToggleSwitch")) return body();
 
         var loaded = LimitedProtectionSurfacesTests.LoadApplicationResources();
         app.Resources.MergedDictionaries.Add(loaded);

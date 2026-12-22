@@ -471,7 +471,7 @@ public class ViewsSmokeTests
     [Fact]
     public void OnboardingWindow_RendersAllThemesAndLanguagesOnSta()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previousLanguage = Strings.Current;
             var settings = new AppSettings { Language = Languages.English, Theme = AppTheme.CyberWall };

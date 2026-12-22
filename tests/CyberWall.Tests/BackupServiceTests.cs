@@ -248,8 +248,20 @@ public sealed class BackupServiceTests : IDisposable
         {
             try
             {
-                var dlg = new CyberWall.UI.Dialogs.BackupRestoreDialog(settings);
-                dlg.Close();
+                if (System.Windows.Application.Current == null)
+                    _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+                var app = System.Windows.Application.Current!;
+                var resources = LimitedProtectionSurfacesTests.LoadApplicationResources();
+                app.Resources.MergedDictionaries.Add(resources);
+                try
+                {
+                    var dlg = new CyberWall.UI.Dialogs.BackupRestoreDialog(settings);
+                    dlg.Close();
+                }
+                finally
+                {
+                    app.Resources.MergedDictionaries.Remove(resources);
+                }
             }
             catch (Exception ex)
             {

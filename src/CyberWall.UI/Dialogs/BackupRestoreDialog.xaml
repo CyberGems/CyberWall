@@ -119,42 +119,6 @@
             </Setter>
         </Style>
 
-        <Style x:Key="DialogCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
-                                    Background="{DynamicResource InputBgBrush}"
-                                    BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1.5"
-                                    VerticalAlignment="Center" Margin="0,0,8,0">
-                                <Path x:Name="CheckMark" Data="M 4 9 L 7.5 12.5 L 14 5.5"
-                                      Stroke="{DynamicResource AccentFgBrush}" StrokeThickness="2"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                      Visibility="Collapsed"/>
-                            </Border>
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <Style x:Key="BackupListItemStyle" TargetType="ListBoxItem">
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -300,8 +264,8 @@
                     <StackPanel>
                         <TextBlock x:Name="WhatToRestoreLbl" Text="{Binding [BackupWhatToRestore], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <CheckBox x:Name="RestoreRulesChk" Style="{StaticResource DialogCheckBoxStyle}" Content="{Binding [BackupRestoreRulesChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Margin="0,0,22,0" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
-                            <CheckBox x:Name="RestoreSettingsChk" Style="{StaticResource DialogCheckBoxStyle}" Content="{Binding [BackupRestoreSettingsChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
+                            <CheckBox x:Name="RestoreRulesChk" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" Content="{Binding [BackupRestoreRulesChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Margin="0,0,22,0" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
+                            <CheckBox x:Name="RestoreSettingsChk" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" Content="{Binding [BackupRestoreSettingsChk], Source={x:Static i18n:Loc.Instance}}" IsChecked="True" Checked="RestoreScope_Changed" Unchecked="RestoreScope_Changed"/>
                         </StackPanel>
                         <TextBlock x:Name="SafetyHintLbl" Text="{Binding [BackupRestoreSafetyHint], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
                     </StackPanel>

@@ -125,7 +125,7 @@ public class AppearancePickerTests
     [Fact]
     public void OnboardingUsesTheSameUnifiedCardAndLocalizedSwatches()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previousLanguage = Strings.Current;
             var previousTheme = ThemeManager.CurrentTheme;

@@ -147,40 +147,6 @@
             </Setter>
         </Style>
 
-        <Style x:Key="CheckOptionStyle" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Row" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="11,8">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="Box" Width="17" Height="17" CornerRadius="4" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1.2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                    <Path x:Name="CheckMark" Data="M 2.5 7 L 5.8 10.2 L 11.5 3.5" Stroke="{DynamicResource AccentFgBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="11" Height="11" Visibility="Collapsed"/>
-                                </Border>
-                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
     <Border Margin="12" CornerRadius="14">
@@ -326,10 +292,10 @@
 
                     <TextBlock x:Name="BehaviorHeaderText" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,7"/>
                     <StackPanel>
-                        <CheckBox x:Name="TrayCloseCheck" Style="{StaticResource CheckOptionStyle}" AutomationProperties.Name="{Binding [OnboardingMinimizeToTray], Source={x:Static i18n:Loc.Instance}}" Margin="0,0,0,6" Click="OptionCheck_Changed">
+                        <CheckBox x:Name="TrayCloseCheck" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" AutomationProperties.Name="{Binding [OnboardingMinimizeToTray], Source={x:Static i18n:Loc.Instance}}" Margin="0,0,0,6" Click="OptionCheck_Changed">
                             <TextBlock x:Name="TrayCloseCheckText" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox x:Name="SoundPromptCheck" Style="{StaticResource CheckOptionStyle}" AutomationProperties.Name="{Binding [OnboardingSoundOnPrompt], Source={x:Static i18n:Loc.Instance}}" Click="OptionCheck_Changed">
+                        <CheckBox x:Name="SoundPromptCheck" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" AutomationProperties.Name="{Binding [OnboardingSoundOnPrompt], Source={x:Static i18n:Loc.Instance}}" Click="OptionCheck_Changed">
                             <TextBlock x:Name="SoundPromptCheckText" TextWrapping="Wrap"/>
                         </CheckBox>
                     </StackPanel>
