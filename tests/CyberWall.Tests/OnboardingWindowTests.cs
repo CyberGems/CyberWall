@@ -78,6 +78,19 @@ public class OnboardingLayoutTests
                                         var right = card.TransformToAncestor(root).TransformBounds(new Rect(card.RenderSize)).Right;
                                         Assert.True(right <= outerBounds.Right + 0.5, $"{language.Code}: language card overflows the modal");
                                     }
+
+                                    // The desktop E2E clicks the Light card at the top of
+                                    // the first step, so the theme cards must stay inside
+                                    // the default viewport without scrolling first.
+                                    var scrollerBounds = scroller.TransformToAncestor(root).TransformBounds(new Rect(scroller.RenderSize));
+                                    foreach (var cardName in new[] { "CyberWallCard", "GrayCard", "LightCard" })
+                                    {
+                                        var card = (FrameworkElement)window.FindName(cardName);
+                                        var bounds = card.TransformToAncestor(root).TransformBounds(new Rect(card.RenderSize));
+                                        Assert.True(
+                                            bounds.Bottom <= scrollerBounds.Bottom + 0.5,
+                                            $"{language.Code} theme {theme}: {cardName} is below the onboarding viewport");
+                                    }
                                 }
 
                                 // 1024x768 at 125% leaves roughly 534 DIP of work-area height.

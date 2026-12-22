@@ -253,6 +253,26 @@ if (!settingsXaml.includes('x:Name="SearchBox"') ||
 }
 console.log('SMOKE PASS CyberWall settings search wiring');
 
+const accentTintsSource = fs.readFileSync(path.resolve('src/CyberWall.UI/Services/AccentTints.cs'), 'utf8');
+const tintSwatchSource = fs.readFileSync(path.resolve('src/CyberWall.UI/Controls/TintSwatchControl.cs'), 'utf8');
+const canonicalTints = ['cyan', 'blue', 'violet', 'pink', 'rose', 'red', 'coral', 'amber', 'green', 'silver'];
+if (!canonicalTints.every(id => accentTintsSource.includes(`Entry("${id}"`)) ||
+    !settingsXaml.includes('x:Name="AppearanceCard"') ||
+    !settingsXaml.includes('x:Name="ThemeCardsHost"') ||
+    !settingsXaml.includes('x:Name="TintSwatchHost"') ||
+    !settingsXaml.includes('x:Name="AppearanceSep"') ||
+    !settingsCode.includes('swatch.RefreshLocalization()') ||
+    !onboardingXaml.includes('x:Name="AppearanceCard"') ||
+    !onboardingXaml.includes('x:Name="ThemeCardsHost"') ||
+    !onboardingXaml.includes('x:Name="TintSwatchHost"') ||
+    !onboardingDialog.includes('swatch.RefreshLocalization()') ||
+    !tintSwatchSource.includes('ToolTip = label;') ||
+    !tintSwatchSource.includes('AutomationProperties.SetName(this, label);')) {
+  console.error('SMOKE FAIL CyberWall unified appearance picker missing');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall unified appearance picker');
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 // The desktop E2E runs over a throwaway profile. Every shared data path must go
