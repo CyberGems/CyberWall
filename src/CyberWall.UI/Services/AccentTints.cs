@@ -28,14 +28,17 @@ public static class AccentTints
     public static readonly Tint[] All =
     [
         // The neon cyan is the app's identity and already reads at 9.6:1, so it
-        // stays exactly as it shipped.
+        // stays exactly as it shipped. Keep the suite's canonical order so the
+        // picker reads the same in every CyberGems app.
         Entry("cyan",   "#00E5FF", "#09A1AE", "#07727C"),
-        Entry("coral",  "#F9754E", "#F9754E", "#B13A16"),
         Entry("blue",   "#3B92F5", "#3D93F5", "#0B63C9"),
         Entry("violet", "#B172F8", "#B275F8", "#882AF4"),
-        Entry("green",  "#09A74D", "#09A74D", "#067737"),
-        Entry("amber",  "#C7820A", "#C9830B", "#8D5C07"),
+        Entry("pink",   "#F472B6", "#F472B6", "#BE185D"),
         Entry("rose",   "#F65878", "#F65A79", "#CE0B32"),
+        Entry("red",    "#E08080", "#E08080", "#7F1D1D"),
+        Entry("coral",  "#F9754E", "#F9754E", "#B13A16"),
+        Entry("amber",  "#C7820A", "#C9830B", "#8D5C07"),
+        Entry("green",  "#09A74D", "#09A74D", "#067737"),
         Entry("silver", "#AEB6C2", "#A6ACB6", "#4B5563"),
     ];
 

@@ -226,8 +226,10 @@ public partial class OnboardingWindow : Window
         Step1TitleText.Text = Strings.T("OnboardingStep1Title");
         Step1SubText.Text = Strings.T("OnboardingStep1Sub");
         LangHeaderText.Text = Strings.T("OnboardingLanguageLabel").ToUpperInvariant();
-        ThemeHeaderText.Text = Strings.T("OnboardingThemeLabel").ToUpperInvariant();
-        TintHeaderText.Text = Strings.T("AccentTintLabel").ToUpperInvariant();
+        ThemeHeaderText.Text = Strings.T("AppThemeLabel");
+        ThemeHelperText.Text = Strings.T("AppThemeDesc");
+        TintHeaderText.Text = Strings.T("AccentTintLabel");
+        TintHelperText.Text = Strings.T("AccentTintDesc");
 
         CyberWallCard.RefreshCaption("CyberWall");
         GrayCard.RefreshCaption(Strings.T("ThemeGray"));
@@ -277,10 +279,7 @@ public partial class OnboardingWindow : Window
 
         foreach (var swatch in _tintSwatches)
         {
-            if (swatch.Tag is string id)
-            {
-                AutomationProperties.SetName(swatch, Strings.T(id));
-            }
+            swatch.RefreshLocalization();
         }
 
         SaveErrorText.Text = Strings.T("OnboardingSaveError");

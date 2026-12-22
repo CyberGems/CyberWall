@@ -530,12 +530,18 @@ public partial class SettingsView : UserControl
         LangDescLbl.Text = Strings.T("LanguageDesc");
         ThemeLbl.Text = Strings.T("AppThemeLabel");
         ThemeSubLbl.Text = Strings.T("AppThemeDesc");
+        TintLbl.Text = Strings.T("AccentTintLabel");
+        TintSubLbl.Text = Strings.T("AccentTintDesc");
 
         CyberWallCard.RefreshCaption("CyberWall");
         GrayCard.RefreshCaption(Strings.T("ThemeGray"));
         LightCard.RefreshCaption(Strings.T("ThemeLight"));
 
-        InstantChangeLbl.Text = Strings.T("ThemeAppliesInstantly");
+        foreach (var swatch in TintSwatchHost.Children.OfType<TintSwatchControl>())
+        {
+            swatch.RefreshLocalization();
+        }
+
         WelcomeGuideTitleLbl.Text = Strings.T("ShowWelcomeGuideTitle");
         WelcomeGuideDescLbl.Text = Strings.T("ShowWelcomeGuideDesc");
         WelcomeGuideBtn.Content = Strings.T("ShowWelcomeGuide");
@@ -736,6 +742,8 @@ public partial class SettingsView : UserControl
         bool tint = M("general.tint");
         bool welcome = M("general.welcomeGuide");
         bool generalAny = lang || theme || tint || welcome;
+        AppearanceCard.Visibility = Show(theme || tint);
+        AppearanceSep.Visibility = Show(theme && tint);
         GeneralCard.Visibility = Show(generalAny);
         GeneralSection.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);
@@ -1178,7 +1186,8 @@ public partial class SettingsView : UserControl
                 IsChecked = string.Equals(tint.Id, _s.AccentTint, StringComparison.OrdinalIgnoreCase),
                 Margin = new Thickness(0, 0, 10, 0),
             };
-            System.Windows.Automation.AutomationProperties.SetName(swatch, Strings.T(tint.Id));
+            swatch.SetResourceReference(FocusVisualStyleProperty, "SuiteFocusVisual");
+            swatch.RefreshLocalization();
             swatch.Checked += TintSwatch_Checked;
             TintSwatchHost.Children.Add(swatch);
         }

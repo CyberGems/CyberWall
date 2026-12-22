@@ -224,4 +224,23 @@ public static class ThemeManager
     }
 
     public static Palette Get(AppTheme t) => Palettes[t];
+
+    /// <summary>
+    /// A face's palette with the live accent tint applied. Theme previews read
+    /// this instead of <see cref="Get"/>, which still carries the palette's
+    /// signature accent, so a card shows how that theme looks with the tint the
+    /// user has chosen.
+    /// </summary>
+    public static Palette PreviewPalette(AppTheme theme, string? tintId = null)
+    {
+        var p = Palettes[theme];
+        var (accent, ink) = AccentTints.For(theme, tintId ?? AccentTint);
+        return p with
+        {
+            Accent = accent,
+            AccentGlow = "#33" + accent.TrimStart('#').ToUpperInvariant(),
+            AccentFg = ink,
+            SwitchActive = accent,
+        };
+    }
 }

@@ -9,6 +9,20 @@
              PreviewKeyDown="SettingsView_PreviewKeyDown">
 
     <UserControl.Resources>
+        <Style x:Key="SuiteFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="{DynamicResource AccentBrush}"
+                                BorderThickness="2"
+                                CornerRadius="9"
+                                Margin="1"
+                                SnapsToDevicePixels="True"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Secondary Button Style -->
         <Style x:Key="SecondaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
@@ -314,33 +328,33 @@
 
                         <Border x:Name="LangSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
 
-                        <!-- Theme Selection -->
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel x:Name="ThemeSection">
-                                <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,12"/>
+                        <!-- Theme and accent tint share one card; titles and helpers sit
+                             above each picker, with the swatch row centred under the cards. -->
+                        <Border x:Name="AppearanceCard" CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
+                            <StackPanel>
+                                <StackPanel x:Name="ThemeSection">
+                                    <TextBlock x:Name="ThemeLbl" Text="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="ThemeSubLbl" Text="{Binding [AppThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
 
-                                <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
-                                    <StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <controls:ThemeCard x:Name="CyberWallCard" ThemeMode="CyberWall" Caption="CyberWall" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
-                                            <controls:ThemeCard x:Name="GrayCard" ThemeMode="Gray" Caption="{Binding [ThemeGray], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
-                                            <controls:ThemeCard x:Name="LightCard" ThemeMode="Light" Caption="{Binding [ThemeLight], Source={x:Static i18n:Loc.Instance}}" CardWidth="140" Margin="8,0" Checked="ThemeCard_Checked"/>
-                                        </StackPanel>
-                                        <TextBlock x:Name="InstantChangeLbl" Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Text="{Binding [ThemeAppliesInstantly], Source={x:Static i18n:Loc.Instance}}"/>
+                                    <StackPanel x:Name="ThemeCardsHost" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0"
+                                                AutomationProperties.Name="{Binding [AppThemeLabel], Source={x:Static i18n:Loc.Instance}}">
+                                        <controls:ThemeCard x:Name="CyberWallCard" FocusVisualStyle="{DynamicResource SuiteFocusVisual}" ThemeMode="CyberWall" Caption="CyberWall" CardWidth="132" Margin="6,0" Checked="ThemeCard_Checked"/>
+                                        <controls:ThemeCard x:Name="GrayCard" FocusVisualStyle="{DynamicResource SuiteFocusVisual}" ThemeMode="Gray" Caption="{Binding [ThemeGray], Source={x:Static i18n:Loc.Instance}}" CardWidth="132" Margin="6,0" Checked="ThemeCard_Checked"/>
+                                        <controls:ThemeCard x:Name="LightCard" FocusVisualStyle="{DynamicResource SuiteFocusVisual}" ThemeMode="Light" Caption="{Binding [ThemeLight], Source={x:Static i18n:Loc.Instance}}" CardWidth="132" Margin="6,0" Checked="ThemeCard_Checked"/>
                                     </StackPanel>
-                                </Border>
-                            </StackPanel>
+                                </StackPanel>
 
-                            <!-- Accent tint: active across CyberWall, Gray, and Light themes. -->
-                            <StackPanel x:Name="TintSection">
-                                <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
-                                <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
-                                <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,14">
-                                    <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
-                                </Border>
+                                <Border x:Name="AppearanceSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
+
+                                <!-- Accent tint: active across CyberWall, Gray and Light themes. -->
+                                <StackPanel x:Name="TintSection">
+                                    <TextBlock x:Name="TintLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="TintSubLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                    <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0"
+                                                AutomationProperties.Name="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}"/>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
+                        </Border>
 
                         <Border x:Name="ThemeSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14"/>
 

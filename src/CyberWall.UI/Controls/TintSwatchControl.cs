@@ -1,7 +1,11 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using CyberWall.Common.I18n;
+using CyberWall.UI.Localization;
 using CyberWall.UI.Services;
 using RadioButton = System.Windows.Controls.RadioButton;
 using Brushes = System.Windows.Media.Brushes;
@@ -53,12 +57,36 @@ public sealed class TintSwatchControl : RadioButton
         // after another one is picked, so every swatch ends up looking selected.
         Checked += (_, _) => Refresh();
         Unchecked += (_, _) => Refresh();
-        Loaded += (_, _) => Refresh();
-        ThemeManager.TintChanged += Refresh;
-        Unloaded += (_, _) => ThemeManager.TintChanged -= Refresh;
+        Loaded += (_, _) =>
+        {
+            Loc.Instance.PropertyChanged += OnLocalizationChanged;
+            ThemeManager.TintChanged -= Refresh;
+            ThemeManager.TintChanged += Refresh;
+            RefreshLocalization();
+            Refresh();
+        };
+        Unloaded += (_, _) =>
+        {
+            Loc.Instance.PropertyChanged -= OnLocalizationChanged;
+            ThemeManager.TintChanged -= Refresh;
+        };
+        RefreshLocalization();
     }
 
     private string TintId => Tag as string ?? AccentTints.DefaultId;
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e) => RefreshLocalization();
+
+    /// <summary>
+    /// Swatches are colour-only, so the localized tint name has to be exposed
+    /// through both the shared tooltip and the accessible name.
+    /// </summary>
+    internal void RefreshLocalization()
+    {
+        var label = Strings.T(TintId);
+        ToolTip = label;
+        AutomationProperties.SetName(this, label);
+    }
 
     /// <summary>Repaints the swatch for the live theme and selection state.</summary>
     internal void Refresh()

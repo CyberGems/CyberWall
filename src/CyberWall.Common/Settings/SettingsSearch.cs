@@ -27,11 +27,11 @@ public static class SettingsSearch
         new("general.language", "SecGeneralAppearance",
             ["OnboardingLanguageLabel", "LanguageDesc"]),
         new("general.theme", "SecGeneralAppearance",
-            ["AppThemeLabel", "AppThemeDesc", "ThemeGray", "ThemeLight", "ThemeAppliesInstantly"],
+            ["AppThemeLabel", "AppThemeDesc", "ThemeGray", "ThemeLight"],
             Literals: ["CyberWall"]),
         new("general.tint", "SecGeneralAppearance",
             ["AccentTintLabel", "AccentTintDesc"],
-            OptionKeys: ["cyan", "coral", "blue", "violet", "green", "amber", "rose", "silver"]),
+            OptionKeys: ["cyan", "blue", "violet", "pink", "rose", "red", "coral", "amber", "green", "silver"]),
         new("general.welcomeGuide", "SecGeneralAppearance",
             ["ShowWelcomeGuideTitle", "ShowWelcomeGuideDesc", "ShowWelcomeGuide"]),
 
