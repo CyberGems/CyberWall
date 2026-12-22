@@ -321,6 +321,58 @@ public sealed class TrayService : IDisposable
         }
     }
 
+    /// <summary>
+    /// Screen rectangle of the tray icon in physical pixels. Returns false when the shell has
+    /// no answer (for example while the icon sits in the overflow flyout).
+    /// </summary>
+    public static bool TryGetIconScreenRect(out System.Drawing.Rectangle rect)
+    {
+        var result = System.Drawing.Rectangle.Empty;
+        try
+        {
+            var processId = Environment.ProcessId;
+            EnumWindows((hWnd, _) =>
+            {
+                GetWindowThreadProcessId(hWnd, out var windowProcessId);
+                if (windowProcessId != (uint)processId)
+                    return true;
+
+                if (!GetWindowClassName(hWnd).StartsWith(WinFormsWindowClassPrefix, StringComparison.Ordinal))
+                    return true;
+
+                for (uint id = 1; id <= MaxNotifyIconId; id++)
+                {
+                    var identifier = new NotifyIconIdentifier
+                    {
+                        Size = (uint)Marshal.SizeOf<NotifyIconIdentifier>(),
+                        Window = hWnd,
+                        Id = id,
+                        Item = Guid.Empty
+                    };
+
+                    if (Shell_NotifyIconGetRect(ref identifier, out WindowRect windowRect) >= 0)
+                    {
+                        var candidate = System.Drawing.Rectangle.FromLTRB(
+                            windowRect.Left, windowRect.Top, windowRect.Right, windowRect.Bottom);
+                        if (candidate.Width > 0 && candidate.Height > 0)
+                        {
+                            result = candidate;
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
+            }, IntPtr.Zero);
+        }
+        catch
+        {
+            result = System.Drawing.Rectangle.Empty;
+        }
+        rect = result;
+        return rect.Width > 0 && rect.Height > 0;
+    }
+
     private static string GetWindowClassName(IntPtr hWnd)
     {
         var buffer = new StringBuilder(256);
