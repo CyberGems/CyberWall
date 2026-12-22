@@ -503,6 +503,9 @@
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">
+                            <!-- The check path is drawn in the thumb's own 18x18
+                                 coordinate space, so it stays centred at every
+                                 size: only the viewbox scales, never the path. -->
                             <Grid x:Name="Thumb"
                                   Width="18"
                                   Height="18"
@@ -510,13 +513,15 @@
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center">
                                 <Ellipse x:Name="Dot" Fill="{DynamicResource SwitchThumbBrush}"/>
-                                <Path x:Name="Check"
-                                      Data="M5,9.5 L8,12.5 L13,6"
-                                      Stroke="{DynamicResource SwitchCheckBrush}"
-                                      StrokeThickness="2.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      Visibility="Collapsed"/>
+                                <Viewbox x:Name="CheckBoxView" Width="18" Height="18" Stretch="Uniform">
+                                    <Path x:Name="Check"
+                                          Data="M5,9.5 L8,12.5 L13,6"
+                                          Stroke="{DynamicResource SwitchCheckBrush}"
+                                          StrokeThickness="2.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Visibility="Collapsed"/>
+                                </Viewbox>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -537,26 +542,32 @@
                                 <Setter TargetName="Track" Property="Opacity" Value="0.45"/>
                             </Trigger>
 
-                            <!-- Geometry per size. -->
+                            <!-- Geometry per size. The CheckBox itself grows with
+                                 the track, or the template paints past the
+                                 control's measured size and the border clips. -->
                             <Trigger Property="ctrl:SwitchGeometry.Size" Value="Large">
+                                <Setter Property="Width" Value="52"/>
+                                <Setter Property="Height" Value="28"/>
                                 <Setter TargetName="Track" Property="Width" Value="52"/>
                                 <Setter TargetName="Track" Property="Height" Value="28"/>
                                 <Setter TargetName="Track" Property="CornerRadius" Value="14"/>
                                 <Setter TargetName="Thumb" Property="Width" Value="20"/>
                                 <Setter TargetName="Thumb" Property="Height" Value="20"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="4,0,4,0"/>
-                            </Trigger>
-                            <Trigger Property="ctrl:SwitchGeometry.Size" Value="Large">
-                                <Setter TargetName="Check" Property="StrokeThickness" Value="2.6"/>
+                                <Setter TargetName="CheckBoxView" Property="Width" Value="20"/>
+                                <Setter TargetName="CheckBoxView" Property="Height" Value="20"/>
                             </Trigger>
                             <Trigger Property="ctrl:SwitchGeometry.Size" Value="Mini">
+                                <Setter Property="Width" Value="32"/>
+                                <Setter Property="Height" Value="16"/>
                                 <Setter TargetName="Track" Property="Width" Value="32"/>
                                 <Setter TargetName="Track" Property="Height" Value="16"/>
                                 <Setter TargetName="Track" Property="CornerRadius" Value="8"/>
                                 <Setter TargetName="Thumb" Property="Width" Value="12"/>
                                 <Setter TargetName="Thumb" Property="Height" Value="12"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="2,0,2,0"/>
-                                <Setter TargetName="Check" Property="StrokeThickness" Value="1.8"/>
+                                <Setter TargetName="CheckBoxView" Property="Width" Value="12"/>
+                                <Setter TargetName="CheckBoxView" Property="Height" Value="12"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -586,6 +597,53 @@
             <Setter Property="ToolTipService.ShowDuration" Value="4000"/>
             <Setter Property="ToolTip" Value="{Binding [ToggleRuleTooltip], Source={x:Static i18n:Loc.Instance}}"/>
             <Setter Property="ctrl:SwitchGeometry.Size" Value="Mini"/>
+        </Style>
+
+        <!-- Suite check box (CyberManager pattern): the one style every
+             plain on/off check uses. A 16px box, radius 4, accent fill when
+             checked, accent border on hover and keyboard focus, and the dark
+             check stroke on the accent. Only the surface behind the box varies,
+             so the tray tip, the backup dialog and the onboarding options share
+             the geometry and the states. -->
+        <Style x:Key="SuiteCheckBox" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                                    Background="{DynamicResource InputBgBrush}"
+                                    BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                                    VerticalAlignment="Center" Margin="0,0,9,0" SnapsToDevicePixels="True">
+                                <Path x:Name="CheckMark"
+                                      Data="M 3,8 L 7,12 L 14,4"
+                                      Width="11" Height="11" Stretch="Uniform"
+                                      Stroke="{DynamicResource AccentFgBrush}" StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Unified Calm Modern ComboBoxItem Style -->

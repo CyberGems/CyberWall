@@ -13,6 +13,29 @@ public class PromptStackWindowTests
     private static readonly object StaLock = new();
     private static Dispatcher? _staDispatcher;
 
+    /// <summary>
+    /// Runs <paramref name="action"/> with App.xaml's Application.Resources
+    /// merged, the way the real app loads them. Scoped to the action (added
+    /// and removed around it) because the sheet's implicit Window style turns
+    /// layout rounding on, which moves measured heights by a fraction of a
+    /// pixel in tests that build a bare Application.
+    /// </summary>
+    internal static void RunInStaWithApplicationResources(Action action) =>
+        RunInSta(() =>
+        {
+            var app = Application.Current!;
+            var resources = LimitedProtectionSurfacesTests.LoadApplicationResources();
+            app.Resources.MergedDictionaries.Add(resources);
+            try
+            {
+                action();
+            }
+            finally
+            {
+                app.Resources.MergedDictionaries.Remove(resources);
+            }
+        });
+
     internal static void RunInSta(Action action)
     {
         var dispatcher = GetOrStartStaDispatcher();

@@ -15,7 +15,7 @@ public class OnboardingLayoutTests
     [Fact]
     public void FooterStaysPutAndLanguageNamesStayInOneRow()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previousLanguage = Strings.Current;
             var previousTheme = ThemeManager.CurrentTheme;
@@ -129,7 +129,7 @@ public class OnboardingWindowTests
     [Fact]
     public void LiveChoicesPersistAndFinishMarksCompletion()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previousLanguage = Strings.Current;
             var previousTheme = ThemeManager.CurrentTheme;
@@ -173,7 +173,7 @@ public class OnboardingWindowTests
     [Fact]
     public void SkipAndCloseButtonsAlsoCompleteOnboarding()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             foreach (var buttonName in new[] { "SkipBtn", "CloseBtn" })
             {
@@ -190,7 +190,7 @@ public class OnboardingWindowTests
     [Fact]
     public void SaveFailureKeepsDialogOpenAndRetrySucceeds()
     {
-        PromptStackWindowTests.RunInSta(() =>
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
         {
             var previousLanguage = Strings.Current;
             var root = Path.Combine(Path.GetTempPath(), "CyberWall-onboarding-" + Guid.NewGuid().ToString("N"));

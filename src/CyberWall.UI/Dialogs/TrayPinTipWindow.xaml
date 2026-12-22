@@ -60,54 +60,6 @@
             </Setter>
         </Style>
 
-        <!-- Checkbox styled after the suite pattern (CyberPaste/CyberSnap):
-             16px box with a 5px radius, accent fill when checked, hover and
-             keyboard focus accents, 12px secondary-text label. -->
-        <Style x:Key="TipCheckBox" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Grid x:Name="CheckRoot" Background="Transparent">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="CheckBoxBorder" Width="16" Height="16" CornerRadius="5"
-                                    Background="{DynamicResource CardBrush}"
-                                    BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
-                                    VerticalAlignment="Center">
-                                <Path x:Name="CheckMark" Data="M1,4 L4,7 L9,1" Width="10" Height="8" Stretch="Uniform"
-                                      Stroke="{DynamicResource AccentFgBrush}" StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
-                            </Border>
-                            <ContentPresenter x:Name="CheckLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckLabel" Property="TextElement.Foreground" Value="{DynamicResource TextBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="CheckRoot" Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
     <Border Margin="8" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
@@ -163,7 +115,7 @@
             <controls:TrayPinAnimationControl x:Name="PinAnim" Grid.Row="2" Margin="0,0,0,10"/>
 
             <!-- Optional do-not-show checkbox -->
-            <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Style="{StaticResource TipCheckBox}" Margin="0,0,0,10"
+            <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Margin="0,0,0,10"
                       IsChecked="True" HorizontalAlignment="Left"/>
 
             <!-- Actions -->
