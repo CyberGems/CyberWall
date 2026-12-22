@@ -17,9 +17,22 @@ namespace CyberWall.Tests;
 public class PaintedBrushTests
 {
     /// <summary>The named part of a template, after the template is applied.</summary>
-    private static T Part<T>(Control control, string name) where T : FrameworkElement =>
-        control.Template.FindName(name, control) as T
-        ?? throw new InvalidOperationException($"{control.Style?.TargetType.Name} has no part named {name}.");
+    private static T Part<T>(FrameworkElement control, string name) where T : FrameworkElement
+    {
+        if (control is Control c && c.Template.FindName(name, c) is T named) return named;
+        // Nested template parts (Dot, Check) live inside the Thumb grid, not
+        // on the CheckBox template itself, so walk the visual tree for them.
+        var stack = new Stack<DependencyObject>();
+        stack.Push(control);
+        while (stack.Count > 0)
+        {
+            var current = stack.Pop();
+            if (current is FrameworkElement fe && fe.Name == name && fe is T found) return found;
+            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(current); i++)
+                stack.Push(System.Windows.Media.VisualTreeHelper.GetChild(current, i));
+        }
+        throw new InvalidOperationException($"{control.GetType().Name} has no part named {name}.");
+    }
 
     private static (byte R, byte G, byte B) Parse(string hex) => (
         Convert.ToByte(hex.Substring(1, 2), 16),
@@ -78,7 +91,7 @@ public class PaintedBrushTests
     /// a surface that stops resolving it fails here instead of shipping a plain
     /// Windows check box.
     /// </summary>
-    private static (string Track, string Thumb) PaintedSwitch(string styleKey, bool isChecked) =>
+    private static (string Track, string Thumb, string CheckStroke) PaintedSwitch(string styleKey, bool isChecked) =>
         WithApplicationResources(() =>
         {
             var style = (Style?)Application.Current.Resources[styleKey]
@@ -95,7 +108,13 @@ public class PaintedBrushTests
             box.Arrange(new Rect(0, 0, 80, 40));
             box.ApplyTemplate();
 
-            return (Hex(Part<Border>(box, "Track").Background), Hex(Part<Ellipse>(box, "Thumb").Fill));
+            // The suite thumb is a white disc (the Dot) inside the Thumb grid,
+            // with a dark check stroke shown only when checked.
+            var thumb = Part<Grid>(box, "Thumb");
+            return (
+                Hex(Part<Border>(box, "Track").Background),
+                Hex(Part<Ellipse>(thumb, "Dot").Fill),
+                Hex(Part<System.Windows.Shapes.Path>(thumb, "Check").Stroke));
         });
 
     [Theory]
@@ -120,15 +139,24 @@ public class PaintedBrushTests
 
                     foreach (var isChecked in new[] { false, true })
                     {
-                        var (track, thumb) = PaintedSwitch(styleKey, isChecked);
+                        var (track, thumb, checkStroke) = PaintedSwitch(styleKey, isChecked);
+                        // The checked track is the live accent; the off track
+                        // is the face's SwitchTrack. The thumb is always white
+                        // and the check always the dark SwitchCheck ink, on both
+                        // states, so the stroke reads on the white disc.
                         var expectedTrack = isChecked ? accent : palette.SwitchTrack;
-                        var expectedThumb = isChecked ? accentInk : palette.SwitchThumb;
-
                         Assert.Equal(expectedTrack, track);
-                        Assert.Equal(expectedThumb, thumb);
+                        Assert.Equal(palette.SwitchThumb, thumb);
+                        Assert.Equal(palette.SwitchCheck, checkStroke);
 
-                        var ratio = Contrast(thumb, track);
-                        Assert.True(ratio >= 3.0, $"{styleKey}/{theme}/checked={isChecked}: {thumb} on {track} is {ratio:F2}:1");
+                        // Off: the white disc must separate from the track. On:
+                        // the disc sits on the accent, so the check is what
+                        // reads, against the white disc itself.
+                        var (fg, bg, what) = isChecked
+                            ? (checkStroke, thumb, "check on thumb")
+                            : (thumb, track, "thumb on track");
+                        var ratio = Contrast(fg, bg);
+                        Assert.True(ratio >= 3.0, $"{styleKey}/{theme}/checked={isChecked}: {what} is {ratio:F2}:1");
                     }
                 }
             }
@@ -140,9 +168,8 @@ public class PaintedBrushTests
     }
 
     /// <summary>
-    /// The settings page used TextBrush on its thumb while the shell used
-    /// SwitchThumbBrush. They are one template now, so the value the user sees
-    /// cannot depend on which screen the switch is on.
+    /// Every switch shares one template, so the value the user sees cannot
+    /// depend on which screen the switch is on.
     /// </summary>
     [Fact]
     public void EverySwitchStylePaintsTheSameThumb()

@@ -78,12 +78,11 @@ public class LightAccentTests
     }
 
     [Fact]
-    public void TheSwitchAndTheGlowFollowTheAccent()
+    public void TheGlowFollowsTheAccent()
     {
-        // The switch and the glow carried their own copies of the accent, so a
-        // palette change that only reached Accent would leave two blues behind.
+        // The glow carried its own copy of the accent, so a palette change
+        // that only reached Accent would leave a blue behind.
         var light = ThemeManager.Get(AppTheme.Light);
-        Assert.Equal(light.Accent, light.SwitchActive);
         Assert.Contains(light.Accent.TrimStart('#'), light.AccentGlow);
     }
 

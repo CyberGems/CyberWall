@@ -220,7 +220,6 @@ public class AccentTintTests
                 var (accent, ink) = AccentTints.For(theme, tint.Id);
                 Assert.Equal(accent, preview.Accent);
                 Assert.Equal(ink, preview.AccentFg);
-                Assert.Equal(accent, preview.SwitchActive);
                 Assert.Contains(accent.TrimStart('#'), preview.AccentGlow);
             }
         }
