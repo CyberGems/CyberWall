@@ -1916,6 +1916,7 @@ public partial class MainWindow : Window
                 MasterToggle.IsChecked = true;
                 MasterToggle.IsEnabled = false;
                 ModeBox.IsEnabled = false;
+                StopStatusDotAnimation();
                 _trafficWidget?.SetFirewallState(CurrentProtectionState, App.Settings.FirewallMode);
                 _tray?.UpdateState();
                 return;
@@ -1988,13 +1989,22 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// The status LED pulses only with real traffic and settled protection;
+    /// while protection is still activating the dot stays steady.
+    /// </summary>
+    internal static bool ShouldPulseStatusDot(
+        bool visible, bool minimized, bool renderPaused, bool enabling, bool masterOn, double downloadBps, double uploadBps) =>
+        visible && !minimized && !renderPaused && !enabling && masterOn
+        && (downloadBps > 500 || uploadBps > 500);
+
     private bool _isStatusDotPulsing;
     private void UpdateStatusDotAnimation(NetworkSpeedSnapshot snapshot)
     {
         if (ProtectionStatusPanel.StatusDot == null) return;
-        var canAnimate = IsVisible && WindowState != WindowState.Minimized && !RenderStabilityManager.Instance.IsRenderPaused;
-        var on = _svc.IsMasterOn;
-        var hasActiveTraffic = canAnimate && on && (snapshot.DownloadBps > 500 || snapshot.UploadBps > 500);
+        var hasActiveTraffic = ShouldPulseStatusDot(
+            IsVisible, WindowState == WindowState.Minimized, RenderStabilityManager.Instance.IsRenderPaused,
+            _isEnabling, _svc.IsMasterOn, snapshot.DownloadBps, snapshot.UploadBps);
 
         if (hasActiveTraffic && !_isStatusDotPulsing)
         {
