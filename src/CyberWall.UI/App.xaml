@@ -1,8 +1,8 @@
 <Application x:Class="CyberWall.UI.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
              xmlns:i18n="clr-namespace:CyberWall.UI.Localization"
+             xmlns:ctrl="clr-namespace:CyberWall.UI.Controls"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <SolidColorBrush x:Key="BgBrush" Color="#0B0E14"/>
@@ -484,8 +484,10 @@
         <!-- Suite pill toggle (CyberSnap pattern): the one style every on/off
              switch uses. The thumb is always white, so the check stroke keeps a
              fixed dark color in every theme; the track and focus border come
-             from theme tokens. The four sizes differ only in geometry, which
-             travels through SwitchGeometry.Size. -->
+             from theme tokens. The sizes stay as before: Large (hero card),
+             Compact (Settings and tray menu) and Mini (rule rows); the geometry
+             travels through ctrl:SwitchGeometry.Size and the check scales in its
+             viewbox, never deforming the path. -->
         <Style x:Key="SuiteToggleSwitch" TargetType="CheckBox">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="24"/>
@@ -503,9 +505,6 @@
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">
-                            <!-- The check path is drawn in the thumb's own 18x18
-                                 coordinate space, so it stays centred at every
-                                 size: only the viewbox scales, never the path. -->
                             <Grid x:Name="Thumb"
                                   Width="18"
                                   Height="18"
@@ -514,13 +513,20 @@
                                   VerticalAlignment="Center">
                                 <Ellipse x:Name="Dot" Fill="{DynamicResource SwitchThumbBrush}"/>
                                 <Viewbox x:Name="CheckBoxView" Width="18" Height="18" Stretch="Uniform">
-                                    <Path x:Name="Check"
-                                          Data="M5,9.5 L8,12.5 L13,6"
-                                          Stroke="{DynamicResource SwitchCheckBrush}"
-                                          StrokeThickness="2.2"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          Visibility="Collapsed"/>
+                                    <!-- Fixed 18x18 layout: the viewbox scales this layout
+                                         to the thumb, so the check keeps the CyberSnap
+                                         coordinates and stroke ratio at every size.
+                                         Measuring the path directly scales it to fill
+                                         the box and pushes it off the thumb. -->
+                                    <Grid Width="18" Height="18">
+                                        <Path x:Name="Check"
+                                              Data="M5,9.5 L8,12.5 L13,6"
+                                              Stroke="{DynamicResource SwitchCheckBrush}"
+                                              StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Visibility="Collapsed"/>
+                                    </Grid>
                                 </Viewbox>
                             </Grid>
                         </Border>
@@ -531,12 +537,8 @@
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
                             </Trigger>
-                            <!-- A switch carries no visible label of its own, so the
-                                 ring is the only thing telling a keyboard user where
-                                 the focus is. Accent, not the light border grey: the
-                                 focus was near-invisible on the default border. -->
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Track" Property="Opacity" Value="0.45"/>
