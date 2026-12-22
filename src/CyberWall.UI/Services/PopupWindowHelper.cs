@@ -62,6 +62,23 @@ public static class PopupWindowHelper
             .ToArray();
     }
 
+    /// <summary>
+    /// Index into <see cref="GetSortedScreens"/> of the screen containing a physical-pixel
+    /// point, or 0 when the screen cannot be resolved.
+    /// </summary>
+    public static int GetMonitorIndexForPoint(System.Drawing.Point devicePoint)
+    {
+        var target = Screen.FromPoint(devicePoint);
+        if (target == null) return 0;
+        var screens = GetSortedScreens();
+        for (var i = 0; i < screens.Length; i++)
+        {
+            if (string.Equals(screens[i].DeviceName, target.DeviceName, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return 0;
+    }
+
     public static void ApplyNoActivateChrome(Window window)
     {
         try

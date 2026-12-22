@@ -856,9 +856,11 @@ public partial class MainWindow : Window
 
     internal void ShowTrayPinTip(bool automatic)
     {
+        System.Drawing.Rectangle? trayIconRect =
+            TrayService.TryGetIconScreenRect(out var iconRect) ? iconRect : null;
         if (_trayPinTipWindow != null && _trayPinTipWindow.IsVisible)
         {
-            _trayPinTipWindow.Present(activate: !automatic);
+            _trayPinTipWindow.Present(activate: !automatic, trayIconRect);
             return;
         }
 
@@ -870,7 +872,7 @@ public partial class MainWindow : Window
                 _trayPinTipWindow = null;
         };
         _trayPinTipWindow = tip;
-        tip.Present(activate: !automatic);
+        tip.Present(activate: !automatic, trayIconRect);
     }
 
     private bool _isBrandingPressed;

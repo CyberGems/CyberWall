@@ -15,6 +15,7 @@ public partial class TrayPinTipWindow : Window
 {
     private readonly bool _automatic;
     private bool _persisted;
+    private int _monitorIndex;
 
     public TrayPinTipWindow(bool automatic)
     {
@@ -46,8 +47,9 @@ public partial class TrayPinTipWindow : Window
         AutomationProperties.SetName(DismissButton, Strings.T("TrayPinClose"));
     }
 
-    internal void Present(bool activate)
+    internal void Present(bool activate, System.Drawing.Rectangle? trayIconRect = null)
     {
+        _monitorIndex = ResolveMonitorIndex(trayIconRect);
         if (!IsVisible)
         {
             Opacity = 0;
@@ -63,10 +65,32 @@ public partial class TrayPinTipWindow : Window
         }
     }
 
+    /// <summary>
+    /// Monitor that owns the tray icon, falling back to the cursor's monitor and then to the
+    /// primary monitor.
+    /// </summary>
+    private static int ResolveMonitorIndex(System.Drawing.Rectangle? trayIconRect)
+    {
+        if (trayIconRect is { Width: > 0, Height: > 0 } anchor)
+        {
+            return PopupWindowHelper.GetMonitorIndexForPoint(new System.Drawing.Point(
+                anchor.Left + anchor.Width / 2,
+                anchor.Top + anchor.Height / 2));
+        }
+        try
+        {
+            return PopupWindowHelper.GetMonitorIndexForPoint(System.Windows.Forms.Cursor.Position);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     private void PositionAtTrayCorner()
     {
         if (!IsVisible) return;
-        PopupWindowHelper.PositionWindow(this, PopupPosition.BottomRight, monitorIndex: 0, explicitStackIndex: 0);
+        PopupWindowHelper.PositionWindow(this, PopupPosition.BottomRight, monitorIndex: _monitorIndex, explicitStackIndex: 0);
     }
 
     private void PersistChoiceIfRequested()
