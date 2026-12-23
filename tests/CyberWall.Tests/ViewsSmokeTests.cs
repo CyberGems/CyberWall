@@ -309,6 +309,53 @@ public class ViewsSmokeTests
     }
 
     [Fact]
+    public void UpdateNotice_IdentifiesCyberWallAndBoundsLongReleaseNotes()
+    {
+        PromptStackWindowTests.RunInSta(() =>
+        {
+            var previousLanguage = Strings.Current;
+            var notice = new UpdateNoticeWindow();
+            try
+            {
+                var notes = string.Join("\n",
+                    Enumerable.Range(1, 40).Select(i => $"- Release note {i} with enough text to wrap onto a second line in the card"));
+                var release = new UpdateCheckResult(new Version(1, 0), new Version(2, 0), "v2.0",
+                    "https://github.com/CyberGems/CyberWall/releases/tag/v2.0",
+                    "https://github.com/CyberGems/CyberWall/releases/download/v2.0/CyberWall-Setup-v2.0.exe",
+                    "CyberWall-Setup-v2.0.exe", new string('a', 64), null, true, null,
+                    $"### Highlights\n{notes}");
+
+                foreach (var language in Languages.All)
+                {
+                    Strings.Current = language;
+                    notice.Render(release, UpdatePhase.Available, default, false, false, null);
+                    Assert.Equal($"CyberWall · {Strings.T("UpdateAvailableTitle")}", notice.Title);
+                }
+
+                Strings.Current = Languages.English;
+                notice.Render(release, UpdatePhase.Available, default, false, false, null);
+                Assert.Equal("CyberWall", AutomationProperties.GetName(notice.BrandWordmark));
+                Assert.Equal(Strings.T("UpdateHighlights"), AutomationProperties.GetName(notice.NotesScroll));
+                Assert.Equal(40, notice.NotesList.Items.Count);
+
+                var root = Assert.IsType<Border>(notice.Content);
+                root.Measure(new Size(480, 2000));
+                root.Arrange(new Rect(0, 0, 480, root.DesiredSize.Height));
+                root.UpdateLayout();
+                Assert.True(notice.NotesScroll.ActualHeight <= 360.5,
+                    $"Release notes grew to {notice.NotesScroll.ActualHeight} instead of scrolling inside their box.");
+                Assert.True(root.DesiredSize.Height <= 620,
+                    $"The notice stretched to {root.DesiredSize.Height} with long release notes.");
+            }
+            finally
+            {
+                notice.Close();
+                Strings.Current = previousLanguage;
+            }
+        });
+    }
+
+    [Fact]
     public void TrafficMonitorView_AdapterModeBadge_ReflectsSettingAndLanguage()
     {
         RunOnSta(() =>

@@ -50,6 +50,9 @@ public partial class UpdateNoticeWindow : Window
             var (scaleX, scaleY) = PopupWindowHelper.GetMonitorScale(screen);
             Width = Math.Min(480, Math.Max(1, screen.WorkingArea.Width / scaleX - 16));
             MaxHeight = Math.Max(1, screen.WorkingArea.Height / scaleY - 16);
+            // Keep the card compact on short screens: the release notes scroll inside
+            // their own box instead of stretching the window over the whole desktop.
+            NotesScroll.MaxHeight = Math.Max(72, Math.Min(360, MaxHeight - 230));
         }
 
         if (!IsVisible)
@@ -117,12 +120,17 @@ public partial class UpdateNoticeWindow : Window
         if (_release is not { } release) return;
         bool available = _phase == UpdatePhase.Available;
         bool downloading = _phase == UpdatePhase.Downloading;
-        Title = StageTitle.Text = Strings.T(_phase switch
+        var stageTitle = Strings.T(_phase switch
         {
             UpdatePhase.Downloading => _cancelling ? "UpdateCancelling" : "UpdateDownloadingTitle",
             UpdatePhase.Ready => "UpdateReady",
             _ => "UpdateAvailableTitle"
         });
+        StageTitle.Text = stageTitle;
+        // This is a standalone topmost window with no titlebar, so the window title
+        // and the header wordmark are what identify it as CyberWall in the task
+        // switcher and to screen readers.
+        Title = $"CyberWall · {stageTitle}";
         var installed = UpdateService.GetCurrentVersionLabel();
         InstalledVersionText.Text = installed;
         var installedLabel = Strings.T("InstalledVersion", installed);
@@ -136,6 +144,7 @@ public partial class UpdateNoticeWindow : Window
             ? $"· {published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}" : "";
 
         NotesTitle.Text = Strings.T("UpdateHighlights");
+        AutomationProperties.SetName(NotesScroll, NotesTitle.Text);
         var notes = ReleaseNotes.Highlights(release.ReleaseNotes, Strings.Current);
         NotesList.ItemsSource = notes;
         NotesUnavailable.Text = Strings.T("UpdateNotesUnavailable");
