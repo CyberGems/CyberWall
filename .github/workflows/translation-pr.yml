@@ -7,9 +7,10 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: write
 
 jobs:
   translation-guidance:
-    uses: CyberGems/.github/.github/workflows/translation-pr-comment.yml@b6f78a62968657b359a1d7a6552b19ee91c735ea
+    uses: CyberGems/.github/.github/workflows/translation-pr-comment.yml@f5c163a690018d20db074b77b9e13bb4f4e8d236
     with:
       check-command: 'powershell -File scripts/check-i18n.ps1'
