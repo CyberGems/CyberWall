@@ -1,6 +1,7 @@
 <Window x:Class="CyberWall.UI.Dialogs.UpdateNoticeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CyberWall.UI.Controls"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="480"
@@ -52,7 +53,7 @@
                     </Grid.ColumnDefinitions>
                     <Border Width="38" Height="38" Margin="0,0,10,0" CornerRadius="8" VerticalAlignment="Top"
                             Background="{DynamicResource AccentGlowBrush}">
-                        <Image Source="/CyberWall;component/Assets/CyberWall.png" Width="26" Height="26"/>
+                        <controls:BrandIcon Width="26" Height="26"/>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"

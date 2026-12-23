@@ -491,7 +491,7 @@ public partial class MainWindow : Window
         // Re-read every string bound in XAML before the code-set texts run.
         Loc.Instance.Refresh();
         Title = "CyberWall";
-        TitleText.Text = "CyberWall";
+        // TitleText keeps its two-tone inline Runs defined in XAML.
         WfpBadgeText.Text = Strings.T("WfpEngineBadge");
         SubtitleText.Text = Strings.T("AppSubtitle");
         if (BrandingPanel != null)
@@ -3484,7 +3484,7 @@ public partial class MainWindow : Window
                 {
                     elem.SetValue(ToolTipIsOpenKey, false);
                 }
-                cur = System.Windows.Media.VisualTreeHelper.GetParent(cur);
+                cur = VisualTreeWalk.GetParent(cur);
             }
         }
         catch { }
@@ -3495,7 +3495,7 @@ public partial class MainWindow : Window
         while (current != null)
         {
             if (current is T target) return target;
-            current = System.Windows.Media.VisualTreeHelper.GetParent(current);
+            current = VisualTreeWalk.GetParent(current);
         }
         return null;
     }

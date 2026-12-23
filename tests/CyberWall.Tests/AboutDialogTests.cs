@@ -40,7 +40,8 @@ public class AboutDialogTests
                             dialog.Show();
                             var view = dialog.AboutContent;
                             var root = Assert.IsType<Border>(dialog.Content);
-                            Assert.True(Assert.IsAssignableFrom<BitmapSource>(view.AppLogo.Source).PixelWidth > 0);
+                            Assert.IsType<CyberWall.UI.Controls.BrandIcon>(view.AppLogo);
+                            Assert.True(view.AppLogo.ActualWidth > 0);
                             Assert.Equal(Strings.T("AboutTitle"), dialog.Title);
                             Assert.Equal(Strings.T("Close"), AutomationProperties.GetName(view.CloseButton));
                             Assert.Equal(Strings.T("VersionLabel", UpdateService.GetCurrentVersionLabel()), view.AboutVersionText.Text);

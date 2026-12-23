@@ -1117,8 +1117,9 @@
                 <Border x:Name="FooterCard" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
-                            <Image Source="pack://application:,,,/Assets/CyberWall.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="FooterVerText" Text="CyberWall" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                            <controls:BrandIcon Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="FooterBrandText" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,5,0"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Wall" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
+                            <TextBlock x:Name="FooterVerText" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="© 2026 CyberGems" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Opacity="0.75" HorizontalAlignment="Center"/>
                     </StackPanel>

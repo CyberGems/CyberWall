@@ -210,6 +210,7 @@ public static class ThemeManager
         Set("AccentFgBrush", accentInk);
         var (brandAccent, _) = AccentTints.For(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
+        FillBrandResources(res, theme, AccentTint);
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
@@ -221,6 +222,9 @@ public static class ThemeManager
         // the tint id may be the same while the face paints a different value.
         if (tintChanged || themeChanged) TintChanged?.Invoke();
     }
+
+    internal static void FillBrandResources(System.Windows.ResourceDictionary res, AppTheme theme, string? accentTint) =>
+        BrandPalettes.ApplyTo(res, theme, accentTint, Palettes[theme].Text);
 
     public static Palette Get(AppTheme t) => Palettes[t];
 

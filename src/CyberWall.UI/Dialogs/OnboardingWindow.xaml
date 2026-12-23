@@ -181,8 +181,8 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image x:Name="BrandIcon" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,8,0"/>
-                        <TextBlock Text="CyberWall" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <controls:BrandIcon x:Name="BrandIcon" Width="20" Height="20" Margin="0,0,8,0"/>
+                        <TextBlock FontSize="13.5" VerticalAlignment="Center"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Wall" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -221,7 +221,7 @@
                 <StackPanel x:Name="Step0Panel">
                     <Border Width="48" Height="48" CornerRadius="13" HorizontalAlignment="Center"
                             Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,0,10">
-                        <Image x:Name="HeroIcon" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <controls:BrandIcon x:Name="HeroIcon" Width="28" Height="28"/>
                     </Border>
                     <TextBlock x:Name="Step1TitleText" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextBrush}"
                            Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{DynamicResource SuiteFocusVisual}" AutomationProperties.LiveSetting="Polite"/>

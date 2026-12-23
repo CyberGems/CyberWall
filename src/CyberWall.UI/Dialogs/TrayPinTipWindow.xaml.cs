@@ -24,7 +24,6 @@ public partial class TrayPinTipWindow : Window
 
         var shield = AppIconHelper.CreateShieldImageSource(32);
         Icon = shield;
-        HeaderIcon.Source = shield;
         PinAnim.AppIconSource = AppIconHelper.CreateShieldImageSource(24);
 
         RefreshLocalization();

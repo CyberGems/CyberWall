@@ -623,7 +623,7 @@ public partial class SettingsView : UserControl
         BackupNowBtn.Content = Strings.T("BackupNowBtn");
         BackupRestoreBtn.Content = Strings.T("BackupRestoreBtn");
 
-        FooterVerText.Text = $"CyberWall {UpdateService.GetCurrentVersionLabel()}";
+        FooterVerText.Text = UpdateService.GetCurrentVersionLabel();
 
         UpdateSoundUiState();
         UpdateStartupTogglesState();

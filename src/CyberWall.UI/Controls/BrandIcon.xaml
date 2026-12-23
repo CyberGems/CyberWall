@@ -1,0 +1,23 @@
+<UserControl x:Class="CyberWall.UI.Controls.BrandIcon"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False"
+             Focusable="False"
+             UseLayoutRounding="False"
+             SnapsToDevicePixels="False">
+    <Viewbox Stretch="Uniform" ClipToBounds="False">
+        <Canvas Width="466" Height="466">
+            <Canvas Canvas.Left="8" Canvas.Top="8" Width="450" Height="450">
+                <Path Fill="{DynamicResource BrandIconBaseBrush}"
+                      Data="F0 M336,46 c36,5 43,4 78,4 l0,177 c0,28 -10,63 -19,84 -9,21 -21,38 -34,55 l-32,32 c-22,17 -40,27 -66,38 -7,3 -31,11 -39,11 -18,0 -58,-19 -75,-28 -32,-18 -58,-46 -78,-76 -20,-29 -37,-79 -37,-116 l0,-177 32,0 c37,0 91,-12 125,-30 44,-22 27,-19 50,-8 30,16 60,28 95,34 z"/>
+                <Path Fill="{DynamicResource BrandIconTabBrush}"
+                      Stroke="{DynamicResource BrandIconTabBrush}"
+                      StrokeThickness="7"
+                      StrokeMiterLimit="22.9256"
+                      Data="F0 M57,216 l0,-131 c0,-14 12,-9 30,-11 25,-4 30,-3 59,-11 19,-5 42,-14 59,-23 28,-13 13,-9 56,9 13,5 28,10 42,14 41,11 40,7 71,11 9,2 17,-1 17,11 l0,131 c0,40 -13,78 -31,109 -17,28 -41,53 -70,70 -9,6 -19,11 -31,16 -6,2 -29,11 -35,11 -3,0 -15,-4 -18,-5 -43,-15 -74,-35 -103,-71 -28,-34 -46,-84 -46,-130 z M66,50 l-32,0 0,177 c0,36 17,86 37,116 20,30 46,58 78,75 17,9 57,29 75,29 8,0 32,-9 39,-12 26,-10 44,-21 66,-38 l32,-31 c13,-18 25,-35 34,-56 9,-20 19,-55 19,-83 l0,-177 c-35,0 -42,1 -78,-4 -35,-6 -65,-18 -95,-34 -23,-11 -6,-14 -50,8 -34,18 -88,30 -125,30 z"/>
+                <Path Fill="{DynamicResource BrandIconBrightBrush}"
+                      Data="F0 M295,181 c-13,1 -36,30 -37,42 l-2,0 c0,-5 -1,-12 -1,-16 -1,-6 -1,-13 -1,-19 1,-12 -1,-23 -4,-33 -2,-9 -7,-19 -11,-26 -4,-6 -13,-16 -20,-18 1,13 5,34 -2,49 -6,11 -30,21 -30,62 -3,-2 -8,-11 -10,-15 -3,-5 -6,-12 -6,-20 -4,6 -12,36 -14,42 -5,32 -5,62 23,83 32,24 100,13 112,-32 7,-25 -12,-70 3,-99 z"/>
+            </Canvas>
+        </Canvas>
+    </Viewbox>
+</UserControl>
