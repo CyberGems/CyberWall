@@ -89,10 +89,11 @@ public class ProtectionStatusTests
                     previousLayout.Children.Add(new TextBlock { Text = status.Summary, FontSize = 10.5, Margin = new Thickness(0, 2, 0, 0) });
                     previousLayout.Measure(new Size(220, double.PositiveInfinity));
                     Assert.Equal(previousLayout.DesiredSize.Height, view.ActualHeight, precision: 1);
-                    Assert.Equal(Visibility.Visible, view.WarningIcon.Visibility);
+                    // The LED is the details trigger: no separate glyph button is left.
                     Assert.Equal(Visibility.Visible, view.DetailsButton.Visibility);
-                    Assert.Equal(20, view.DetailsButton.ActualWidth);
-                    Assert.True(view.WarningIcon.ActualHeight <= view.DetailsButton.ActualHeight - 2);
+                    Assert.Same(view.StatusDot, view.DetailsButton.Content);
+                    Assert.Equal(8, view.StatusDot.ActualWidth);
+                    Assert.Equal(16, view.DetailsButton.ActualWidth);
                     var buttonOrigin = view.DetailsButton.TranslatePoint(new Point(0, 0), view);
                     Assert.InRange(buttonOrigin.X + view.DetailsButton.ActualWidth, 0, view.ActualWidth);
                     Assert.Equal(BrushFor("BadgeWarnFgBrush"), view.StatusDot.Fill);
