@@ -16,8 +16,7 @@ public static class TrayIconStroke
             "IconStroke",
             typeof(System.Windows.Media.Brush),
             typeof(TrayIconStroke),
-            new PropertyMetadata(
-                new DynamicResourceExtension("SubTextBrush")));
+            new PropertyMetadata(null));
 
     public static void SetIconStroke(DependencyObject element, System.Windows.Media.Brush value) =>
         element.SetValue(IconStrokeProperty, value);
