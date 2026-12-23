@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:CyberWall.UI.Controls"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="390"
+        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="430"
         Foreground="{DynamicResource TextBrush}"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
@@ -62,12 +62,18 @@
 
     </Window.Resources>
 
-    <Border Margin="8" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
-            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="16" ShadowDepth="4"/>
-        </Border.Effect>
-        <Grid Margin="14,13,14,14">
+    <!-- The window carries a 20 DIP transparent buffer around the 390 DIP card so the
+         drop shadow renders inside the window bounds instead of being clipped. -->
+    <Grid>
+        <Border Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
+                IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="16" ShadowDepth="4"/>
+            </Border.Effect>
+        </Border>
+        <Border x:Name="CardBorder" Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
+                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
+            <Grid Margin="14,13,14,14">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -122,6 +128,7 @@
                 <Button x:Name="GotItButton" Margin="0,0,8,0" Style="{StaticResource TipButton}" Click="GotIt_Click"/>
                 <Button x:Name="OpenSettingsButton" Style="{StaticResource TipPrimaryButton}" Click="OpenSettings_Click"/>
             </StackPanel>
-        </Grid>
-    </Border>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>
