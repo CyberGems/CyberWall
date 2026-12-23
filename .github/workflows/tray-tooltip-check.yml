@@ -7,4 +7,4 @@ on:
 
 jobs:
   tray-tooltip:
-    uses: CyberGems/.github/.github/workflows/tray-tooltip-check.yml@main
+    uses: CyberGems/.github/.github/workflows/tray-tooltip-check.yml@b6f78a62968657b359a1d7a6552b19ee91c735ea

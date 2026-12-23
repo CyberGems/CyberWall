@@ -16,4 +16,4 @@ on:
 
 jobs:
   license-check:
-    uses: CyberGems/.github/.github/workflows/license-check.yml@main
+    uses: CyberGems/.github/.github/workflows/license-check.yml@b6f78a62968657b359a1d7a6552b19ee91c735ea
