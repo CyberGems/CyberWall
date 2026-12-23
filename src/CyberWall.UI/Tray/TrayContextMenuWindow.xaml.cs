@@ -606,7 +606,12 @@ public partial class TrayContextMenuWindow : Window
         _updatingUi = true;
         bool active = _mainWindow.IsTrafficWidgetVisible;
         WidgetSwitch.IsChecked = active;
-        WidgetIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, active ? "AccentBrush" : "SubTextBrush");
+        // The widget row also tints on hover through IconStroke, so only
+        // state-bound changes write here; hover leaves the binding alone.
+        if (!WidgetSwitch.IsMouseOver)
+        {
+            WidgetIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, active ? "AccentBrush" : "SubTextBrush");
+        }
         _updatingUi = false;
     }
 

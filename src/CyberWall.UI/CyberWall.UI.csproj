@@ -33,6 +33,8 @@
     <Resource Include="Assets\CyberWall.ico" />
     <Resource Include="Assets\CyberWall.png" />
     <Resource Include="Assets\Suite\*.png" />
+    <Resource Include="Assets\cybergems-logo.svg" />
+    <Resource Include="Assets\cybergems-logo.png" />
   </ItemGroup>
 
 </Project>
