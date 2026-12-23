@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:CyberWall.UI.Controls"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="480"
+        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="520"
         Title="CyberWall" Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
         <Style x:Key="NoticeButton" TargetType="Button">
@@ -41,8 +41,16 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </Window.Resources>
-    <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
-            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
+    <Grid>
+        <!-- The card keeps a 20 DIP transparent buffer inside the window bounds so the
+             DropShadowEffect blur and offset are never clipped at the window edge. -->
+        <Border Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="16" ShadowDepth="4"/>
+            </Border.Effect>
+        </Border>
+        <Border x:Name="CardBorder" Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
+                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="16">
                 <Grid Margin="0,0,0,12">
@@ -130,5 +138,6 @@
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>
-    </Border>
+        </Border>
+    </Grid>
 </Window>
