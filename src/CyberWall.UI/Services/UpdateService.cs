@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using CyberWall.Common.I18n;
 
 namespace CyberWall.UI.Services;
@@ -134,7 +133,7 @@ public static class UpdateService
                     bestPriority = priority;
                     downloadUrl = candidate;
                     assetName = name;
-                    sha256 = ReadAssetDigest(asset) ?? ExtractHashFromBody(notes, name!);
+                    sha256 = ReadAssetDigest(asset);
                 }
             }
 
@@ -192,22 +191,6 @@ public static class UpdateService
             if (IsSha256(value)) return value;
         }
         return null;
-    }
-
-    private static string? ExtractHashFromBody(string? body, string assetName)
-    {
-        if (string.IsNullOrWhiteSpace(body)) return null;
-        var match = Regex.Match(body,
-            $@"{Regex.Escape(assetName)}[^\r\n]*?\b([0-9a-f]{{64}})\b", RegexOptions.IgnoreCase);
-        if (match.Success) return match.Groups[1].Value;
-
-        // The suite release template publishes separate installer and portable hashes.
-        var label = assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-            ? @"(?:\*\*Installer\*\*|Setup Installer)"
-            : @"\*\*Portable\*\*";
-        match = Regex.Match(body, $@"^{label}[^\r\n]*?\b([0-9a-f]{{64}})\b",
-            RegexOptions.IgnoreCase | RegexOptions.Multiline);
-        return match.Success ? match.Groups[1].Value : null;
     }
 
     public static async Task<bool> VerifyDownloadAsync(string path, string? expectedSha256,
