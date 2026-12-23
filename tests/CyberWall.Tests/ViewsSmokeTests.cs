@@ -417,6 +417,56 @@ public class ViewsSmokeTests
     }
 
     [Fact]
+    public void TrayPinTip_ShadowRendersInsideItsWindowBufferWithoutClipping()
+    {
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
+        {
+            var tip = new TrayPinTipWindow(automatic: true);
+            try
+            {
+                var root = Assert.IsType<Grid>(tip.Content);
+                const int width = 430;
+                root.Measure(new Size(width, 2000));
+                root.Arrange(new Rect(0, 0, width, root.DesiredSize.Height));
+                root.UpdateLayout();
+
+                var height = (int)Math.Ceiling(root.DesiredSize.Height);
+                var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                var pixels = new byte[width * height * 4];
+                bitmap.CopyPixels(pixels, width * 4, 0);
+                int Alpha(int x, int y) => pixels[(y * width + x) * 4 + 3];
+
+                for (var x = 0; x < width; x++)
+                {
+                    Assert.True(Alpha(x, 0) == 0, $"Shadow clipped at the top edge (x={x}).");
+                    Assert.True(Alpha(x, height - 1) == 0, $"Shadow clipped at the bottom edge (x={x}).");
+                }
+                for (var y = 0; y < height; y++)
+                {
+                    Assert.True(Alpha(0, y) == 0, $"Shadow clipped at the left edge (y={y}).");
+                    Assert.True(Alpha(width - 1, y) == 0, $"Shadow clipped at the right edge (y={y}).");
+                }
+
+                var shadowVisible = false;
+                for (var y = 0; y < height && !shadowVisible; y++)
+                {
+                    for (var x = 0; x < width; x++)
+                    {
+                        var inCard = x >= 20 && x < width - 20 && y >= 20 && y < height - 20;
+                        if (!inCard && Alpha(x, y) > 0) { shadowVisible = true; break; }
+                    }
+                }
+                Assert.True(shadowVisible, "The tray pin tip shadow did not render.");
+            }
+            finally
+            {
+                tip.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void TrafficMonitorView_AdapterModeBadge_ReflectsSettingAndLanguage()
     {
         RunOnSta(() =>
