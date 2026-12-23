@@ -2,6 +2,34 @@
 
 All notable changes to CyberWall are documented here.
 
+## [2.8.0] - 2026-12-23
+
+### 🇺🇸 English
+
+- Add a pinned search field to Settings that filters all six sections as you type, matching labels, descriptions, section titles, theme and tint names and option labels while ignoring case and accents. `Ctrl+F` focuses it, and `Escape` clears the query before leaving Settings.
+- Replace the per-surface switches with one pill toggle style in four sizes for Settings, the tray and the rules, with the check centred at every size, and unify the plain check boxes into one shared style.
+- Dim the owner window behind every dialog, pulse the dialog when you click the dimmed window, and show Enter and Esc keycap hints on dialog buttons, including the first-run guide and the About update check.
+- Add a keyboard shortcuts sheet with search, opened with `Ctrl+/` or from the widget menu. The shortcut recorder now keeps every key while it records and refuses chords the window resolves first, and copy executable name moves to `Alt+C`.
+- Add a Mini view to the floating traffic widget with a large speed readout and blinking activity LEDs. Each view has its own width and an animated switch, the More menu groups the views under a Widget view submenu, and a double-click cycles them. The rules Action column shows a check or ban icon with a tooltip instead of a word.
+- Combine the theme cards and accent tint swatches into one picker, replace the near-duplicate teal tint with a distinct coral, and make prompt cards, tab icons, search highlights and other controls repaint live when the theme or tint changes.
+- Refresh the first-run welcome guide to the suite standard, with a dimmed veil over the window and the same button and checkbox styling as the other CyberGems apps.
+- Give every Settings section a short description, consolidate the Settings text scale, add icons to the remaining main rows, and move the protection LED beside the title, where it opens the protection details and zooms slightly on hover.
+- Adopt the suite adaptive branding tokens and a vector brand icon across the app, and anchor the tray pin tip to the tray display.
+- Document the widget views, themes, accent tints, welcome guide and settings search in both READMEs, and correct outdated claims in the tables and signing notes.
+
+### 🇪🇸 Español
+
+- Añade a Configuración un campo de búsqueda fijo que filtra las seis secciones mientras escribes y busca en etiquetas, descripciones, títulos de sección, nombres de tema y tinte y opciones, sin distinguir mayúsculas ni acentos. `Ctrl+F` lo enfoca y `Escape` borra la consulta antes de salir de Configuración.
+- Sustituye los interruptores de cada superficie por un solo estilo de interruptor de píldora en cuatro tamaños para Configuración, la bandeja y las reglas, con la marca centrada en todos los tamaños, y unifica las casillas simples en un estilo compartido.
+- Oscurece la ventana dueña tras cada diálogo, hace pulsar el diálogo al hacer clic en la ventana oscurecida y muestra indicadores de tecla Enter y Esc en los botones de los diálogos, incluido el asistente de primer arranque y la comprobación de actualizaciones de Acerca de.
+- Añade una hoja de atajos de teclado con búsqueda, que se abre con `Ctrl+/` o desde el menú del widget. El grabador de atajos conserva ahora todas las teclas mientras graba y rechaza las combinaciones que la ventana resuelve antes, y copiar el nombre del ejecutable pasa a `Alt+C`.
+- Añade una vista Mini al widget flotante de tráfico con una lectura grande de velocidad y LEDs de actividad intermitentes. Cada vista tiene su propio ancho y un cambio animado, el menú Más agrupa las vistas en un submenú de vista del widget y el doble clic las recorre. La columna Acción de las reglas muestra un icono de visto o de prohibido con tooltip en lugar de una palabra.
+- Combina las tarjetas de tema y las muestras de tinte en un solo selector, sustituye el tinte turquesa casi duplicado por un coral distinto y hace que las tarjetas de aviso, los iconos de pestaña, los resaltados de búsqueda y otros controles se repinten en vivo al cambiar de tema o tinte.
+- Renueva la guía de bienvenida de primer arranque al estándar de la suite, con un velo oscuro sobre la ventana y el mismo estilo de botones y casillas que las otras aplicaciones de CyberGems.
+- Añade una descripción corta a cada sección de Configuración, consolida la escala de texto de Configuración, añade iconos a las filas principales restantes y mueve el LED de protección junto al título, donde abre los detalles de protección y se amplía ligeramente al pasar el cursor.
+- Adopta los tokens de marca adaptativos de la suite y un icono de marca vectorial en toda la aplicación, y ancla el aviso para fijar el icono en la bandeja a la pantalla de la bandeja.
+- Documenta las vistas del widget, los temas, los tintes de acento, la guía de bienvenida y la búsqueda de Configuración en ambos README, y corrige afirmaciones obsoletas en las tablas y en las notas de firma.
+
 ## [2.7.0] - 2026-12-16
 
 ### 🇺🇸 English
