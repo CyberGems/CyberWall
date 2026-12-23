@@ -179,7 +179,7 @@ public class PaintedBrushTests
     [InlineData("MasterToggleSwitch", SwitchSize.Large, 52, 28, 14, 20, 4)]
     [InlineData("ModernToggleSwitch", SwitchSize.Compact, 44, 24, 12, 18, 3)]
     [InlineData("MenuToggleSwitch", SwitchSize.Compact, 44, 24, 12, 18, 3)]
-    [InlineData("MiniToggle", SwitchSize.Mini, 32, 16, 8, 12, 2)]
+    [InlineData("MiniToggle", SwitchSize.Mini, 32, 16, 8, 10, 2)]
     public void EverySwitchKeepsItsSizeAndGeometry(string styleKey, SwitchSize size, double width, double height,
         double radius, double thumbSize, double inset)
     {

@@ -23,8 +23,6 @@ public partial class ProtectionStatusView : System.Windows.Controls.UserControl
         StatusText.Text = status.Summary;
         DetailsText.Text = status.Details;
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, status.DotBrushKey);
-        WarningIcon.Visibility = status.Warning ? Visibility.Visible : Visibility.Collapsed;
-        InfoIcon.Visibility = status.Warning ? Visibility.Collapsed : Visibility.Visible;
         AutomationProperties.SetHelpText(DetailsButton, status.Details);
     }
 

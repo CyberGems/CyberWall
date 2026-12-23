@@ -573,11 +573,13 @@
                                 <Setter TargetName="Track" Property="Width" Value="32"/>
                                 <Setter TargetName="Track" Property="Height" Value="16"/>
                                 <Setter TargetName="Track" Property="CornerRadius" Value="8"/>
-                                <Setter TargetName="Thumb" Property="Width" Value="12"/>
-                                <Setter TargetName="Thumb" Property="Height" Value="12"/>
+                                <!-- A 10px disc keeps the same 2px gap above and below that
+                                     the larger switches have inside their 1px border. -->
+                                <Setter TargetName="Thumb" Property="Width" Value="10"/>
+                                <Setter TargetName="Thumb" Property="Height" Value="10"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="2,0,2,0"/>
-                                <Setter TargetName="CheckBoxView" Property="Width" Value="12"/>
-                                <Setter TargetName="CheckBoxView" Property="Height" Value="12"/>
+                                <Setter TargetName="CheckBoxView" Property="Width" Value="10"/>
+                                <Setter TargetName="CheckBoxView" Property="Height" Value="10"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
