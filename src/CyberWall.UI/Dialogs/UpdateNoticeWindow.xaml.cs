@@ -48,11 +48,12 @@ public partial class UpdateNoticeWindow : Window
         {
             var screen = screens[monitorIndex];
             var (scaleX, scaleY) = PopupWindowHelper.GetMonitorScale(screen);
-            Width = Math.Min(480, Math.Max(1, screen.WorkingArea.Width / scaleX - 16));
+            // The window includes a 40 DIP transparent shadow buffer around the 480 DIP card.
+            Width = Math.Min(480 + 40, Math.Max(1, screen.WorkingArea.Width / scaleX - 16));
             MaxHeight = Math.Max(1, screen.WorkingArea.Height / scaleY - 16);
             // Keep the card compact on short screens: the release notes scroll inside
             // their own box instead of stretching the window over the whole desktop.
-            NotesScroll.MaxHeight = Math.Max(72, Math.Min(360, MaxHeight - 230));
+            NotesScroll.MaxHeight = Math.Max(72, Math.Min(360, MaxHeight - 270));
         }
 
         if (!IsVisible)

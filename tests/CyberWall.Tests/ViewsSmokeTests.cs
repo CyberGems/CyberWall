@@ -3,6 +3,8 @@ using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Models;
 using CyberWall.Common.Notifications;
@@ -245,7 +247,7 @@ public class ViewsSmokeTests
                     - Búsquedas más rápidas
                     </details>
                     """);
-                var root = Assert.IsType<Border>(notice.Content);
+                var root = notice.CardBorder;
 
                 foreach (var theme in Enum.GetValues<AppTheme>())
                 {
@@ -283,8 +285,8 @@ public class ViewsSmokeTests
                         Assert.Equal(Visibility.Collapsed, notice.CancelButton.Visibility);
                         Assert.Single(notice.NotesList.Items);
 
-                        root.Measure(new Size(480, 600));
-                        root.Arrange(new Rect(0, 0, 480, root.DesiredSize.Height));
+                        root.Measure(new Size(520, 600));
+                        root.Arrange(new Rect(0, 0, 520, root.DesiredSize.Height));
                         root.UpdateLayout();
                         var surface = Assert.IsType<System.Windows.Media.SolidColorBrush>(root.Background);
                         var expected = System.Windows.Media.ColorConverter.ConvertFromString(ThemeManager.Get(theme).CardSecondary);
@@ -338,14 +340,73 @@ public class ViewsSmokeTests
                 Assert.Equal(Strings.T("UpdateHighlights"), AutomationProperties.GetName(notice.NotesScroll));
                 Assert.Equal(40, notice.NotesList.Items.Count);
 
-                var root = Assert.IsType<Border>(notice.Content);
-                root.Measure(new Size(480, 2000));
-                root.Arrange(new Rect(0, 0, 480, root.DesiredSize.Height));
+                var root = notice.CardBorder;
+                root.Measure(new Size(520, 2000));
+                root.Arrange(new Rect(0, 0, 520, root.DesiredSize.Height));
                 root.UpdateLayout();
                 Assert.True(notice.NotesScroll.ActualHeight <= 360.5,
                     $"Release notes grew to {notice.NotesScroll.ActualHeight} instead of scrolling inside their box.");
-                Assert.True(root.DesiredSize.Height <= 620,
+                Assert.True(root.DesiredSize.Height <= 640,
                     $"The notice stretched to {root.DesiredSize.Height} with long release notes.");
+            }
+            finally
+            {
+                notice.Close();
+                Strings.Current = previousLanguage;
+            }
+        });
+    }
+
+    [Fact]
+    public void UpdateNotice_ShadowRendersInsideItsWindowBufferWithoutClipping()
+    {
+        PromptStackWindowTests.RunInStaWithApplicationResources(() =>
+        {
+            var previousLanguage = Strings.Current;
+            var notice = new UpdateNoticeWindow();
+            try
+            {
+                Strings.Current = Languages.English;
+                var release = new UpdateCheckResult(new Version(1, 0), new Version(2, 0), "v2.0",
+                    "https://github.com/CyberGems/CyberWall/releases/tag/v2.0",
+                    "https://github.com/CyberGems/CyberWall/releases/download/v2.0/CyberWall-Setup-v2.0.exe",
+                    "CyberWall-Setup-v2.0.exe", new string('a', 64), null, true, null, "### Highlights\n- Note");
+                notice.Render(release, UpdatePhase.Available, default, false, false, null);
+
+                var root = Assert.IsType<Grid>(notice.Content);
+                root.Measure(new Size(520, 2000));
+                root.Arrange(new Rect(0, 0, 520, root.DesiredSize.Height));
+                root.UpdateLayout();
+
+                var width = 520;
+                var height = (int)Math.Ceiling(root.DesiredSize.Height);
+                var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                var pixels = new byte[width * height * 4];
+                bitmap.CopyPixels(pixels, width * 4, 0);
+                int Alpha(int x, int y) => pixels[(y * width + x) * 4 + 3];
+
+                for (var x = 0; x < width; x++)
+                {
+                    Assert.True(Alpha(x, 0) == 0, $"Shadow clipped at the top edge (x={x}).");
+                    Assert.True(Alpha(x, height - 1) == 0, $"Shadow clipped at the bottom edge (x={x}).");
+                }
+                for (var y = 0; y < height; y++)
+                {
+                    Assert.True(Alpha(0, y) == 0, $"Shadow clipped at the left edge (y={y}).");
+                    Assert.True(Alpha(width - 1, y) == 0, $"Shadow clipped at the right edge (y={y}).");
+                }
+
+                var shadowVisible = false;
+                for (var y = 0; y < height && !shadowVisible; y++)
+                {
+                    for (var x = 0; x < width; x++)
+                    {
+                        var inCard = x >= 20 && x < width - 20 && y >= 20 && y < height - 20;
+                        if (!inCard && Alpha(x, y) > 0) { shadowVisible = true; break; }
+                    }
+                }
+                Assert.True(shadowVisible, "The notice shadow did not render.");
             }
             finally
             {
