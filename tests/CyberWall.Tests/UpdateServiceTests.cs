@@ -13,7 +13,7 @@ public sealed class UpdateServiceTests : IDisposable
     private string Destination => Path.Combine(_directory, "CyberWall-Setup-test.exe");
 
     [Fact]
-    public void ParseRelease_PrefersInstallerAndUsesItsOwnPublishedHash()
+    public void ParseRelease_PrefersInstallerAndUsesItsOwnPublishedDigest()
     {
         var installer = "CyberWall-Setup-v2.0.0.exe";
         var portable = $"CyberWall-v2.0.0-Portable-{UpdateService.GetRuntimeChannel()}.zip";
@@ -22,7 +22,7 @@ public sealed class UpdateServiceTests : IDisposable
         var notes = $"### Highlights\n- New release\n**Portable**: https://www.virustotal.com/gui/file/{portableHash}\n" +
                     $"**Installer**: https://www.virustotal.com/gui/file/{installerHash}";
         var result = UpdateService.ParseRelease(ReleaseJson(notes, [
-            Asset(portable, $"sha256:{portableHash}"), Asset(installer)
+            Asset(portable, $"sha256:{portableHash}"), Asset(installer, $"sha256:{installerHash}")
         ]), new Version(1, 0, 0, 0));
 
         Assert.True(result.IsUpdateAvailable);
@@ -30,6 +30,20 @@ public sealed class UpdateServiceTests : IDisposable
         Assert.Equal(installer, result.AssetName);
         Assert.Equal(installerHash, result.AssetSha256);
         Assert.Null(result.PackageError);
+    }
+
+    [Fact]
+    public void ParseRelease_WithoutDigestDoesNotFallBackToReleaseBody()
+    {
+        var installer = "CyberWall-Setup-v2.0.0.exe";
+        var bodyHash = new string('d', 64);
+        var notes = $"**Installer**: https://www.virustotal.com/gui/file/{bodyHash}";
+        var result = UpdateService.ParseRelease(ReleaseJson(notes, [Asset(installer)]), new Version(1, 0, 0, 0));
+
+        Assert.True(result.IsUpdateAvailable);
+        Assert.Equal(installer, result.AssetName);
+        Assert.Null(result.AssetSha256);
+        Assert.Equal("UpdateVerifyUnavailable", result.PackageError);
     }
 
     [Fact]

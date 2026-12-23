@@ -349,6 +349,16 @@ if (!aboutShell.includes('dialog.Activated += (_, _) => _updateNotice?.EnsureAbo
 }
 console.log('SMOKE PASS CyberWall update notice modal layering');
 
+// Update verification: the checksum must come from the asset digest only.
+// The release-body fallback accepted a hash from text the same release
+// controlled, so a missing digest no longer yields a usable package.
+const updateService = fs.readFileSync('src/CyberWall.UI/Services/UpdateService.cs', 'utf8');
+if (updateService.includes('ExtractHashFromBody') || !updateService.includes('sha256 = ReadAssetDigest(asset);')) {
+  console.error('SMOKE FAIL CyberWall updater must use only the asset digest, with no release-body fallback');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall updater requires the asset digest, no release-body fallback');
+
 // Keep the real enforcement state wired through both background surfaces.
 const trayStateSource = fs.readFileSync('src/CyberWall.UI/Services/TrayService.cs', 'utf8');
 const widgetStateSource = fs.readFileSync('src/CyberWall.UI/Dialogs/FloatingTrafficWidget.xaml.cs', 'utf8');
