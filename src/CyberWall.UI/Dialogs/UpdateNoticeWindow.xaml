@@ -5,7 +5,7 @@
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="480"
-        Foreground="{DynamicResource TextBrush}">
+        Title="CyberWall" Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
         <Style x:Key="NoticeButton" TargetType="Button">
             <Setter Property="MinHeight" Value="32"/>
@@ -56,6 +56,10 @@
                         <controls:BrandIcon Width="26" Height="26"/>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="BrandWordmark" FontSize="11.5" Margin="0,0,0,2"
+                                   AutomationProperties.Name="CyberWall">
+                            <Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Wall" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/>
+                        </TextBlock>
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -86,21 +90,25 @@
                         Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}">
                     <StackPanel>
                         <TextBlock x:Name="NotesTitle" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                        <ItemsControl x:Name="NotesList">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,2,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="14"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
-                                                   Foreground="{DynamicResource SubTextBrush}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <ScrollViewer x:Name="NotesScroll" MaxHeight="360"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      CanContentScroll="False" PanningMode="VerticalOnly" Focusable="True">
+                            <ItemsControl x:Name="NotesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
+                                                       Foreground="{DynamicResource SubTextBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                         <TextBlock x:Name="NotesUnavailable" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SubTextBrush}"/>
                     </StackPanel>
                 </Border>
