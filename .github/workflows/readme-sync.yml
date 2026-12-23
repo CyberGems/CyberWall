@@ -11,4 +11,4 @@ on:
 
 jobs:
   readme-sync:
-    uses: CyberGems/.github/.github/workflows/readme-sync.yml@main
+    uses: CyberGems/.github/.github/workflows/readme-sync.yml@b6f78a62968657b359a1d7a6552b19ee91c735ea
