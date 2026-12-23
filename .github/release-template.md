@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds a taskbar protection badge, a Silver monochrome tint and Gray accent tints, a compact About dialog and real land outlines, plus accessible control names, aligned tray flyouts, contrast fixes, installer corrections and refreshed screenshots.
+Adds searchable Settings, a unified pill switch style and dimmed dialog veils with keycap hints, a keyboard shortcuts sheet, a Mini widget view, a unified theme and tint picker, refreshed branding and a clearer protection status LED.
 <!-- changelog-summary:end -->
 
 > **New to CyberWall?** A real-time Windows firewall for viewing per-app traffic and allowing or blocking connections with one click.
@@ -18,23 +18,23 @@ Adds a taskbar protection badge, a Silver monochrome tint and Gray accent tints,
 
 ### ✨ Key Features & Highlights
 
-- 🛡️ Protection state now appears as a taskbar overlay badge that follows theme and accent changes, clears when healthy, and keeps the branded icon when protection is off.
-- ⚠️ Limited protection reaches the tray and the floating traffic widget, with concise states and accessible details.
-- 🎨 Gray gains accent tints, a Silver monochrome tint is available, and the About dialog keeps its cyan brand mark.
-- ℹ️ About is now a compact modal dialog; update notices stay usable above it, and the old unreachable switch is gone.
-- 🗺️ The unknown-country map is replaced with real land outlines, and notification badges match the selected accent color.
-- 🖱️ Tray flyouts align with the row that opened them, and both READMEs gain refreshed main and floating widget screenshots.
-- ♿ Every control without text is now named for screen readers, including controls built at runtime, alongside keyboard, icon and label fixes.
-- 👁️ Switch and theme-card contrast is improved, and the maximize button updates when a maximized window is restored.
-- 📦 Installer fixes correct the AppId brace and uninstall entry name and remove the stale Start Menu folder left by older builds.
-- 🔔 The floating update notice shows every release highlight, and the release notes footer includes a donation link.
+- 🔎 Settings has a pinned search field that filters all six sections as you type and matches labels, descriptions, section titles, theme and tint names while ignoring case and accents; `Ctrl+F` focuses it and `Escape` clears the query.
+- ☑️ Every switch uses one pill toggle style in four sizes across Settings, the tray and the rules, with the check centred at each size, and the plain check boxes share one style.
+- 🪟 Dialogs dim the window behind them, pulse when you click outside, and show Enter and Esc keycap hints on their buttons, including the welcome guide and the About update check.
+- ⌨️ A searchable keyboard shortcuts sheet opens with `Ctrl+/` or from the widget menu; the shortcut recorder refuses chords the window resolves first, and copy executable name moves to `Alt+C`.
+- 🎛️ The floating traffic widget gains a Mini view with a large speed readout and blinking activity LEDs, each view has its own width and an animated switch, and the More menu groups the views in a Widget view submenu.
+- 🎨 Theme and accent tint share one unified picker, the near-duplicate teal tint is replaced with a distinct coral, and controls repaint live when the theme or tint changes.
+- 🧭 The first-run welcome guide follows the suite standard, with a dimmed veil over the window and matching button and checkbox styling.
+- ⚙️ Settings rows gain section descriptions, a consolidated text scale and icons on every main row, and the protection LED sits beside the title, opens the protection details and zooms slightly on hover.
+- 💠 Suite adaptive branding tokens and a vector brand icon update the logo across the app, and the tray pin tip anchors to the tray display.
+- 📚 Both READMEs document the widget views, themes, accent tints, welcome guide and settings search, and correct outdated claims in their tables and signing notes.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade un badge de protección en la barra de tareas, el tinte monocromo Silver y tintes de acento en Gris, un diálogo Acerca de compacto y mapas con contornos reales, además de nombres accesibles, flyouts alineados, correcciones de contraste, arreglos del instalador y capturas renovadas.
+Añade Configuración con búsqueda, un estilo único de interruptor de píldora y velos oscuros en los diálogos con indicaciones de teclas, una hoja de atajos de teclado, una vista Mini del widget, un selector único de tema y tinte, marca renovada y un LED de estado de protección más claro.
 
 > **¿Nuevo en CyberWall?** Un firewall de Windows en tiempo real para ver el tráfico por aplicación y permitir o bloquear conexiones con un clic.
 
@@ -42,16 +42,16 @@ Añade un badge de protección en la barra de tareas, el tinte monocromo Silver 
 
 ### ✨ Novedades destacadas
 
-- 🛡️ El estado de protección aparece ahora como un badge superpuesto en la barra de tareas que sigue los cambios de tema y acento, desaparece cuando todo está sano y conserva el icono de marca con la protección desactivada.
-- ⚠️ La protección limitada llega a la bandeja y al widget flotante de tráfico, con estados concisos y detalles accesibles.
-- 🎨 Gris gana tintes de acento, se añade el tinte monocromo Silver y el diálogo Acerca de mantiene su marca cian.
-- ℹ️ Acerca de es ahora un diálogo modal compacto; los avisos de actualización siguen siendo utilizables por encima y el interruptor inalcanzable ha desaparecido.
-- 🗺️ El mapa de países desconocidos se sustituye por contornos terrestres reales y los badges de notificaciones usan el color de acento elegido.
-- 🖱️ Los flyouts de la bandeja se alinean con la fila que los abre y ambos README incorporan capturas principales y del widget renovadas.
-- ♿ Todos los controles sin texto propio tienen ahora nombre para lectores de pantalla, incluidos los creados en tiempo de ejecución, junto con correcciones de teclado, iconos y etiquetas.
-- 👁️ Mejora el contraste de interruptores y tarjetas de tema, y el botón de maximizar se actualiza al restaurar una ventana maximizada.
-- 📦 El instalador corrige la llave del AppId y el nombre de la entrada de desinstalación, y elimina la carpeta obsoleta del menú Inicio.
-- 🔔 El aviso flotante de actualización muestra todos los puntos destacados del release y el pie de notas incluye un enlace de donación.
+- 🔎 Configuración tiene un campo de búsqueda fijo que filtra las seis secciones mientras escribes y busca en etiquetas, descripciones, títulos de sección, nombres de tema y tinte sin distinguir mayúsculas ni acentos; `Ctrl+F` lo enfoca y `Escape` borra la consulta.
+- ☑️ Todos los interruptores usan un solo estilo de píldora en cuatro tamaños en Configuración, la bandeja y las reglas, con la marca centrada en cada tamaño, y las casillas simples comparten un estilo.
+- 🪟 Los diálogos oscurecen la ventana tras ellos, pulsan al hacer clic fuera y muestran indicadores de tecla Enter y Esc en sus botones, incluido el asistente de bienvenida y la comprobación de actualizaciones de Acerca de.
+- ⌨️ Una hoja de atajos de teclado con búsqueda se abre con `Ctrl+/` o desde el menú del widget; el grabador de atajos rechaza las combinaciones que la ventana resuelve antes y copiar el nombre del ejecutable pasa a `Alt+C`.
+- 🎛️ El widget flotante de tráfico gana una vista Mini con una lectura grande de velocidad y LEDs de actividad intermitentes, cada vista tiene su propio ancho y un cambio animado, y el menú Más agrupa las vistas en un submenú de vista del widget.
+- 🎨 Tema y tinte de acento comparten un selector único, el tinte turquesa casi duplicado se sustituye por un coral distinto y los controles se repintan en vivo al cambiar de tema o tinte.
+- 🧭 La guía de bienvenida de primer arranque sigue el estándar de la suite, con un velo oscuro sobre la ventana y el mismo estilo de botones y casillas.
+- ⚙️ Las filas de Configuración ganan descripciones de sección, una escala de texto consolidada e iconos en cada fila principal, y el LED de protección queda junto al título, abre los detalles de protección y se amplía ligeramente al pasar el cursor.
+- 💠 Los tokens de marca adaptativos y un icono de marca vectorial de la suite actualizan el logo en toda la aplicación, y el aviso para fijar el icono en la bandeja se ancla a la pantalla de la bandeja.
+- 📚 Ambos README documentan las vistas del widget, los temas, los tintes de acento, la guía de bienvenida y la búsqueda de Configuración, y corrigen afirmaciones obsoletas en sus tablas y notas de firma.
 
 ### ℹ️ Antes de instalar
 

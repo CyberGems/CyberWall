@@ -38,8 +38,8 @@ AppId={#AppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
 ; Without this, Setup builds the display name from the localized NameAndVersion
-; message, so the same app reads "CyberWall versión v2.7.0" on a Spanish install
-; and "CyberWall version v2.7.0" on an English one. The version has its own
+; message, so the same app reads "CyberWall versión v2.8.0" on a Spanish install
+; and "CyberWall version v2.8.0" on an English one. The version has its own
 ; column in Settings > Apps; the name does not need to repeat it.
 AppVerName={#AppName}
 AppPublisher={#AppPublisher}
