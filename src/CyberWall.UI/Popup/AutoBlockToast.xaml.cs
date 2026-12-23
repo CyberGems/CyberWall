@@ -127,7 +127,7 @@ public partial class AutoBlockToast : Window
         while (source != null)
         {
             if (source is System.Windows.Controls.Button) return true;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
         return false;
     }

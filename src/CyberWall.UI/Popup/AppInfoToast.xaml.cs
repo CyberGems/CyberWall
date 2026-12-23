@@ -799,7 +799,7 @@ public partial class AppInfoToast : Window
         while (child != null)
         {
             if (child is T target) return target;
-            child = VisualTreeHelper.GetParent(child);
+            child = VisualTreeWalk.GetParent(child);
         }
         return null;
     }

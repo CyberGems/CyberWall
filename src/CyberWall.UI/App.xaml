@@ -15,6 +15,14 @@
         <SolidColorBrush x:Key="SubTextBrush" Color="#94A0B4"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#00E5FF"/>
         <SolidColorBrush x:Key="BrandAccentBrush" Color="#00E5FF"/>
+        <SolidColorBrush x:Key="BrandIconBaseBrush" Color="#11161F"/>
+        <SolidColorBrush x:Key="BrandIconMidBrush" Color="#249BB3"/>
+        <SolidColorBrush x:Key="BrandIconBrightBrush" Color="#5FD4E8"/>
+        <Color x:Key="BrandIconBrightColor">#5FD4E8</Color>
+        <SolidColorBrush x:Key="BrandIconTabBrush" Color="#7BC6D4"/>
+        <SolidColorBrush x:Key="BrandIconLineBrush" Color="#E6E8EC"/>
+        <SolidColorBrush x:Key="BrandWordmarkPrefixBrush" Color="#CCEEF2F6"/>
+        <SolidColorBrush x:Key="BrandWordmarkSuffixBrush" Color="#9FE1EE"/>
         <SolidColorBrush x:Key="AccentGlowBrush" Color="#3300E5FF"/>
         <SolidColorBrush x:Key="AccentFgBrush" Color="#0B0E14"/>
         <SolidColorBrush x:Key="GridAltBrush" Color="#10141C"/>

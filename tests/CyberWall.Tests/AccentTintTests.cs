@@ -115,11 +115,11 @@ public class AccentTintTests
     }
 
     [Fact]
-    public void AboutBrandWordmarkStaysCyanAndGrayKeepsTintsEnabled()
+    public void AboutBrandWordmarkAdaptsAndGrayKeepsTintsEnabled()
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         var aboutXaml = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Views", "AboutView.xaml"));
-        Assert.Contains("<Run Text=\"Wall\" Foreground=\"{DynamicResource BrandAccentBrush}\"/>", aboutXaml);
+        Assert.Contains("Foreground=\"{DynamicResource BrandWordmarkSuffixBrush}\"", aboutXaml);
         Assert.DoesNotContain("<Run Text=\"Wall\" Foreground=\"{DynamicResource AccentBrush}\"/>", aboutXaml);
 
         var settingsCs = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Views", "SettingsView.xaml.cs"));
@@ -127,6 +127,7 @@ public class AccentTintTests
 
         var themeManagerCs = File.ReadAllText(Path.Combine(root, "src", "CyberWall.UI", "Services", "ThemeManager.cs"));
         Assert.Contains("Set(\"BrandAccentBrush\", brandAccent);", themeManagerCs);
+        Assert.Contains("FillBrandResources(res, theme, AccentTint);", themeManagerCs);
     }
 
     [Fact]

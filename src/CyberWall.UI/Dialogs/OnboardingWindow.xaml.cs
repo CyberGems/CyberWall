@@ -59,8 +59,6 @@ public partial class OnboardingWindow : Window
 
         var shield = AppIconHelper.CreateShieldImageSource(48);
         Icon = shield;
-        BrandIcon.Source = shield;
-        HeroIcon.Source = shield;
 
         BuildLanguageCards();
         BuildTintSwatches();
