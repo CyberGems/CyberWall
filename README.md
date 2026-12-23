@@ -303,6 +303,8 @@ CyberWall is driven by connection prompts and the tray menu. The global shortcut
 | `Alt+U` / `Alt+W` | Check or apply an update / toggle the floating traffic widget |
 | `Ctrl+1` ... `Ctrl+4` | Switch to Firewall, Traffic, Connections or Statistics |
 | `Ctrl+5` or `Ctrl+,` | Open Settings |
+| `Ctrl+F` | Focus the Settings search field |
+| `Ctrl+/` | Open the keyboard shortcuts sheet |
 | `Win+Up` / `Win+Down` | Maximize / restore or minimize (Windows gestures) |
 | `Alt+F4` | Close the app, even when the X is set to minimize to the tray |
 
