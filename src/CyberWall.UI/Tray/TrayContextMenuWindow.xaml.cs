@@ -334,6 +334,7 @@ public partial class TrayContextMenuWindow : Window
 
     private void LoadLocalizedStrings()
     {
+        HeaderVersionText.Text = UpdateService.GetCurrentVersionLabel();
         UpdateOpenAppState();
         NotifMenuText.Text = Strings.T("Notifications");
         PauseAlertsText.Text = Strings.T("PauseFloatingAlerts");
@@ -972,6 +973,16 @@ public partial class TrayContextMenuWindow : Window
         CloseMenu();
         OpenUrl("https://github.com/CyberGems/CyberWall#%EF%B8%8F-donate");
     }
+
+    private void HeaderBrandButton_Click(object sender, RoutedEventArgs e)
+    {
+        CloseMenu();
+        _mainWindow.Dispatcher.Invoke(() => _mainWindow.OpenAbout(checkUpdatesNow: false));
+    }
+
+    private void HeaderBrandButton_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) => HeaderBrandContent.Opacity = 1;
+
+    private void HeaderBrandButton_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => HeaderBrandContent.Opacity = 0.85;
 
     private void SubAbout_Click(object sender, RoutedEventArgs e)
     {
