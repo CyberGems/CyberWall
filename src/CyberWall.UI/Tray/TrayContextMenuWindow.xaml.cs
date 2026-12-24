@@ -768,24 +768,55 @@ public partial class TrayContextMenuWindow : Window
 
         foreach (var app in SuiteCatalog.Others)
         {
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = new Uri($"pack://application:,,,/CyberWall;component/Assets/Suite/{app.Slug}.png", UriKind.Absolute);
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.DecodePixelWidth = 64;
-            bitmap.EndInit();
-            bitmap.Freeze();
-
-            var image = new System.Windows.Controls.Image
+            object iconContent;
+            try
             {
-                Width = 15,
-                Height = 15,
-                Source = bitmap,
-                Stretch = Stretch.Uniform
-            };
-            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri($"pack://application:,,,/CyberWall;component/Assets/Suite/{app.Slug}.png", UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.DecodePixelWidth = 64;
+                bitmap.EndInit();
+                bitmap.Freeze();
 
-            var iconHost = new ContentControl { Content = image };
+                var image = new System.Windows.Controls.Image
+                {
+                    Width = 15,
+                    Height = 15,
+                    Source = bitmap,
+                    Stretch = Stretch.Uniform
+                };
+                RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+                iconContent = image;
+            }
+            catch
+            {
+                // A missing icon PNG must not take the row down with it: fall
+                // back to the entry's diamond Path definition (SuiteBtn).
+                var fallback = new System.Windows.Shapes.Path
+                {
+                    Data = Geometry.Parse("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 9 3 L 7 9 L 12 21 L 17 9 L 15 3"),
+                    StrokeThickness = 1.4,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    StrokeLineJoin = PenLineJoin.Round,
+                    Width = 14,
+                    Height = 14,
+                    Stretch = Stretch.Uniform,
+                    Fill = System.Windows.Media.Brushes.Transparent
+                };
+                // Empty path: binding to the attached property itself, the
+                // same as the XAML rows; WPF walks up the tree for the
+                // MenuRowIcon host that carries the IconStroke value.
+                fallback.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,
+                    new System.Windows.Data.Binding
+                    {
+                        Source = TrayIconStroke.IconStrokeProperty
+                    });
+                iconContent = fallback;
+            }
+
+            var iconHost = new ContentControl { Content = iconContent };
             if (iconStyle != null) iconHost.Style = iconStyle;
 
             var nameBlock = new TextBlock
@@ -1004,9 +1035,15 @@ public partial class TrayContextMenuWindow : Window
 
     private static void OpenUrl(string url)
     {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return;
+        }
+
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
         }
         catch { }
     }
