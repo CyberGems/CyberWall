@@ -13,6 +13,9 @@ namespace CyberWall.UI.Dialogs;
 /// </summary>
 public partial class TrayPinTipWindow : Window
 {
+    private static readonly System.Windows.Media.Color FallbackPinAccent =
+        System.Windows.Media.Color.FromRgb(0x0E, 0x74, 0x90);
+
     private readonly bool _automatic;
     private bool _persisted;
     private int _monitorIndex;
@@ -27,11 +30,63 @@ public partial class TrayPinTipWindow : Window
         PinAnim.AppIconSource = AppIconHelper.CreateShieldImageSource(24);
 
         RefreshLocalization();
+        RefreshPinPrimaryFill();
+        ThemeManager.TintChanged += OnTintChanged;
+        Closed += OnWindowClosed;
 
         DontShowAgainCheck.Visibility = automatic ? Visibility.Visible : Visibility.Collapsed;
         DontShowAgainCheck.IsChecked = automatic;
 
         SizeChanged += (_, _) => PositionAtTrayCorner();
+    }
+
+    internal static System.Windows.Media.Color WithReadableWhiteText(System.Windows.Media.Color color)
+    {
+        static double Linearize(byte channel)
+        {
+            var v = channel / 255.0;
+            return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        }
+
+        for (var step = 100; step >= 0; step--)
+        {
+            var r = (byte)Math.Round(color.R * step / 100.0, MidpointRounding.AwayFromZero);
+            var g = (byte)Math.Round(color.G * step / 100.0, MidpointRounding.AwayFromZero);
+            var b = (byte)Math.Round(color.B * step / 100.0, MidpointRounding.AwayFromZero);
+            var luminance = 0.2126 * Linearize(r) + 0.7152 * Linearize(g) + 0.0722 * Linearize(b);
+            if (1.05 / (luminance + 0.05) >= 4.5)
+            {
+                return System.Windows.Media.Color.FromRgb(r, g, b);
+            }
+        }
+
+        return System.Windows.Media.Colors.Black;
+    }
+
+    private void RefreshPinPrimaryFill()
+    {
+        var accent = (System.Windows.Application.Current?.Resources["AccentBrush"] as System.Windows.Media.SolidColorBrush)?.Color
+            ?? FallbackPinAccent;
+        var brush = new System.Windows.Media.SolidColorBrush(WithReadableWhiteText(accent));
+        brush.Freeze();
+        Resources["PinPrimaryFillBrush"] = brush;
+    }
+
+    private void OnTintChanged()
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            RefreshPinPrimaryFill();
+        }
+        else
+        {
+            Dispatcher.Invoke(RefreshPinPrimaryFill);
+        }
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        ThemeManager.TintChanged -= OnTintChanged;
     }
 
     internal void RefreshLocalization()

@@ -33,13 +33,13 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Primary action: solid accent fill, suite pattern. -->
+        <!-- Primary action: solid readable accent fill with white ink. -->
         <Style x:Key="TipPrimaryButton" TargetType="Button">
             <Setter Property="MinHeight" Value="30"/>
             <Setter Property="Padding" Value="12,5"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource PinPrimaryFillBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PinPrimaryFillBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -53,6 +53,49 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Surface" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Local check box matching SuiteCheckBox geometry with white check ink on a readable accent fill. -->
+        <Style x:Key="PinCheckBox" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                                    Background="{DynamicResource InputBgBrush}"
+                                    BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                                    VerticalAlignment="Center" Margin="0,0,9,0" SnapsToDevicePixels="True">
+                                <Path x:Name="CheckMark"
+                                      Data="M 3,8 L 7,12 L 14,4"
+                                      Width="11" Height="11" Stretch="Uniform"
+                                      Stroke="White" StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource PinPrimaryFillBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource PinPrimaryFillBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Stroke" Value="White"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -120,7 +163,7 @@
             <controls:TrayPinAnimationControl x:Name="PinAnim" Grid.Row="2" Margin="0,0,0,10"/>
 
             <!-- Optional do-not-show checkbox -->
-            <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Style="{StaticResource SuiteCheckBox}" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Margin="0,0,0,10"
+            <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Style="{StaticResource PinCheckBox}" Foreground="{DynamicResource SubTextBrush}" FontSize="12" Margin="0,0,0,10"
                       IsChecked="True" HorizontalAlignment="Left"/>
 
             <!-- Actions -->
