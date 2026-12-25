@@ -430,9 +430,18 @@ if (Test-Path -LiteralPath $srcDir) {
         Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' }
     if ($sources.Count -gt 0) {
         $corpus = ($sources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+        # Keys composed at runtime (for example "Suite_{slug}") are not written
+        # literally anywhere, so the matching prefix in the source is the reference.
+        $dynamicKeyPrefixes = @('Suite_')
         $dead = @($referenceKeys | Where-Object {
-                $corpus -notmatch ('"' + [regex]::Escape($_) + '"') -and
-                $corpus -notmatch ('\[' + [regex]::Escape($_) + '\]')
+                $key = $_
+                $dynamic = @($dynamicKeyPrefixes | Where-Object {
+                        $key.StartsWith($_, [System.StringComparison]::Ordinal) -and
+                        $corpus.Contains('"' + $_ + '{')
+                    }).Count -gt 0
+                -not $dynamic -and
+                $corpus -notmatch ('"' + [regex]::Escape($key) + '"') -and
+                $corpus -notmatch ('\[' + [regex]::Escape($key) + '\]')
             })
         if ($dead.Count -gt 0) {
             Write-Detail "$($dead.Count) catalog key(s) are not referenced by any source: $(Format-Sample $dead)"
