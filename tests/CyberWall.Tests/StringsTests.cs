@@ -127,9 +127,15 @@ public class StringsTests
     public void EveryCatalogKeyIsUsedSomewhere()
     {
         var source = string.Join("\n", SourceFiles().Select(File.ReadAllText));
+        // Keys composed at runtime (for example "Suite_{slug}") have no literal
+        // entry to match, so accept the prefix interpolation as their reference.
+        var dynamicKeyPrefixes = new[] { "Suite_" };
         var unused = Strings.Keys.Where(key =>
             !source.Contains($"\"{key}\"", StringComparison.Ordinal) &&
-            !source.Contains($"[{key}]", StringComparison.Ordinal)
+            !source.Contains($"[{key}]", StringComparison.Ordinal) &&
+            !dynamicKeyPrefixes.Any(prefix =>
+                key.StartsWith(prefix, StringComparison.Ordinal) &&
+                source.Contains($"\"{prefix}{{", StringComparison.Ordinal))
         ).ToList();
 
         Assert.Empty(unused);
