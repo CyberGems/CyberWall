@@ -47,7 +47,7 @@ const LABELS = {
     ShortcutsSheetTitle: 'Raccourcis clavier', OnlineDocs: 'Documentation en ligne', Faq: 'FAQ',
     Changelog: 'Journal des modifications', ReportIssue: 'Signaler un problème', CopyDiagInfo: 'Copier les informations de diagnostic',
     GitHubStar: 'Ajouter une étoile sur GitHub', Website: 'Site officiel', Donate: 'Faire un don',
-    TrayMenuPinTip: 'Rester visible dans la zone de notification...', CheckForUpdates: 'Rechercher des mises à jour...',
+    TrayMenuPinTip: 'Garder visible dans la zone de notification...', CheckForUpdates: 'Rechercher des mises à jour...',
     AboutCyberWall: 'À propos de CyberWall...',
   },
   it: {
