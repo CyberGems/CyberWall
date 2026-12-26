@@ -1466,7 +1466,11 @@ internal static class Program
                 // A window that closed mid-enumeration is simply skipped.
             }
         }
+        // WPF exposes the same context-menu row through more than one UIA host;
+        // collapse copies at the same position before checking the visible order.
         return found
+            .GroupBy(item => (item.Name, Top: Math.Round(item.Top)))
+            .Select(group => group.First())
             .OrderBy(item => item.Top)
             .ThenBy(item => item.Left)
             .ToList();
