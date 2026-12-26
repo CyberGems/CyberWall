@@ -550,6 +550,7 @@
 
                                 <!-- Help (opens Help flyout) -->
                                 <Button x:Name="HelpBtn" Style="{StaticResource MenuActionButtonStyle}" HorizontalContentAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding [Help], Source={x:Static i18n:Loc.Instance}}"
                                         Click="Help_Click" MouseEnter="HelpBtn_MouseEnter" MouseLeave="FlyoutTrigger_MouseLeave">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
