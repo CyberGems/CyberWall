@@ -32,11 +32,11 @@ public class HelpMenuTests
         ["es"] = ["Atajos de teclado", "Documentación online", "Preguntas frecuentes", "Registro de cambios", "Reportar un problema", "Copiar info de diagnóstico",
             "Dar una estrella en GitHub", "Sitio web oficial", "Donar", "Mantener visible en la bandeja...", "Buscar actualizaciones...", "Acerca de CyberWall..."],
         ["de"] = ["Tastaturkürzel", "Online-Dokumentation", "FAQ", "Änderungsprotokoll", "Ein Problem melden", "Diagnoseinformationen kopieren",
-            "Auf GitHub mit Stern markieren", "Offizielle Website", "Spenden", "Im Infobereich sichtbar halten...", "Nach Updates suchen...", "Info zu CyberWall..."],
+            "Auf GitHub mit Stern markieren", "Offizielle Website", "Spenden", "Im Infobereich sichtbar halten...", "Nach Updates suchen...", "Über CyberWall..."],
         ["fr"] = ["Raccourcis clavier", "Documentation en ligne", "FAQ", "Journal des modifications", "Signaler un problème", "Copier les informations de diagnostic",
             "Ajouter une étoile sur GitHub", "Site officiel", "Faire un don", "Rester visible dans la zone de notification...", "Rechercher des mises à jour...", "À propos de CyberWall..."],
         ["it"] = ["Scorciatoie da tastiera", "Documentazione online", "FAQ", "Registro modifiche", "Segnala un problema", "Copia informazioni diagnostiche",
-            "Metti una stella su GitHub", "Sito ufficiale", "Dona", "Mantieni visibile nell'area di notifica...", "Controlla aggiornamenti...", "Informazioni su CyberWall..."],
+            "Aggiungi una stella su GitHub", "Sito ufficiale", "Dona", "Mantieni visibile nell'area di notifica...", "Controlla aggiornamenti...", "Informazioni su CyberWall..."],
         ["pt-BR"] = ["Atalhos de teclado", "Documentação online", "Perguntas frequentes", "Registro de alterações", "Relatar um problema", "Copiar informações de diagnóstico",
             "Dar uma estrela no GitHub", "Site oficial", "Doar", "Manter visível na bandeja do sistema...", "Verificar atualizações...", "Sobre o CyberWall..."],
     };

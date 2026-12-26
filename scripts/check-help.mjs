@@ -41,7 +41,7 @@ const LABELS = {
     Changelog: 'Änderungsprotokoll', ReportIssue: 'Ein Problem melden', CopyDiagInfo: 'Diagnoseinformationen kopieren',
     GitHubStar: 'Auf GitHub mit Stern markieren', Website: 'Offizielle Website', Donate: 'Spenden',
     TrayMenuPinTip: 'Im Infobereich sichtbar halten...', CheckForUpdates: 'Nach Updates suchen...',
-    AboutCyberWall: 'Info zu CyberWall...',
+    AboutCyberWall: 'Über CyberWall...',
   },
   fr: {
     ShortcutsSheetTitle: 'Raccourcis clavier', OnlineDocs: 'Documentation en ligne', Faq: 'FAQ',
@@ -53,7 +53,7 @@ const LABELS = {
   it: {
     ShortcutsSheetTitle: 'Scorciatoie da tastiera', OnlineDocs: 'Documentazione online', Faq: 'FAQ',
     Changelog: 'Registro modifiche', ReportIssue: 'Segnala un problema', CopyDiagInfo: 'Copia informazioni diagnostiche',
-    GitHubStar: 'Metti una stella su GitHub', Website: 'Sito ufficiale', Donate: 'Dona',
+    GitHubStar: 'Aggiungi una stella su GitHub', Website: 'Sito ufficiale', Donate: 'Dona',
     TrayMenuPinTip: "Mantieni visibile nell'area di notifica...", CheckForUpdates: 'Controlla aggiornamenti...',
     AboutCyberWall: 'Informazioni su CyberWall...',
   },
