@@ -63,6 +63,7 @@ internal static class Program
     private const string SpanishToggleWidgetName = "Widget de red...";
     private const string SpanishCloseWidgetName = "Cerrar widget";
     private const string SpanishMoreOptionsName = "Más opciones";
+    private const string SpanishHelpName = "Ayuda";
     private const string SpanishDownloadLabel = "Descarga";
     private const string SpanishTrayMenuTitle = "Menú de CyberWall";
     private const string SpanishHideCyberWallName = "Ocultar CyberWall";
@@ -681,7 +682,8 @@ internal static class Program
                 // The About dialog is a modal surface and must translate too.
                 OpenAndCloseAbout(automation4, fourth, ResolveMain,
                     SpanishMoreOptionsName, SpanishAboutMenuItemName,
-                    SpanishAboutWindowTitle, SpanishCloseName, SpanishAboutUpdatesLabel);
+                    SpanishAboutWindowTitle, SpanishCloseName, SpanishAboutUpdatesLabel,
+                    SpanishHelpName);
                 Console.WriteLine("Restored: About dialog in Spanish");
 
                 Click(WaitForElement(automation4, ResolveMain, SpanishCloseApplicationName,
@@ -1161,11 +1163,19 @@ internal static class Program
         string aboutItemName = "About CyberWall...",
         string windowTitle = "About",
         string closeLabel = "Close",
-        string? expectedTextLabel = null)
+        string? expectedTextLabel = null,
+        string helpItemName = "Help")
     {
-        // Open About from the title-bar More menu, the same path a user takes.
+        // Open About from the title-bar More menu, the same path a user takes:
+        // More > Help submenu > About CyberWall...
         Click(WaitForElement(automation, resolveMain, moreOptionsName,
             TimeSpan.FromSeconds(10), ControlType.Button));
+        var helpItem = WaitForElementInProcessWindows(automation, app.ProcessId,
+            helpItemName, TimeSpan.FromSeconds(15), ControlType.MenuItem);
+        if (helpItem.Patterns.ExpandCollapse.PatternOrDefault is { } expand)
+            expand.Expand();
+        else
+            Click(helpItem);
         var aboutItem = WaitForElementInProcessWindows(automation, app.ProcessId,
             aboutItemName, TimeSpan.FromSeconds(15), ControlType.MenuItem);
         ClickModal(aboutItem);

@@ -5,7 +5,7 @@
         xmlns:controls="clr-namespace:CyberWall.UI.Controls"
         xmlns:services="clr-namespace:CyberWall.UI.Services"
         Title="CyberWall" WindowStyle="None" AllowsTransparency="True" ShowInTaskbar="False"
-        Topmost="True" ResizeMode="NoResize" Background="Transparent" Width="564" SizeToContent="Height"
+        Topmost="True" ResizeMode="NoResize" Background="Transparent" Width="664" SizeToContent="Height"
         UseLayoutRounding="True" SnapsToDevicePixels="True" ShowActivated="True"
         Loaded="Window_Loaded" Deactivated="Window_Deactivated"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
@@ -371,7 +371,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260"/>
                 <ColumnDefinition Width="4"/>
-                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="360"/>
             </Grid.ColumnDefinitions>
 
             <!-- MAIN MENU CARD -->
@@ -690,26 +690,7 @@
                     </Border>
                     <Border CornerRadius="14" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1.5" SnapsToDevicePixels="True">
                         <StackPanel Margin="12,10,12,10">
-                            <!-- 1. Help (Wiki) -->
-                            <Button x:Name="SubStarBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubStar_Click">
-                                <StackPanel Orientation="Horizontal"><ContentControl Style="{StaticResource MenuRowIcon}"><Viewbox Width="13" Height="13"><Path Data="M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" Fill="Transparent" StrokeThickness="1.7" /></Viewbox></ContentControl><TextBlock x:Name="SubStarText" Text="{Binding [GitHubStar], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" /></StackPanel>
-                            </Button>
-                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="4,4,4,4"/>
-                            <Button x:Name="SubHelpBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubHelp_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <ContentControl Style="{StaticResource MenuRowIcon}">
-                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
-                                            <Canvas Width="24" Height="24">
-                                                <Ellipse Canvas.Left="1.5" Canvas.Top="1.5" Width="21" Height="21" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="2.3" Fill="Transparent"/>
-                                                <Path Data="M 9.1 9.3 A 3 3 0 0 1 14.9 9.9 C 14.9 11.8 12 12.2 12 14.2" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
-                                                <Ellipse Canvas.Left="10.8" Canvas.Top="16.6" Width="2.4" Height="2.4" Fill="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                    </ContentControl>
-                                    <TextBlock x:Name="SubHelpText" Text="{Binding [Help], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
+                            <!-- Block 1: shortcuts, documentation, FAQ, changelog, report issue, diagnostics -->
                             <Button x:Name="SubShortcutsBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubShortcuts_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
@@ -724,7 +705,20 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- 2. FAQ -->
+                            <Button x:Name="SubHelpBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubHelp_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M 4 19.5 A 2.5 2.5 0 0 1 6.5 17 H 20 M 4 19.5 A 2.5 2.5 0 0 0 6.5 22 H 20 V 2 H 6.5 A 2.5 2.5 0 0 0 4 4.5 Z"
+                                                      Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubHelpText" Text="{Binding [OnlineDocs], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
                             <Button x:Name="SubFaqBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubFaq_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
@@ -734,7 +728,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- 3. Changelog -->
                             <Button x:Name="SubChangelogBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubChangelog_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
@@ -744,17 +737,60 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- 4. Website -->
+                            <Button x:Name="SubIssuesBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubIssues_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="m8 2 1.88 1.88 M14.12 3.88 16 2" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+                                                <Path Data="M9 7.13v-1a3 3 0 1 1 6 0v1" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                                <Path Data="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                                <Path Data="M12 20v-9" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.5" StrokeStartLineCap="Round" Fill="Transparent"/>
+                                                <Path Data="M6.53 9C4.6 8.8 3 7.1 3 5 M6 13H2 M3 21c0-2.1 1.7-3.9 3.8-4 M20.97 5c0 2.1-1.6 3.8-3.5 4 M22 13h-4 M17.2 17c2.1.1 3.8 1.9 3.8 4" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubIssuesText" Text="{Binding [ReportIssue], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="SubDiagBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubDiag_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Canvas Width="24" Height="24">
+                                                <Rectangle Canvas.Left="5" Canvas.Top="4" Width="14" Height="17" RadiusX="2" RadiusY="2"
+                                                           Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.6" Fill="Transparent"/>
+                                                <Path Data="M9 2h6v3H9z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent"/>
+                                                <Path Data="M9 10h6 M9 14h4" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubDiagText" Text="{Binding [CopyDiagInfo], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="4,4,4,4" Opacity="0.6"/>
+
+                            <!-- Block 2: star, official website, donate -->
+                            <Button x:Name="SubStarBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubStar_Click">
+                                <StackPanel Orientation="Horizontal"><ContentControl Style="{StaticResource MenuRowIcon}"><Viewbox Width="13" Height="13"><Path Data="M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" Fill="Transparent" StrokeThickness="1.7" /></Viewbox></ContentControl><TextBlock x:Name="SubStarText" Text="{Binding [GitHubStar], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" /></StackPanel>
+                            </Button>
+
                             <Button x:Name="SubWebsiteBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubWebsite_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
-                                        <Path Data="M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 2 12 H 22 M 12 2 A 15 15 0 0 0 12 22 A 15 15 0 0 0 12 2" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 9 3 L 7 9 L 12 21 L 17 9 L 15 3"
+                                                      Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
+                                            </Canvas>
+                                        </Viewbox>
                                     </ContentControl>
                                     <TextBlock x:Name="SubWebsiteText" Text="{Binding [Website], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
-                            <!-- 5. Donate -->
                             <Button x:Name="SubDonateBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubDonate_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
@@ -766,7 +802,28 @@
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="4,4,4,4" Opacity="0.6"/>
 
-                            <!-- 6. About CyberWall -->
+                            <!-- Block 3: keep visible in tray -->
+                            <Button x:Name="SubTrayPinBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubTrayPin_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Path Data="M 12 17 V 22 M 9 10.76 A 2 2 0 0 1 7.89 12.55 L 6.11 13.45 A 2 2 0 0 0 5 15.24 V 16 A 1 1 0 0 0 6 17 H 18 A 1 1 0 0 0 19 16 V 15.24 A 2 2 0 0 0 17.89 13.45 L 16.11 12.55 A 2 2 0 0 1 15 10.76 V 7 A 1 1 0 0 1 16 6 A 2 2 0 0 0 16 2 H 8 A 2 2 0 0 0 8 6 A 1 1 0 0 1 9 7 Z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubTrayPinText" Text="{Binding [TrayMenuPinTip], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="4,4,4,4" Opacity="0.6"/>
+
+                            <!-- Block 4: check for updates, about -->
+                            <Button x:Name="SubCheckUpdateBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubCheckUpdate_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource MenuRowIcon}">
+                                        <Path Data="M 12 4 V 15 M 7 10 L 12 15 L 17 10 M 5 20 H 19" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                                    </ContentControl>
+                                    <TextBlock x:Name="SubCheckUpdateText" Text="{Binding [CheckForUpdates], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
                             <Button x:Name="SubAboutBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubAbout_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <ContentControl Style="{StaticResource MenuRowIcon}">
@@ -779,28 +836,6 @@
                                         </Viewbox>
                                     </ContentControl>
                                     <TextBlock x:Name="SubAboutText" Text="{Binding [AboutCyberWall], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <!-- 7. Check for Updates -->
-                            <Button x:Name="SubCheckUpdateBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubCheckUpdate_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <ContentControl Style="{StaticResource MenuRowIcon}">
-                                        <Path Data="M 12 4 V 15 M 7 10 L 12 15 L 17 10 M 5 20 H 19" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
-                                    </ContentControl>
-                                    <TextBlock x:Name="SubCheckUpdateText" Text="{Binding [CheckForUpdates], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="4,4,4,4" Opacity="0.6"/>
-
-                            <!-- 8. Keep Visible in Tray -->
-                            <Button x:Name="SubTrayPinBtn" Style="{StaticResource MenuActionButtonStyle}" Padding="8,6" Click="SubTrayPin_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <ContentControl Style="{StaticResource MenuRowIcon}">
-                                        <Path Data="M 12 17 V 22 M 9 10.76 A 2 2 0 0 1 7.89 12.55 L 6.11 13.45 A 2 2 0 0 0 5 15.24 V 16 A 1 1 0 0 0 6 17 H 18 A 1 1 0 0 0 19 16 V 15.24 A 2 2 0 0 0 17.89 13.45 L 16.11 12.55 A 2 2 0 0 1 15 10.76 V 7 A 1 1 0 0 1 16 6 A 2 2 0 0 0 16 2 H 8 A 2 2 0 0 0 8 6 A 1 1 0 0 1 9 7 Z" Stroke="{Binding Source={x:Static services:TrayIconStroke.IconStrokeProperty}}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
-                                    </ContentControl>
-                                    <TextBlock x:Name="SubTrayPinText" Text="{Binding [TrayMenuPinTip], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>

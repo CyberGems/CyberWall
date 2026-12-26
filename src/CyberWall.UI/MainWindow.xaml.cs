@@ -527,12 +527,16 @@ public partial class MainWindow : Window
             MoreStatsItem.Header = Strings.T("TrafficStatsMenu");
             MoreSettingsItem.Header = Strings.T("MoreSettings");
             MoreResetWindowSizeItem.Header = Strings.T("ResetWindowSize");
-            MoreHelpItem.Header = Strings.T("HelpDocumentation");
-            MoreStarItem.Header = Strings.T("GitHubStar");
-            MoreDocsItem.Header = Strings.T("DocumentationWiki");
+            MoreHelpItem.Header = Strings.T("Help");
+            MoreShortcutsItem.Header = Strings.T("ShortcutsSheetTitle");
+            MoreDocsItem.Header = Strings.T("OnlineDocs");
             MoreFaqItem.Header = Strings.T("Faq");
             MoreChangelogItem.Header = Strings.T("Changelog");
+            MoreIssuesItem.Header = Strings.T("ReportIssue");
+            MoreDiagItem.Header = Strings.T("CopyDiagInfo");
+            MoreStarItem.Header = Strings.T("GitHubStar");
             MoreWebsiteItem.Header = Strings.T("Website");
+            MoreTrayPinItem.Header = Strings.T("TrayMenuPinTip");
             MoreCheckUpdatesItem.Header = Strings.T("CheckForUpdates");
             MoreAboutItem.Header = Strings.T("AboutCyberWall");
             MoreAboutItem.InputGestureText = KeyboardShortcuts.About;
@@ -2602,7 +2606,7 @@ public partial class MainWindow : Window
     }
 
     private void MoreDonate_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://github.com/CyberGems/CyberWall#%EF%B8%8F-donate");
+        => OpenExternalUrl(HelpLinks.DonateUrl);
 
     private void RefreshRules_Click(object sender, RoutedEventArgs e)
         => RefreshRules(SearchBox.Text);
@@ -2615,16 +2619,25 @@ public partial class MainWindow : Window
     private async void MoreStar_Click(object sender, RoutedEventArgs e) => await GitHubStarService.StarAsync();
 
     private void MoreDocs_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://github.com/CyberGems/CyberWall/wiki");
+        => OpenExternalUrl(HelpLinks.WikiUrl);
 
     private void MoreFaq_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://github.com/CyberGems/CyberWall/wiki/FAQ");
+        => OpenExternalUrl(HelpLinks.FaqUrl);
 
     private void MoreChangelog_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://github.com/CyberGems/CyberWall/releases");
+        => OpenExternalUrl(HelpLinks.ChangelogUrl);
+
+    private void MoreIssues_Click(object sender, RoutedEventArgs e)
+        => OpenExternalUrl(HelpLinks.IssuesUrl);
+
+    private void MoreDiag_Click(object sender, RoutedEventArgs e)
+        => DiagnosticReport.TryCopyToClipboard(this, App.Settings);
 
     private void MoreWebsite_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://cybergems.org");
+        => OpenExternalUrl(HelpLinks.WebsiteUrl);
+
+    private void MoreTrayPin_Click(object sender, RoutedEventArgs e)
+        => ShowTrayPinTip(automatic: false);
 
     private void MoreCheckUpdates_Click(object sender, RoutedEventArgs e)
         => OpenAbout(checkUpdatesNow: true);

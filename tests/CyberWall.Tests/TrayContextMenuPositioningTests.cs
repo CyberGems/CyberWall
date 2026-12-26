@@ -146,10 +146,13 @@ public class TrayContextMenuPositioningTests
     public void PlacesFlyoutOnLeftForBottomRightTaskbarAndOnRightForLeftTaskbar()
     {
         var bounds = new Rectangle(0, 0, 1920, 1080);
-        const int cardPhysW = 375;   // 300 DIP * 1.25
-        const int flyoutSpanPx = 330; // 264 DIP * 1.25
-        const int totalPhysW = 705;   // 564 DIP * 1.25
+        var cardPhysW = (int)Math.Round(TrayContextMenuWindow.CardWithMarginDipWidth * 1.25);
+        var flyoutSpanPx = (int)Math.Round(TrayContextMenuWindow.FlyoutSpanDipWidth * 1.25);
+        var totalPhysW = (int)Math.Round(TrayContextMenuWindow.WindowDipWidth * 1.25);
         const int physH = 550;
+        Assert.Equal(375, cardPhysW);
+        Assert.Equal(455, flyoutSpanPx);
+        Assert.Equal(830, totalPhysW);
 
         // Bottom taskbar, click near bottom-right tray
         var bottomWork = new Rectangle(0, 0, 1920, 1040);
