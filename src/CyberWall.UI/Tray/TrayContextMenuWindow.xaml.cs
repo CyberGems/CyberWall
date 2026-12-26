@@ -25,10 +25,14 @@ public partial class TrayContextMenuWindow : Window
 {
     private enum TrayFlyoutKind { None, PauseAlerts, Help, Suite }
 
-    private const double MainCardDipWidth = 260.0;
-    private const double OuterShadowMarginDip = 20.0;
-    private const double CardWithMarginDipWidth = MainCardDipWidth + OuterShadowMarginDip * 2.0;
-    private const double FlyoutSpanDipWidth = MainCardDipWidth + 4.0;
+    internal const double MainCardDipWidth = 260.0;
+    internal const double OuterShadowMarginDip = 20.0;
+    internal const double CardWithMarginDipWidth = MainCardDipWidth + OuterShadowMarginDip * 2.0;
+    // Wide enough for the longest localized Help label in all six languages
+    // without trimming; shared by the pause, Help and Suite side flyouts.
+    internal const double FlyoutDipWidth = 360.0;
+    internal const double FlyoutSpanDipWidth = FlyoutDipWidth + 4.0;
+    internal const double WindowDipWidth = CardWithMarginDipWidth + FlyoutSpanDipWidth;
 
     private readonly MainWindow _mainWindow;
     private readonly FirewallService _svc;
@@ -354,15 +358,18 @@ public partial class TrayContextMenuWindow : Window
         HelpText.Text = Strings.T("Help");
         SuiteMenuText.Text = Strings.T("MoreFromCyberGems");
         SuiteBtn.Visibility = App.Settings.ShowAppRecommendations ? Visibility.Visible : Visibility.Collapsed;
-        SubStarText.Text = Strings.T("GitHubStar");
-        SubHelpText.Text = Strings.T("Help");
+        SubShortcutsText.Text = Strings.T("ShortcutsSheetTitle");
+        SubHelpText.Text = Strings.T("OnlineDocs");
         SubFaqText.Text = Strings.T("Faq");
         SubChangelogText.Text = Strings.T("Changelog");
+        SubIssuesText.Text = Strings.T("ReportIssue");
+        SubDiagText.Text = Strings.T("CopyDiagInfo");
+        SubStarText.Text = Strings.T("GitHubStar");
         SubWebsiteText.Text = Strings.T("Website");
         SubDonateText.Text = Strings.T("Donate");
-        SubAboutText.Text = $"{Strings.T("About")}...";
-        SubCheckUpdateText.Text = Strings.T("CheckForUpdates");
         SubTrayPinText.Text = Strings.T("TrayMenuPinTip");
+        SubCheckUpdateText.Text = Strings.T("CheckForUpdates");
+        SubAboutText.Text = Strings.T("AboutCyberWall");
         SuiteMoreText.Text = Strings.T("TraySuiteMoreDetails");
         PopulateSuiteApps();
         ExitText.Text = Strings.T("ExitApp");
@@ -972,7 +979,7 @@ public partial class TrayContextMenuWindow : Window
     private void SubHelp_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();
-        OpenUrl("https://github.com/CyberGems/CyberWall/wiki");
+        OpenUrl(HelpLinks.WikiUrl);
     }
 
     private void SubShortcuts_Click(object sender, RoutedEventArgs e)
@@ -984,25 +991,37 @@ public partial class TrayContextMenuWindow : Window
     private void SubFaq_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();
-        OpenUrl("https://github.com/CyberGems/CyberWall/wiki/FAQ");
+        OpenUrl(HelpLinks.FaqUrl);
     }
 
     private void SubChangelog_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();
-        OpenUrl("https://github.com/CyberGems/CyberWall/releases");
+        OpenUrl(HelpLinks.ChangelogUrl);
+    }
+
+    private void SubIssues_Click(object sender, RoutedEventArgs e)
+    {
+        CloseMenu();
+        OpenUrl(HelpLinks.IssuesUrl);
+    }
+
+    private void SubDiag_Click(object sender, RoutedEventArgs e)
+    {
+        CloseMenu();
+        DiagnosticReport.TryCopyToClipboard(_mainWindow, App.Settings);
     }
 
     private void SubWebsite_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();
-        OpenUrl("https://cybergems.org");
+        OpenUrl(HelpLinks.WebsiteUrl);
     }
 
     private void SubDonate_Click(object sender, RoutedEventArgs e)
     {
         CloseMenu();
-        OpenUrl("https://github.com/CyberGems/CyberWall#%EF%B8%8F-donate");
+        OpenUrl(HelpLinks.DonateUrl);
     }
 
     private void HeaderBrandButton_Click(object sender, RoutedEventArgs e)

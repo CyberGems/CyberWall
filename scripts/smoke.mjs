@@ -7,6 +7,7 @@ import path from 'node:path';
 // Release workflow hardening (SUITE-SECURITY.md section 6): pinned actions,
 // build provenance, SBOM and reusable-workflow pins must stay in place.
 execFileSync(process.execPath, ['scripts/check-release-workflow.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-help.mjs'], { stdio: 'inherit' });
 
 const APP = path.basename(process.cwd());
 const CHECKS = {

@@ -50,6 +50,10 @@ public class AboutDialogTests
                             var footer = Assert.IsType<StackPanel>(view.AboutFooterDonateBtn.Parent);
                             var donateIndex = footer.Children.IndexOf(view.AboutFooterDonateBtn);
                             Assert.Same(view.AboutFooterStarBtn, footer.Children[donateIndex - 1]);
+                            Assert.Equal(Strings.T("CopyDiagInfo"), view.AboutFooterDiagBtn.ToolTip);
+                            Assert.Equal(Strings.T("CopyDiagInfo"), AutomationProperties.GetName(view.AboutFooterDiagBtn));
+                            Assert.Equal(Strings.T("OnlineDocs"), view.AboutFooterDocsBtn.ToolTip);
+                            Assert.Equal(Strings.T("ReportIssue"), view.AboutFooterIssuesBtn.ToolTip);
                             var current = UpdateService.GetCurrentVersion();
                             var available = new UpdateCheckResult(current, new Version(current.Major + 1, 0), "vNext",
                                 "https://example.invalid/release", null, null, null, null, true, null);

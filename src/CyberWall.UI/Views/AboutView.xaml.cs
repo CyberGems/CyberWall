@@ -1,10 +1,7 @@
 using System.Diagnostics;
-using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -28,10 +25,6 @@ public partial class AboutView : UserControl
     }
 
     private string _gitHubStarStatusKey = "GitHubStar";
-    private const string RepoUrl = "https://github.com/CyberGems/CyberWall";
-    private const string WebsiteUrl = "https://cybergems.org";
-    private const string WikiUrl = "https://github.com/CyberGems/CyberWall/wiki";
-    private const string DonateUrl = "https://github.com/CyberGems/CyberWall#%EF%B8%8F-donate";
 
     private AppSettings _settings;
     internal AppSettings Settings { set => _settings = value; }
@@ -267,12 +260,12 @@ public partial class AboutView : UserControl
     private void AboutFooterWebsite_Click(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
-        OpenUrl(WebsiteUrl);
+        OpenUrl(HelpLinks.WebsiteUrl);
     }
 
-    private void AboutFooterWebsiteBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(WebsiteUrl);
+    private void AboutFooterWebsiteBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.WebsiteUrl);
 
-    private void AboutFooterDocs_Click(object sender, RoutedEventArgs e) => OpenUrl(WikiUrl);
+    private void AboutFooterDocs_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.WikiUrl);
 
     private async void AboutFooterStar_Click(object sender, RoutedEventArgs e)
     {
@@ -298,20 +291,14 @@ public partial class AboutView : UserControl
         AboutFooterStarBtn.IsEnabled = result != GitHubStarResult.Starred;
     }
 
-    private void AboutFooterGithub_Click(object sender, RoutedEventArgs e) => OpenUrl(RepoUrl);
+    private void AboutFooterGithub_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.RepoUrl);
 
-    private void AboutFooterIssues_Click(object sender, RoutedEventArgs e) => OpenUrl($"{RepoUrl}/issues");
+    private void AboutFooterIssues_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.IssuesUrl);
 
     private void AboutFooterDiag_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            System.Windows.Clipboard.SetText(BuildDiagnosticReport());
-        }
-        catch
-        {
+        if (!DiagnosticReport.TryCopyToClipboard(OwnerWindow, _settings))
             return;
-        }
 
         AboutFooterDiagBtn.ToolTip = Strings.T("DiagInfoCopied");
         _diagTipTimer?.Stop();
@@ -324,44 +311,9 @@ public partial class AboutView : UserControl
         _diagTipTimer.Start();
     }
 
-    private string BuildDiagnosticReport()
-    {
-        var win = OwnerWindow;
-        var displayLine = "Unknown";
-        try
-        {
-            if (win != null)
-            {
-                var hwnd = new WindowInteropHelper(win).Handle;
-                if (hwnd != IntPtr.Zero)
-                {
-                    var screen = System.Windows.Forms.Screen.FromHandle(hwnd);
-                    var dpi = VisualTreeHelper.GetDpi(win);
-                    displayLine = $"{screen.Bounds.Width}x{screen.Bounds.Height} at ({screen.Bounds.X}, {screen.Bounds.Y}), DPI {dpi.PixelsPerInchX:0} ({dpi.DpiScaleX * 100:0}%)";
-                }
-            }
-        }
-        catch { }
+    private void AboutFooterReleases_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.ReleasesUrl);
 
-        return string.Join(Environment.NewLine,
-            "CyberWall diagnostic report",
-            "",
-            $"- Version: {UpdateService.GetCurrentVersionLabel()}",
-            $"- OS: {RuntimeInformation.OSDescription}",
-            $"- Display: {displayLine}",
-            $"- Language: {_settings.Language} (resolved {Strings.Current})",
-            $"- Theme: {_settings.Theme}",
-            $"- Firewall enabled: {(_settings.FirewallEnabled ? "On" : "Off")} ({_settings.FirewallMode})",
-            $"- Run at startup: {(_settings.RunAtStartup ? "On" : "Off")} (minimized: {(_settings.StartMinimized ? "On" : "Off")})",
-            $"- Auto-backups: {(_settings.AutoBackupEnabled ? "On" : "Off")} ({_settings.AutoBackupFrequency}, keep {_settings.BackupRetentionCount})",
-            $"- Check for updates on startup: {(_settings.AutoCheckForUpdates ? "On" : "Off")}",
-            $"- Runtime: {RuntimeInformation.FrameworkDescription}",
-            $"- Local time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz} ({TimeZoneInfo.Local.DisplayName})");
-    }
-
-    private void AboutFooterReleases_Click(object sender, RoutedEventArgs e) => OpenUrl($"{RepoUrl}/releases");
-
-    private void AboutFooterDonate_Click(object sender, RoutedEventArgs e) => OpenUrl(DonateUrl);
+    private void AboutFooterDonate_Click(object sender, RoutedEventArgs e) => OpenUrl(HelpLinks.DonateUrl);
 
     private static void OpenUrl(string url)
     {
