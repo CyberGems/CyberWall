@@ -100,6 +100,15 @@ public class HelpMenuTests
     }
 
     [Fact]
+    public void TrayHelpTriggerAnnouncesTheLocalizedHelpLabel()
+    {
+        var xamlPath = Path.Combine(StringsTests.RepositoryRoot(), "src", "CyberWall.UI", "Tray", "TrayContextMenuWindow.xaml");
+        var root = XDocument.Load(xamlPath).Root!;
+        var trigger = root.Descendants().Single(e => e.Attribute(Xaml + "Name")?.Value == "HelpBtn");
+        Assert.Equal("Help", BindingKeyOf(trigger, "AutomationProperties.Name"));
+    }
+
+    [Fact]
     public void TrayHelpFlyoutFollowsFixedOrderAndUsesTheStandardIcons()
     {
         var xamlPath = Path.Combine(StringsTests.RepositoryRoot(), "src", "CyberWall.UI", "Tray", "TrayContextMenuWindow.xaml");
