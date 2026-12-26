@@ -17,8 +17,10 @@
 # fourth launch restores the Spanish UI, setting, maximized
 # window over the work area, always-on-top pin state and compact mode check with
 # graph and session entries disabled, restores the normal bounds when unmaximized
-# and shows the floating widget, tray menu and About dialog in Spanish. The isolated
-# profile pauses the firewall and leaves the real ProgramData profile untouched.
+# and shows the floating widget, tray menu and About dialog in Spanish. Finally it
+# checks the More > Help submenu and tray Help flyout in every shipped language
+# and theme. The isolated profile pauses the firewall and leaves the real
+# ProgramData profile untouched.
 #
 # Run it from an elevated PowerShell session: CyberWall.exe requires Administrator.
 #

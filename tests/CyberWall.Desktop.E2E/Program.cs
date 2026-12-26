@@ -4,10 +4,15 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
+using CyberWall.Common.I18n;
+using CyberWall.Common.Settings;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
+using FlaUI.Core.Input;
+using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 
 namespace CyberWall.Desktop.E2E;
@@ -35,7 +40,9 @@ namespace CyberWall.Desktop.E2E;
 /// interface language to Spanish; a fourth launch proves the translated UI and
 /// setting, the Spanish floating widget labels, tray menu and About dialog, the
 /// restored maximized window, always-on-top pin state and compact mode preference
-/// checked in the widget menu with graph and session entries disabled.
+/// checked in the widget menu with graph and session entries disabled. Finally it
+/// walks every shipped language and theme, proving the More > Help submenu and the
+/// tray Help flyout keep their standard labels and row order in each one.
 ///
 /// The test profile also switches off the firewall, the global hotkeys, the
 /// startup task and automatic backups, and the app's test-profile guards skip
@@ -95,6 +102,18 @@ internal static class Program
     private const int WidgetDragVertical = -120;
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+
+    private static readonly string[] HelpTrayKeys =
+    [
+        "ShortcutsSheetTitle", "OnlineDocs", "Faq", "Changelog", "ReportIssue", "CopyDiagInfo",
+        "GitHubStar", "Website", "Donate", "TrayMenuPinTip", "CheckForUpdates", "AboutCyberWall",
+    ];
+
+    private static readonly string[] HelpMoreKeys =
+    [
+        "ShortcutsSheetTitle", "OnlineDocs", "Faq", "Changelog", "ReportIssue", "CopyDiagInfo",
+        "GitHubStar", "Website", "TrayMenuPinTip", "CheckForUpdates", "AboutCyberWall",
+    ];
 
     /// <summary>DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, as the app itself declares.</summary>
     private static readonly IntPtr DpiAwarenessContextPerMonitorV2 = new(-4);
@@ -174,7 +193,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRealProfileUntouched(realProfileBefore);
-            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget graph and session visibility preferences, widget compact mode toggled from the menu and by double-click, widget always-on-top preference changed and restored across the next launches, disabled widget graph and session entries in compact mode, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, real profile untouched");
+            Console.WriteLine("E2E PASS: isolated profile, onboarding walked in the real app, Light theme and onboarding written to settings.json, theme restored after a relaunch, accent tint, main window bounds, dragged widget position, widget graph and session visibility preferences, widget compact mode toggled from the menu and by double-click, widget always-on-top preference changed and restored across the next launches, disabled widget graph and session entries in compact mode, maximized main window restored in the final launch, interface language changed to Spanish and restored with the floating widget, tray menu and About dialog translated after the final launch, About, tray menu and floating widget opened and closed, Help menus verified in six languages and three themes, real profile untouched");
             return 0;
         }
         catch (Exception ex)
@@ -711,6 +730,8 @@ internal static class Program
             "settings.json should keep TrafficWidgetShowGraph=false after the final launch");
         Assert(ReadSettings(profile).GetProperty("TrafficWidgetShowSession").GetBoolean(),
             "settings.json should keep TrafficWidgetShowSession=true after the final launch");
+
+        CheckHelpMatrix(exePath, profile);
     }
 
     private static Application Launch(string exePath, string profile)
@@ -1297,6 +1318,266 @@ internal static class Program
         Click(WaitForElement(automation, ResolveMenu, closeLabel,
             TimeSpan.FromSeconds(10), ControlType.Button));
         WaitForWindowGone(app.ProcessId, menuTitle, TimeSpan.FromSeconds(15));
+    }
+
+    private readonly record struct ElementBounds(
+        string Name, double Left, double Top, double Right, double Bottom, bool Offscreen);
+
+    private static void CheckHelpMatrix(string exePath, string profile)
+    {
+        foreach (var language in Languages.All)
+        {
+            foreach (var theme in Enum.GetValues<AppTheme>())
+            {
+                RunHelpCombo(exePath, profile, language, theme);
+                Console.WriteLine($"Help menus {language.Code}/{theme}: More and tray match");
+            }
+        }
+    }
+
+    private static void RunHelpCombo(string exePath, string profile, Lang language, AppTheme theme)
+    {
+        UpdateSettingsForHelpCombo(profile, language.Code, (int)theme);
+        using var app = Launch(exePath, profile);
+        using var automation = new UIA3Automation();
+        try
+        {
+            var closeLabel = RequiredString("CloseApp", language);
+            var mainHandle = WaitForMainWindowHandle(automation, app,
+                TimeSpan.FromMilliseconds(StartupTimeoutMs), closeLabel);
+            AutomationElement? ResolveMain() => WindowByHandle(automation, mainHandle);
+
+            // Confirm the requested theme reached the UI before checking its Help surfaces.
+            Click(WaitForElement(automation, ResolveMain, RequiredString("Settings", language),
+                TimeSpan.FromSeconds(30), ControlType.Button));
+            var themeLabel = theme switch
+            {
+                AppTheme.Gray => RequiredString("ThemeGray", language),
+                AppTheme.Light => RequiredString("ThemeLight", language),
+                _ => "CyberWall",
+            };
+            WaitForSelected(automation, ResolveMain, themeLabel, TimeSpan.FromSeconds(20));
+
+            CheckMoreHelpMenu(automation, app, ResolveMain, mainHandle, language);
+            CheckTrayHelpMenu(automation, app, profile, language);
+
+            Click(WaitForElement(automation, ResolveMain, closeLabel,
+                TimeSpan.FromSeconds(10), ControlType.Button));
+            WaitForExit(app, TimeSpan.FromSeconds(20));
+        }
+        finally
+        {
+            if (!app.HasExited)
+                app.Kill();
+        }
+    }
+
+    private static void UpdateSettingsForHelpCombo(string directory, string languageCode, int theme)
+    {
+        var path = Path.Combine(directory, "settings.json");
+        if (JsonNode.Parse(File.ReadAllText(path)) is not JsonObject settings)
+            throw new InvalidOperationException("settings.json is not a JSON object.");
+        settings["Language"] = languageCode;
+        settings["Theme"] = theme;
+        settings["OnboardingCompleted"] = true;
+        settings["MinimizeToTrayOnClose"] = false;
+        settings["StartMinimized"] = false;
+        settings["MainWindowMaximized"] = false;
+        settings["HasSeenTrayPinTip"] = true;
+        settings["ShowAppRecommendations"] = false;
+        settings["TrafficWidgetVisible"] = false;
+        File.WriteAllText(path, settings.ToJsonString(WriteOptions));
+    }
+
+    private static string RequiredString(string key, Lang language) =>
+        Strings.Get(key, language)
+        ?? throw new InvalidOperationException($"Catalog '{language.Code}' is missing '{key}'.");
+
+    private static void CheckMoreHelpMenu(UIA3Automation automation, Application app,
+        Func<AutomationElement?> resolveMain, IntPtr mainHandle, Lang language)
+    {
+        var moreLabel = RequiredString("MoreOptions", language);
+        var helpLabel = RequiredString("Help", language);
+        var expected = HelpMoreKeys.Select(key => RequiredString(key, language)).ToArray();
+
+        SetForegroundWindow(mainHandle);
+        Thread.Sleep(200);
+        var aboutItem = TryOpenHelpMenuItem(automation, app, resolveMain, moreLabel, helpLabel, expected[^1]);
+        if (aboutItem is null)
+            throw new TimeoutException(
+                $"The More > {helpLabel} > {expected[^1]} path did not open for {language.Code}.");
+
+        var items = WaitForNamedMenuItems(automation, app.ProcessId, expected, TimeSpan.FromSeconds(5));
+        AssertSequence($"More Help ({language.Code})", expected, items);
+        DismissMoreMenus(automation, app, resolveMain, moreLabel, helpLabel, expected[0]);
+    }
+
+    private static List<ElementBounds> WaitForNamedMenuItems(UIA3Automation automation, int processId,
+        IReadOnlyList<string> expected, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        List<ElementBounds> found = [];
+        while (DateTime.UtcNow < deadline)
+        {
+            found = NamedMenuItems(automation, processId, expected);
+            if (expected.All(name => found.Any(item => string.Equals(item.Name, name, StringComparison.Ordinal))))
+                return found;
+            Thread.Sleep(150);
+        }
+        return found;
+    }
+
+    private static List<ElementBounds> NamedMenuItems(UIA3Automation automation, int processId,
+        IReadOnlyCollection<string> expected)
+    {
+        var wanted = new HashSet<string>(expected, StringComparer.Ordinal);
+        var found = new List<ElementBounds>();
+        foreach (var window in automation.GetDesktop().FindAllChildren())
+        {
+            try
+            {
+                var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                _ = GetWindowThreadProcessId(handle, out var owner);
+                if (owner != (uint)processId)
+                    continue;
+                if (handle != IntPtr.Zero && !IsWindowVisible(handle))
+                    continue;
+                foreach (var match in window.FindAllDescendants(cf => cf.ByControlType(ControlType.MenuItem)))
+                {
+                    try
+                    {
+                        var name = match.Name;
+                        if (!wanted.Contains(name) || match.IsOffscreen)
+                            continue;
+                        var bounds = match.BoundingRectangle;
+                        if (bounds.Width <= 0 || bounds.Height <= 0)
+                            continue;
+                        found.Add(new ElementBounds(name, bounds.Left, bounds.Top,
+                            bounds.Right, bounds.Bottom, false));
+                    }
+                    catch (COMException)
+                    {
+                        // A stale menu item is rebuilt on the next pass.
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // A window that closed mid-enumeration is simply skipped.
+            }
+        }
+        // WPF exposes the same context-menu row through more than one UIA host;
+        // collapse copies at the same position before checking the visible order.
+        return found
+            .GroupBy(item => (item.Name, Top: Math.Round(item.Top)))
+            .Select(group => group.First())
+            .OrderBy(item => item.Top)
+            .ThenBy(item => item.Left)
+            .ToList();
+    }
+
+    private static void DismissMoreMenus(UIA3Automation automation, Application app,
+        Func<AutomationElement?> resolveMain, string moreLabel, string helpLabel, string firstItemLabel)
+    {
+        bool Open() =>
+            FindMenuItemInProcessWindows(automation, app.ProcessId, helpLabel) is not null
+            || FindMenuItemInProcessWindows(automation, app.ProcessId, firstItemLabel) is not null;
+
+        for (var attempt = 0; attempt < 4 && Open(); attempt++)
+        {
+            Keyboard.Press(VirtualKeyShort.ESCAPE);
+            Thread.Sleep(250);
+        }
+        if (Open())
+        {
+            var moreButton = WaitForElement(automation, resolveMain, moreLabel,
+                TimeSpan.FromSeconds(10), ControlType.Button);
+            Click(moreButton);
+            Thread.Sleep(300);
+        }
+        Assert(!Open(), $"The More menu did not close after checking {firstItemLabel}.");
+    }
+
+    private static void CheckTrayHelpMenu(UIA3Automation automation, Application app, string profile, Lang language)
+    {
+        var menuTitle = RequiredString("WindowTrayMenu", language);
+        var closeLabel = RequiredString("Close", language);
+        var helpLabel = RequiredString("Help", language);
+        var expected = HelpTrayKeys.Select(key => RequiredString(key, language)).ToArray();
+
+        SetCursorToScreenCenter();
+        SendTestCommand(CommandFile(profile), "open-tray-menu");
+        var menu = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), menuTitle);
+        AutomationElement? ResolveMenu() => WindowByTitle(automation, app.ProcessId, menuTitle);
+        var helpButton = WaitForElement(automation, ResolveMenu, helpLabel,
+            TimeSpan.FromSeconds(10), ControlType.Button);
+        Click(helpButton);
+
+        var items = WaitForTrayHelpLabels(ResolveMenu, expected, TimeSpan.FromSeconds(5));
+        AssertSequence($"tray Help ({language.Code})", expected, items);
+
+        // Opening the flyout can grow the size-to-content tray window; read its
+        // settled bounds before checking that every row stays inside.
+        Thread.Sleep(250);
+        var windowRect = (ResolveMenu() ?? menu).BoundingRectangle;
+        foreach (var item in items)
+        {
+            Assert(!item.Offscreen && item.Left >= windowRect.Left - 1 && item.Right <= windowRect.Right + 1
+                && item.Top >= windowRect.Top - 1 && item.Bottom <= windowRect.Bottom + 1,
+                $"tray Help row '{item.Name}' ({item.Left},{item.Top})-({item.Right},{item.Bottom}) leaves its window ({windowRect.Left},{windowRect.Top})-({windowRect.Right},{windowRect.Bottom}) in {language.Code}.");
+        }
+
+        Click(WaitForElement(automation, ResolveMenu, closeLabel,
+            TimeSpan.FromSeconds(10), ControlType.Button));
+        WaitForWindowGone(app.ProcessId, menuTitle, TimeSpan.FromSeconds(15));
+    }
+
+    private static List<ElementBounds> WaitForTrayHelpLabels(Func<AutomationElement?> resolveMenu,
+        IReadOnlyList<string> expected, TimeSpan timeout)
+    {
+        var wanted = new HashSet<string>(expected, StringComparer.Ordinal);
+        var deadline = DateTime.UtcNow + timeout;
+        var found = new List<ElementBounds>();
+        while (DateTime.UtcNow < deadline)
+        {
+            found.Clear();
+            var root = resolveMenu();
+            if (root is not null)
+            {
+                foreach (var match in root.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)))
+                {
+                    try
+                    {
+                        var name = match.Name;
+                        if (!wanted.Contains(name) || match.IsOffscreen)
+                            continue;
+                        var bounds = match.BoundingRectangle;
+                        if (bounds.Width <= 0 || bounds.Height <= 0)
+                            continue;
+                        found.Add(new ElementBounds(name, bounds.Left, bounds.Top,
+                            bounds.Right, bounds.Bottom, false));
+                    }
+                    catch (COMException)
+                    {
+                        // A stale label is rebuilt on the next pass.
+                    }
+                }
+            }
+            if (expected.All(name => found.Any(item => string.Equals(item.Name, name, StringComparison.Ordinal))))
+                break;
+            Thread.Sleep(150);
+        }
+        return found
+            .OrderBy(item => item.Top)
+            .ThenBy(item => item.Left)
+            .ToList();
+    }
+
+    private static void AssertSequence(string label, IReadOnlyList<string> expected, IReadOnlyList<ElementBounds> found)
+    {
+        var actual = found.Select(item => item.Name).ToArray();
+        Assert(expected.SequenceEqual(actual, StringComparer.Ordinal),
+            $"{label} row order differs: expected [{string.Join(" | ", expected)}], got [{string.Join(" | ", actual)}].");
     }
 
     private static void SetCursorToScreenCenter()
