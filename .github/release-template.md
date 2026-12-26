@@ -18,15 +18,23 @@ Adds searchable Settings, a unified pill switch style and dimmed dialog veils wi
 
 ### ✨ Key Features & Highlights
 
+**New features**
+
 - 🔎 Settings has a pinned search field that filters all six sections as you type and matches labels, descriptions, section titles, theme and tint names while ignoring case and accents; `Ctrl+F` focuses it and `Escape` clears the query.
-- ☑️ Every switch uses one pill toggle style in four sizes across Settings, the tray and the rules, with the check centred at each size, and the plain check boxes share one style.
-- 🪟 Dialogs dim the window behind them, pulse when you click outside, and show Enter and Esc keycap hints on their buttons, including the welcome guide and the About update check.
 - ⌨️ A searchable keyboard shortcuts sheet opens with `Ctrl+/` or from the widget menu; the shortcut recorder refuses chords the window resolves first, and copy executable name moves to `Alt+C`.
 - 🎛️ The floating traffic widget gains a Mini view with a large speed readout and blinking activity LEDs, each view has its own width and an animated switch, and the More menu groups the views in a Widget view submenu.
-- 🎨 Theme and accent tint share one unified picker, the near-duplicate teal tint is replaced with a distinct coral, and controls repaint live when the theme or tint changes.
 - 🧭 The first-run welcome guide follows the suite standard, with a dimmed veil over the window and matching button and checkbox styling.
+
+**Improvements**
+
+- ☑️ Every switch uses one pill toggle style in four sizes across Settings, the tray and the rules, with the check centred at each size, and the plain check boxes share one style.
+- 🪟 Dialogs dim the window behind them, pulse when you click outside, and show Enter and Esc keycap hints on their buttons, including the welcome guide and the About update check.
+- 🎨 Theme and accent tint share one unified picker, the near-duplicate teal tint is replaced with a distinct coral, and controls repaint live when the theme or tint changes.
 - ⚙️ Settings rows gain section descriptions, a consolidated text scale and icons on every main row, and the protection LED sits beside the title, opens the protection details and zooms slightly on hover.
 - 💠 Suite adaptive branding tokens and a vector brand icon update the logo across the app, and the tray pin tip anchors to the tray display.
+
+**Documentation**
+
 - 📚 Both READMEs document the widget views, themes, accent tints, welcome guide and settings search, and correct outdated claims in their tables and signing notes.
 
 <details>
@@ -42,15 +50,23 @@ Añade Configuración con búsqueda, un estilo único de interruptor de píldora
 
 ### ✨ Novedades destacadas
 
+**Funciones nuevas**
+
 - 🔎 Configuración tiene un campo de búsqueda fijo que filtra las seis secciones mientras escribes y busca en etiquetas, descripciones, títulos de sección, nombres de tema y tinte sin distinguir mayúsculas ni acentos; `Ctrl+F` lo enfoca y `Escape` borra la consulta.
-- ☑️ Todos los interruptores usan un solo estilo de píldora en cuatro tamaños en Configuración, la bandeja y las reglas, con la marca centrada en cada tamaño, y las casillas simples comparten un estilo.
-- 🪟 Los diálogos oscurecen la ventana tras ellos, pulsan al hacer clic fuera y muestran indicadores de tecla Enter y Esc en sus botones, incluido el asistente de bienvenida y la comprobación de actualizaciones de Acerca de.
 - ⌨️ Una hoja de atajos de teclado con búsqueda se abre con `Ctrl+/` o desde el menú del widget; el grabador de atajos rechaza las combinaciones que la ventana resuelve antes y copiar el nombre del ejecutable pasa a `Alt+C`.
 - 🎛️ El widget flotante de tráfico gana una vista Mini con una lectura grande de velocidad y LEDs de actividad intermitentes, cada vista tiene su propio ancho y un cambio animado, y el menú Más agrupa las vistas en un submenú de vista del widget.
-- 🎨 Tema y tinte de acento comparten un selector único, el tinte turquesa casi duplicado se sustituye por un coral distinto y los controles se repintan en vivo al cambiar de tema o tinte.
 - 🧭 La guía de bienvenida de primer arranque sigue el estándar de la suite, con un velo oscuro sobre la ventana y el mismo estilo de botones y casillas.
+
+**Mejoras**
+
+- ☑️ Todos los interruptores usan un solo estilo de píldora en cuatro tamaños en Configuración, la bandeja y las reglas, con la marca centrada en cada tamaño, y las casillas simples comparten un estilo.
+- 🪟 Los diálogos oscurecen la ventana tras ellos, pulsan al hacer clic fuera y muestran indicadores de tecla Enter y Esc en sus botones, incluido el asistente de bienvenida y la comprobación de actualizaciones de Acerca de.
+- 🎨 Tema y tinte de acento comparten un selector único, el tinte turquesa casi duplicado se sustituye por un coral distinto y los controles se repintan en vivo al cambiar de tema o tinte.
 - ⚙️ Las filas de Configuración ganan descripciones de sección, una escala de texto consolidada e iconos en cada fila principal, y el LED de protección queda junto al título, abre los detalles de protección y se amplía ligeramente al pasar el cursor.
 - 💠 Los tokens de marca adaptativos y un icono de marca vectorial de la suite actualizan el logo en toda la aplicación, y el aviso para fijar el icono en la bandeja se ancla a la pantalla de la bandeja.
+
+**Documentación**
+
 - 📚 Ambos README documentan las vistas del widget, los temas, los tintes de acento, la guía de bienvenida y la búsqueda de Configuración, y corrigen afirmaciones obsoletas en sus tablas y notas de firma.
 
 ### ℹ️ Antes de instalar
