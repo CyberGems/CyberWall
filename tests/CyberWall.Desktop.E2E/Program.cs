@@ -1168,16 +1168,16 @@ internal static class Program
     {
         // Open About from the title-bar More menu, the same path a user takes:
         // More > Help submenu > About CyberWall...
-        Click(WaitForElement(automation, resolveMain, moreOptionsName,
-            TimeSpan.FromSeconds(10), ControlType.Button));
-        var helpItem = WaitForElementInProcessWindows(automation, app.ProcessId,
-            helpItemName, TimeSpan.FromSeconds(15), ControlType.MenuItem);
-        if (helpItem.Patterns.ExpandCollapse.PatternOrDefault is { } expand)
-            expand.Expand();
-        else
-            Click(helpItem);
-        var aboutItem = WaitForElementInProcessWindows(automation, app.ProcessId,
-            aboutItemName, TimeSpan.FromSeconds(15), ControlType.MenuItem);
+        //
+        // A ContextMenu is dismissed when the foreground leaves it, so the
+        // Automation click that toggles More can leave the popup closed (the
+        // first pass opens and closes it in the same call). Each attempt opens
+        // More again only while the menu is not up, so a retry never closes a
+        // menu that a previous attempt left open.
+        var aboutItem = TryOpenHelpMenuItem(automation, app, resolveMain,
+            moreOptionsName, helpItemName, aboutItemName)
+            ?? throw new TimeoutException(
+                $"The More > {helpItemName} > {aboutItemName} path did not open the About entry.");
         ClickModal(aboutItem);
 
         var about = WaitForWindow(automation, app, TimeSpan.FromSeconds(20), windowTitle);
@@ -1193,6 +1193,89 @@ internal static class Program
             TimeSpan.FromSeconds(10), ControlType.Button));
         WaitForWindowGone(app.ProcessId, windowTitle, TimeSpan.FromSeconds(15));
     }
+
+    /// <summary>
+    /// Opens More > Help and returns the requested row, or null after the last
+    /// attempt. More is only reopened while its popup is absent, so a retry
+    /// cannot toggle an open menu closed.
+    /// </summary>
+    private static AutomationElement? TryOpenHelpMenuItem(UIA3Automation automation, Application app,
+        Func<AutomationElement?> resolveMain, string moreOptionsName,
+        string helpItemName, string aboutItemName, int attempts = 4)
+    {
+        const string moreMenuTitle = "More options";
+        for (var attempt = 1; attempt <= attempts; attempt++)
+        {
+            var menuIsUp = MenuWindowIsOpen(app.ProcessId, moreMenuTitle)
+                || FindMenuItemInProcessWindows(automation, app.ProcessId, helpItemName) is not null;
+            if (!menuIsUp)
+            {
+                var moreButton = WaitForElement(automation, resolveMain, moreOptionsName,
+                    TimeSpan.FromSeconds(10), ControlType.Button);
+                Click(moreButton);
+                Thread.Sleep(400);
+            }
+
+            if (FindMenuItemInProcessWindows(automation, app.ProcessId, helpItemName) is { } helpItem)
+            {
+                if (helpItem.Patterns.ExpandCollapse.PatternOrDefault is { } expand)
+                    expand.Expand();
+                else
+                    Click(helpItem);
+                Thread.Sleep(300);
+            }
+
+            for (var poll = 0; poll < 10; poll++)
+            {
+                if (FindMenuItemInProcessWindows(automation, app.ProcessId, aboutItemName) is { } item)
+                    return item;
+                Thread.Sleep(200);
+            }
+
+            // The popup closed on its own: let it settle and retry from scratch.
+            Console.WriteLine($"Retrying: More > {helpItemName} (attempt {attempt} of {attempts})");
+            Thread.Sleep(300);
+        }
+        return null;
+    }
+
+    /// <summary>Finds a menu item by name without waiting; null means it is not up.</summary>
+    private static AutomationElement? FindMenuItemInProcessWindows(UIA3Automation automation,
+        int processId, string name)
+    {
+        foreach (var window in automation.GetDesktop().FindAllChildren())
+        {
+            try
+            {
+                var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                _ = GetWindowThreadProcessId(handle, out var owner);
+                if (owner != (uint)processId)
+                    continue;
+                if (handle != IntPtr.Zero && !IsWindowVisible(handle))
+                    continue;
+                foreach (var match in window.FindAllDescendants(cf => cf.ByName(name)))
+                {
+                    try
+                    {
+                        if (match.ControlType == ControlType.MenuItem)
+                            return match;
+                    }
+                    catch (COMException)
+                    {
+                        // A stale element is rebuilt on the next pass.
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // A window that closed mid-enumeration is simply skipped.
+            }
+        }
+        return null;
+    }
+
+    private static bool MenuWindowIsOpen(int processId, string title)
+        => FindWindowHandle(processId, title, exact: false) != IntPtr.Zero;
 
     private static void OpenAndCloseTrayMenu(UIA3Automation automation, Application app, string profile,
         string menuTitle = TrayMenuTitle, string actionLabel = "Hide CyberWall", string closeLabel = "Close")
@@ -1560,8 +1643,12 @@ internal static class Program
         int processId, string name, TimeSpan timeout, ControlType? controlType = null)
     {
         var deadline = DateTime.UtcNow + timeout;
+        // A failure here has to say what the windows do expose: an element with
+        // another name, or no popup at all, are different defects.
+        var seen = new List<string>();
         while (DateTime.UtcNow < deadline)
         {
+            seen.Clear();
             foreach (var window in automation.GetDesktop().FindAllChildren())
             {
                 try
@@ -1584,6 +1671,19 @@ internal static class Program
                             // A stale element is rebuilt on the next pass.
                         }
                     }
+                    var title = string.Empty;
+                    try { title = window.Name; } catch (COMException) { }
+                    foreach (var candidate in window.FindAllDescendants(cf => cf.ByControlType(controlType ?? ControlType.MenuItem)))
+                    {
+                        try
+                        {
+                            seen.Add($"{candidate.Name} [{candidate.ControlType}] in '{title}'");
+                        }
+                        catch (COMException)
+                        {
+                            // A stale element is rebuilt on the next pass.
+                        }
+                    }
                 }
                 catch (Exception)
                 {
@@ -1592,7 +1692,9 @@ internal static class Program
             }
             Thread.Sleep(300);
         }
-        throw new TimeoutException($"No window of process {processId} exposes '{name}'.");
+        var visible = seen.Distinct().Take(30).ToList();
+        throw new TimeoutException($"No window of process {processId} exposes '{name}'. "
+            + (visible.Count == 0 ? "No visible menu entries were found." : "Visible: " + string.Join("; ", visible)));
     }
 
     private static void WaitForElementGoneInProcessWindows(UIA3Automation automation,
