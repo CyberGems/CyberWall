@@ -347,6 +347,7 @@ public partial class TrayContextMenuWindow : Window
             : MediaColor.FromArgb(102, 255, 183, 77));
         if (HeaderDevBadge.Child is TextBlock devText)
         {
+            devText.Text = "Dev";
             devText.Foreground = new SolidColorBrush(isLight
                 ? MediaColor.FromRgb(180, 83, 9)
                 : MediaColor.FromRgb(255, 183, 77));
