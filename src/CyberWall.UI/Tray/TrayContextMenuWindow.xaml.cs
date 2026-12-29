@@ -339,6 +339,21 @@ public partial class TrayContextMenuWindow : Window
     private void LoadLocalizedStrings()
     {
         HeaderVersionText.Text = UpdateService.GetCurrentVersionLabel();
+#if DEBUG
+        var isLight = System.Windows.Application.Current?.TryFindResource("BgBrush") is SolidColorBrush bg
+            && bg.Color.R > 180 && bg.Color.G > 180 && bg.Color.B > 180;
+        HeaderDevBadge.BorderBrush = new SolidColorBrush(isLight
+            ? MediaColor.FromArgb(90, 180, 83, 9)
+            : MediaColor.FromArgb(102, 255, 183, 77));
+        if (HeaderDevBadge.Child is TextBlock devText)
+        {
+            devText.Text = "Dev";
+            devText.Foreground = new SolidColorBrush(isLight
+                ? MediaColor.FromRgb(180, 83, 9)
+                : MediaColor.FromRgb(255, 183, 77));
+        }
+        HeaderDevBadge.Visibility = Visibility.Visible;
+#endif
         UpdateOpenAppState();
         NotifMenuText.Text = Strings.T("Notifications");
         PauseAlertsText.Text = Strings.T("PauseFloatingAlerts");

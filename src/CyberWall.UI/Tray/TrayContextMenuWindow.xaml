@@ -402,6 +402,9 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock FontSize="13.5" VerticalAlignment="Center"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Wall" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
                                             <TextBlock x:Name="HeaderVersionText" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="5,0,0,0" IsHitTestVisible="False"/>
+                                            <Border x:Name="HeaderDevBadge" VerticalAlignment="Center" Margin="6,0,0,0" Padding="5,1" CornerRadius="4" BorderThickness="1" BorderBrush="#66FFB74D" Visibility="Collapsed" IsHitTestVisible="False">
+                                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#FFB74D"/>
+                                            </Border>
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
