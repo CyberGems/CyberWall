@@ -50,6 +50,11 @@ public static class AppIconHelper
         try
         {
             var icon = (Icon)Icon.FromHandle(handle).Clone();
+#if DEBUG
+            var devIcon = DevTrayBadge.Apply(icon);
+            icon.Dispose();
+            icon = devIcon;
+#endif
             LimitedIcons[key] = icon;
             return icon;
         }
@@ -107,6 +112,11 @@ public static class AppIconHelper
         var icon = muted
             ? CreateIconBitmap(CreateMutedBitmap(size))
             : LoadOriginalIcon(size) ?? CreateIconBitmap(GenerateShieldBitmap(size));
+#if DEBUG
+        var devIcon = DevTrayBadge.Apply(icon);
+        icon.Dispose();
+        icon = devIcon;
+#endif
         cache[size] = icon;
         return icon;
     }
