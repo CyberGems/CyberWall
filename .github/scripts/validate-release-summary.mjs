@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 const templateUrl = new URL('../release-template.md', import.meta.url);
 const template = readFileSync(templateUrl, 'utf8');
+const props = readFileSync(new URL('../../Directory.Build.props', import.meta.url), 'utf8');
+const version = props.match(/<Version>([^<]+)<\/Version>/)?.[1] ?? '0.0.0';
 const startMarker = '<!-- changelog-summary:start -->';
 const endMarker = '<!-- changelog-summary:end -->';
 const errors = [];
@@ -86,9 +88,26 @@ for (const [label, heading] of [
   if (!bullets) errors.push(`${label} has no bullets.`);
 }
 
+// GitHub truncates release bodies around 10,000 characters in the releases list
+// preview and can cut a link or table in half. Keep the rendered body below it.
+const MAX_RENDERED_CHARS = 9700;
+const rendered = template
+  .replace(/\{\{VERSION_NUM\}\}/g, version)
+  .replace(/\{\{VERSION\}\}/g, `v${version}`)
+  .replace(/\{\{INSTALLER_HASH\}\}/g, 'x'.repeat(64))
+  .replace(/\{\{PORTABLE_HASH\}\}/g, 'x'.repeat(64))
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/\r\n/g, '\n')
+  .trim();
+if (rendered.length > MAX_RENDERED_CHARS) {
+  errors.push(
+    `Rendered release notes are ${rendered.length} characters; keep them at ${MAX_RENDERED_CHARS} or fewer so GitHub does not truncate the preview and break the footer.`,
+  );
+}
+
 if (errors.length > 0) {
   for (const error of errors) console.error(`::error::${error}`);
   process.exit(1);
 }
 
-console.log(`Release summary valid: ${words.length} words.`);
+console.log(`Release summary valid: ${words.length} words; rendered notes ${rendered.length}/${MAX_RENDERED_CHARS} chars.`);
