@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberWall",
+  "slug": "cyberwall",
+  "harness": {
+    "stack": "C# · WPF · .NET 10",
+    "publishMode": "publish-helper",
+    "defaultCommand": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+    "profileIsolation": "In-process WPF capture host (scripts/capture-shots/CyberWallCapture.csproj) seeding realistic in-memory rules, traffic telemetry, connection log entries and GeoIP metadata with zero elevation and zero writes to %ProgramData%\\CyberWall.",
+    "backdrop": {
+      "default": "#070b13",
+      "light": "#eef1f6",
+      "gray": "#09090b"
+    },
+    "technicalNotes": [
+      "All 11 website views publish at 1600x900 desktop-framed scenes with Windows 11 taskbar; raw unframed main-{lang}.png and main-light-{lang}.png feed the diagonal Dark/Light README featured banner.",
+      "Floating surfaces (prompt, alerts, widget, tray-menu) render with Pbgra32 alpha and trim cleanly so captures.mjs stage composites them directly over desktop wallpapers without opaque boxes or baked headers."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERWALL_NO_PROJECT_ORION",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never use 'Project Orion' or 'Orion Sync Daemon' in seeded adapter names, rule paths, bandwidth consumers, or connection logs; use neutral CyberGems/developer sample names.",
+      "reason": "Suite standard forbids placeholder 'Project Orion' branding in published captures.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERWALL_NO_BAKED_HEADERS",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never composite fake dark-grid title banners onto tray-menu, widget, or prompt; emit transparent Pbgra32 PNGs and let captures.mjs stage frame them cleanly over real wallpapers and the Windows 11 taskbar.",
+      "reason": "Suite standard prohibits drawn chrome or baked title headers on gallery captures.",
+      "enforcedBy": "scripts/capture-shots/Program.cs + captures.mjs stage"
+    },
+    {
+      "id": "CYBERWALL_ACTIVE_PROTECTION_STATE",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Display Protection Active (green toggle ON, Ask mode) in main, main-light, main-gray, widget, and tray-menu without elevating or modifying real Windows Firewall state.",
+      "reason": "Shows CyberWall's real active protection look while staying safe and unprivileged.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERWALL_NO_DEV_BADGE",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Hide HeaderDevBadge in TrayContextMenuWindow before capturing tray-menu so Debug capture-host builds match installed release builds.",
+      "reason": "Debug builds show a Dev header chip that does not appear in release builds.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERWALL_TRAY_FLYOUT_ALIGNMENT",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Anchor tray-menu on the left half so PauseAlertsFlyout opens to the right and assert Math.Abs(panelTop - expected) <= 2 inside FlyoutSlot.",
+      "reason": "Suite standard fixes left main card and right-opening flyout aligned to its trigger row.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Firewall Dashboard (Default Dark)",
+        "es": "Firewall (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "single",
+        "mainSrc": "CyberWall/docs/screenshots/main-{lang}.png",
+        "lightSrc": "CyberWall/docs/screenshots/main-light-{lang}.png"
+      },
+      "seed": "Protection Active (Ask mode), live 60s traffic spline, 6 allowed and 5 blocked CyberGems/developer rules with country flags and active throughput pills",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Seed NetworkSpeedService, ProcessBandwidthService, ProcessTrafficTracker, 11 rules and GeoIP entries in memory.",
+        "Render MainWindow on Firewall tab (AppTheme.CyberWall) at 1260x740 DIP with Protection Active visually.",
+        "Save raw main-{lang}.png for README and featured banner; stage onto wave-bloom (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberWall Firewall dashboard with green Protection Active switch, live 60s traffic chart, allowed/blocked rule groups and country flags over wave-bloom."
+      ],
+      "mustSee": [
+        "Green Protection Active switch, populated Allowed (6) and Blocked (5) rules, country flags and live throughput pills."
+      ],
+      "mustNotSee": [
+        "Project Orion placeholder names or disabled protection warning."
+      ],
+      "assertions": [
+        "AllowedGrid and BlockedGrid populated",
+        "Protection Active visual state"
+      ]
+    },
+    "main-light": {
+      "label": {
+        "en": "Firewall Dashboard (Light)",
+        "es": "Firewall (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Same active Firewall dashboard on warm off-white Light theme",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-light-{lang}.png",
+      "recipe": [
+        "Apply AppTheme.Light and render MainWindow on Firewall tab.",
+        "Save raw main-light-{lang}.png (also feeds README featured split); stage onto landscape-coast (1600x900) with light taskbar."
+      ],
+      "scene": [
+        "CyberWall Firewall dashboard on the warm off-white Light theme over landscape-coast."
+      ],
+      "mustSee": [
+        "Crisp dark inks on pale surfaces, green Protection Active toggle and populated rules."
+      ],
+      "mustNotSee": [
+        "Washed-out text or Project Orion names."
+      ],
+      "assertions": [
+        "AppTheme.Light applied"
+      ]
+    },
+    "main-gray": {
+      "label": {
+        "en": "Firewall Dashboard (Gray)",
+        "es": "Firewall (Gris)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "gray",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Same active Firewall dashboard on sober Gray theme",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-gray-{lang}.png",
+      "recipe": [
+        "Apply AppTheme.Gray and render MainWindow on Firewall tab.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberWall Firewall dashboard on the sober Gray theme keeping cyan on branding over landscape-dusk."
+      ],
+      "mustSee": [
+        "Sober gray surfaces, readable rules and green active protection indicator."
+      ],
+      "mustNotSee": [
+        "Project Orion names or clipped chrome."
+      ],
+      "assertions": [
+        "AppTheme.Gray applied"
+      ]
+    },
+    "traffic": {
+      "label": {
+        "en": "Traffic Monitor",
+        "es": "Monitor de tráfico"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Traffic Monitor tab with 60s Download/Upload spline graph, Ethernet · CyberGems LAN adapter and 6 active bandwidth consumers",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "traffic-{lang}.png",
+      "recipe": [
+        "Switch MainWindow to MainTab.TrafficMonitor, call UpdateData(), render and save raw traffic-{lang}.png.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Traffic Monitor tab showing download/upload speed cards, rolling 60s graph and top bandwidth consumers over wave-cobalt."
+      ],
+      "mustSee": [
+        "Ethernet · CyberGems LAN adapter, populated 60s graph and 6 realistic apps."
+      ],
+      "mustNotSee": [
+        "Project Orion or Orion Sync Daemon."
+      ],
+      "assertions": [
+        "ConsumersList populated"
+      ]
+    },
+    "connections": {
+      "label": {
+        "en": "Connections Log",
+        "es": "Conexiones"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Connections Log tab showing 14 Allowed and Blocked outbound/inbound events with RFC 5737 IPs, country flags and PIDs",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "connections-{lang}.png",
+      "recipe": [
+        "Switch MainWindow to MainTab.ConnectionsLog, seed 14 LogItem entries with GeoIP flags, render and save raw connections-{lang}.png.",
+        "Stage onto wave-ribbon (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Connections Log tab listing Allowed and Blocked network events with country flags, endpoints and PIDs over wave-ribbon."
+      ],
+      "mustSee": [
+        "14 populated rows with Allowed/Blocked pills, direction badges, country flags and RFC 5737 endpoints."
+      ],
+      "mustNotSee": [
+        "Empty log state or Project Orion names."
+      ],
+      "assertions": [
+        "LogGrid contains 14 entries"
+      ]
+    },
+    "statistics": {
+      "label": {
+        "en": "Statistics Dashboard",
+        "es": "Estadísticas"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Statistics dashboard computed from the seeded connection entries showing totals, blocked/allowed ratios, direction split, top apps and top countries",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "statistics-{lang}.png",
+      "recipe": [
+        "Switch MainWindow to MainTab.Statistics, seed entries into StatisticsView and invoke ComputeDashboard().",
+        "Stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Statistics dashboard displaying event totals, blocked/allowed cards, direction split, top apps and top destination countries over landscape-aurora."
+      ],
+      "mustSee": [
+        "Non-zero metrics, top apps bar list and top countries list."
+      ],
+      "mustNotSee": [
+        "No-data empty state or Project Orion names."
+      ],
+      "assertions": [
+        "DashboardView visible"
+      ]
+    },
+    "prompt": {
+      "label": {
+        "en": "Connection Prompts (Single & Stack)",
+        "es": "Avisos de conexión (simple y stack)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "alignBottom": true
+      },
+      "seed": "Side-by-side real PromptStackWindow instances: a single outbound prompt for CyberStudio Sync (left) and a 3-card stacked prompt showing count badge 3, two visible cards (Code Studio and LegacyUpdater) and header Allow all / Block all controls (right)",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "prompt-{lang}.png",
+      "recipe": [
+        "Render one single-card PromptStackWindow (left, countdown 5:00) and one 3-card PromptStackWindow (right, countdown 5:00, badge 3, header bulk controls) transparently with explicit country flags (US, IE, CN, US).",
+        "Compose bottom-aligned with a 48 px gap onto a transparent Pbgra32 PNG and stage bottom-aligned onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Single connection prompt beside a 3-card stacked connection prompt with countdown timers, country flags and bulk Allow all / Block all controls over landscape-dusk."
+      ],
+      "mustSee": [
+        "Single prompt (left), 3-card stack with badge 3 and bulk actions (right), crisp flags (US, IE, CN) and transparent rounded corners."
+      ],
+      "mustNotSee": [
+        "Opaque rectangle behind rounded corners, clipped cards or Project Orion names."
+      ],
+      "assertions": [
+        "stackBmp.Height <= 760",
+        "totalWidth <= 1480",
+        "PromptStackWindow single and stack rendered with alpha"
+      ]
+    },
+    "alerts": {
+      "label": {
+        "en": "System & Activity Alerts",
+        "es": "Alertas del sistema y actividad"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Non-permission toast showcase: FirstActivityToast for CyberFeeds (top-left), AutoBlockToast for LegacyUpdater with Allow this program button (bottom-left), and a 2-card AppInfoToast stack for Code Studio version change and internet restored (right)",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "alerts-{lang}.png",
+      "recipe": [
+        "Render FirstActivityToast, AutoBlockToast and a 2-card AppInfoToast stack (Warning app-version change with exe path pill + Success internet restored) transparently with auto-close timers stopped.",
+        "Compose 2-column transparent Pbgra32 PNG (left column stacked with 24 px gap, right column vertically centered, 44 px column gap) and stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Floating non-permission alerts showing first network activity, auto-block with Undo, executable version change and internet restored notifications over landscape-aurora."
+      ],
+      "mustSee": [
+        "NEW badge on FirstActivityToast, Auto-blocked badge with Undo button, Warning version-change card with path pill and Success internet-restored card."
+      ],
+      "mustNotSee": [
+        "Opaque rectangle behind rounded corners, baked headers or Project Orion names."
+      ],
+      "assertions": [
+        "3 real toast windows composited with alpha"
+      ]
+    },
+    "widget": {
+      "label": {
+        "en": "Floating Traffic Widget",
+        "es": "Widget flotante"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Real FloatingTrafficWidget rendered transparently in Full (top) and Compact 60s graph (bottom) views across Default, Gray and Light themes",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "widget-{lang}.png",
+      "recipe": [
+        "Render real FloatingTrafficWidget across CyberWall, Gray and Light themes in both Full and Compact modes with active Protection state.",
+        "Compose 3x2 grid onto a transparent Pbgra32 PNG (no baked background or header) and stage onto wave-cobalt (1600x900)."
+      ],
+      "scene": [
+        "Six floating traffic widget variants (Full and Compact across Default, Gray and Light themes) floating cleanly over wave-cobalt."
+      ],
+      "mustSee": [
+        "Green status dot, crisp spline graphs and balanced 3x2 transparent layout."
+      ],
+      "mustNotSee": [
+        "Baked dark title header or solid background box."
+      ],
+      "assertions": [
+        "6 widget renders composited with alpha"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings & Appearance",
+        "es": "Configuración"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Settings tab showing General & Appearance with language selector, CyberWall/Gray/Light theme cards, ten accent swatches and quick setup button",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Switch MainWindow to MainTab.Settings scrolled to top on Default theme.",
+        "Stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Settings tab showing language choice, three theme preview cards, ten accent swatches and Quick setup button over landscape-aurora."
+      ],
+      "mustSee": [
+        "Search bar, language selector, 3 theme cards and 10 accent swatches."
+      ],
+      "mustNotSee": [
+        "Scrolled offset or clipped controls."
+      ],
+      "assertions": [
+        "SettingsTabContent visible"
+      ]
+    },
+    "tray-menu": {
+      "label": {
+        "en": "System Tray Menu",
+        "es": "Menú de bandeja"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Custom dark tray menu anchored on the left with Protection Active, Pause floating alerts flyout aligned on the right and Dev chip hidden",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "tray-menu-{lang}.png",
+      "recipe": [
+        "Host real TrayContextMenuWindow anchored left of center, hover PauseAlertsBtn, assert flyout alignment <= 2px, hide HeaderDevBadge and force Protection Active visually.",
+        "Render transparent Pbgra32 PNG, trim outer padding and stage bottom-aligned onto landscape-aurora with tray icon."
+      ],
+      "scene": [
+        "CyberWall dark tray menu on the left with the Pause floating alerts flyout aligned on the right above the Windows 11 taskbar."
+      ],
+      "mustSee": [
+        "Left tray menu, green Protection Active switch, right-aligned Pause flyout and taskbar tray icon."
+      ],
+      "mustNotSee": [
+        "Baked title header, opaque box behind rounded edges or Dev badge."
+      ],
+      "assertions": [
+        "PauseAlertsFlyout aligned <= 2px",
+        "HeaderDevBadge collapsed"
+      ]
+    }
+  }
+}
