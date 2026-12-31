@@ -419,6 +419,26 @@ if (!sheetModel.includes('KeyboardShortcuts.About') ||
 }
 console.log('SMOKE PASS CyberWall keyboard shortcuts sheet');
 
+// Suite search field pattern (CyberTray): one shared container owns the hover
+// and focus chrome on every search surface, with the accent underline and the
+// icon that lights up on focus. The per-surface accent outline and the emoji
+// magnifier stay gone.
+const appXaml = fs.readFileSync(path.resolve('src/CyberWall.UI/App.xaml'), 'utf8');
+const connectionsXaml = fs.readFileSync(path.resolve('src/CyberWall.UI/Views/ConnectionsLogView.xaml'), 'utf8');
+if (!appXaml.includes('TargetType="{x:Type ctrl:SearchField}"') ||
+    !appXaml.includes('x:Name="UnderlineTrack"') ||
+    !appXaml.includes('x:Key="SearchFieldIconStyle"') ||
+    !mainXaml.includes('<ctrl:SearchField x:Name="HeaderSearchBar"') ||
+    !settingsXaml.includes('<controls:SearchField') ||
+    !sheetXaml.includes('<controls:SearchField') ||
+    !connectionsXaml.includes('<ctrl:SearchField') ||
+    settingsXaml.includes('SettingsSearchFieldStyle') ||
+    connectionsXaml.includes('🔍')) {
+  console.error('SMOKE FAIL CyberWall search field pattern is incomplete');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberWall search field pattern');
+
 // Keyboard Everywhere pilot: the static inventory guard always runs; the
 // runtime harness shows real WPF windows offscreen over an isolated profile,
 // so it runs only on Windows (see ../SUITE-KEYBOARD.md).

@@ -119,20 +119,6 @@
             <Setter Property="Padding" Value="10,5"/>
         </Style>
 
-        <!-- Settings search field container: outlined with the theme accent while focused. -->
-        <Style x:Key="SettingsSearchFieldStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Height" Value="38"/>
-            <Style.Triggers>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <Style x:Key="SettingsSearchClearButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="26"/>
             <Setter Property="Height" Value="26"/>
@@ -261,14 +247,14 @@
 
         <!-- Pinned Settings Search -->
         <StackPanel Grid.Row="1" MaxWidth="960" HorizontalAlignment="Stretch" Margin="16,0,16,10">
-            <Border Style="{StaticResource SettingsSearchFieldStyle}">
+            <controls:SearchField Height="38" CornerRadius="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Path Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="12,0,0,0" Fill="Transparent"/>
+                    <Path Style="{StaticResource SearchFieldIconStyle}" Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     <Grid Grid.Column="1" Margin="9,0,6,0">
                         <TextBlock x:Name="SearchPlaceholderLbl" Text="{Binding [SettingsSearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBox x:Name="SearchBox"
@@ -276,6 +262,7 @@
                                  VerticalContentAlignment="Center" FontSize="12"
                                  Foreground="{DynamicResource TextBrush}"
                                  CaretBrush="{DynamicResource AccentBrush}"
+                                 FocusVisualStyle="{x:Null}"
                                  AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
                                  controls:TextFieldContextMenu.Enabled="True"
                                  TextChanged="SearchBox_TextChanged"/>
@@ -287,7 +274,7 @@
                             ToolTip="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
                             Click="SearchClearBtn_Click"/>
                 </Grid>
-            </Border>
+            </controls:SearchField>
             <TextBlock x:Name="SearchStatusLbl" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="4,6,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
 

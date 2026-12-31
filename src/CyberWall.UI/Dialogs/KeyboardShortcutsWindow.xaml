@@ -141,28 +141,17 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Height="36" Margin="20,12,20,6" CornerRadius="9"
-                    Background="{DynamicResource InputBgBrush}"
-                    BorderThickness="1">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
+            <controls:SearchField Grid.Row="1" Height="36" Margin="20,12,20,6" CornerRadius="9">
                 <Grid Margin="10,0,4,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Path Grid.Column="0" Data="M 11 11 A 7 7 0 1 0 11 11 L 16 16"
+                    <Path Grid.Column="0" Style="{StaticResource SearchFieldIconStyle}"
+                          Data="M 11 11 A 7 7 0 1 0 11 11 L 16 16"
                           Width="14" Height="14" Stretch="Uniform"
-                          Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
+                          StrokeThickness="1.5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                           VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Grid Grid.Column="1" VerticalAlignment="Center">
@@ -187,7 +176,7 @@
                               StrokeThickness="1.6" StrokeStartLineCap="Round"/>
                     </Button>
                 </Grid>
-            </Border>
+            </controls:SearchField>
 
             <Grid Grid.Row="2" Margin="20,2,20,4">
                 <ScrollViewer x:Name="GroupsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
