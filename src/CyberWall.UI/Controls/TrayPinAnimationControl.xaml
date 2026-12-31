@@ -140,14 +140,6 @@
                 <LinearDoubleKeyFrame KeyTime="0:0:4.78" Value="0"/>
                 <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="0"/>
             </DoubleAnimationUsingKeyFrames>
-            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DragIconBg" Storyboard.TargetProperty="Opacity">
-                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
-                <LinearDoubleKeyFrame KeyTime="0:0:0.73" Value="0"/>
-                <LinearDoubleKeyFrame KeyTime="0:0:0.99" Value="1"/>
-                <LinearDoubleKeyFrame KeyTime="0:0:3.22" Value="1"/>
-                <LinearDoubleKeyFrame KeyTime="0:0:3.45" Value="0"/>
-                <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="0"/>
-            </DoubleAnimationUsingKeyFrames>
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DragTranslate" Storyboard.TargetProperty="X">
                 <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
                 <LinearDoubleKeyFrame KeyTime="0:0:1.92" Value="0"/>
@@ -475,11 +467,6 @@
                             <TranslateTransform x:Name="DragTranslate" X="0" Y="6"/>
                         </TransformGroup>
                     </Grid.RenderTransform>
-                    <Border x:Name="DragIconBg"
-                            CornerRadius="5"
-                            Background="{DynamicResource AccentGlowBrush}"
-                            BorderBrush="{DynamicResource AccentBrush}"
-                            BorderThickness="1"/>
                     <Image x:Name="AppIcon" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Grid>
 

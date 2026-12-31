@@ -52,7 +52,6 @@ public partial class TrayPinAnimationControl : UserControl
         SlotTarget.Opacity = 0.7;
 
         DragIcon.Opacity = 1;
-        DragIconBg.Opacity = 0;
         DragScale.ScaleX = 1;
         DragScale.ScaleY = 1;
         DragTranslate.X = 3;
