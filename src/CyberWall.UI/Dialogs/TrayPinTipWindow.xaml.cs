@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Interop;
 using CyberWall.Common.I18n;
 using CyberWall.Common.Settings;
 using CyberWall.UI.Services;
@@ -19,6 +20,11 @@ public partial class TrayPinTipWindow : Window
     private readonly bool _automatic;
     private bool _persisted;
     private int _monitorIndex;
+    // Transparent buffer around the card in TrayPinTipWindow.xaml.
+    private const double CardBuffer = 20;
+    private const int WM_NCHITTEST = 0x0084;
+    private static readonly IntPtr HTTRANSPARENT = new(-1);
+    private HwndSource? _hwndSource;
 
     public TrayPinTipWindow(bool automatic)
     {
@@ -37,6 +43,15 @@ public partial class TrayPinTipWindow : Window
         DontShowAgainCheck.Visibility = automatic ? Visibility.Visible : Visibility.Collapsed;
         DontShowAgainCheck.IsChecked = automatic;
 
+        SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var source = HwndSource.FromHwnd(hwnd);
+            if (source == null) return;
+            _hwndSource = source;
+            source.AddHook(ClickThroughWndProc);
+        };
         SizeChanged += (_, _) => PositionAtTrayCorner();
     }
 
@@ -87,6 +102,8 @@ public partial class TrayPinTipWindow : Window
     private void OnWindowClosed(object? sender, EventArgs e)
     {
         ThemeManager.TintChanged -= OnTintChanged;
+        _hwndSource?.RemoveHook(ClickThroughWndProc);
+        _hwndSource = null;
     }
 
     internal void RefreshLocalization()
@@ -139,6 +156,33 @@ public partial class TrayPinTipWindow : Window
         {
             return 0;
         }
+    }
+
+    // The transparent buffer only carries the shadow: let clicks on it reach the
+    // windows below (including tray icons) while the card itself stays interactive.
+    private IntPtr ClickThroughWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != WM_NCHITTEST) return IntPtr.Zero;
+        try
+        {
+            long packed = lParam.ToInt64();
+            int screenX = unchecked((short)(packed & 0xFFFF));
+            int screenY = unchecked((short)((packed >> 16) & 0xFFFF));
+            var point = PointFromScreen(new System.Windows.Point(screenX, screenY));
+            bool onCard =
+                point.X >= CardBuffer && point.Y >= CardBuffer &&
+                point.X <= ActualWidth - CardBuffer && point.Y <= ActualHeight - CardBuffer;
+            if (!onCard)
+            {
+                handled = true;
+                return HTTRANSPARENT;
+            }
+        }
+        catch
+        {
+            // Fail open: the card stays clickable if hit testing cannot be resolved.
+        }
+        return IntPtr.Zero;
     }
 
     private void PositionAtTrayCorner()
