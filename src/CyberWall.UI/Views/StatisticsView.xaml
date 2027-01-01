@@ -305,7 +305,7 @@
                                                         </Grid.ColumnDefinitions>
 
                                                         <Image Grid.Column="0" Source="{Binding IconPath, Converter={StaticResource PathToIconConverter}}" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding TooltipText}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding TooltipText}" ToolTipService.ShowDuration="4000" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding CountFormatted}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
@@ -403,8 +403,8 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <ctrl:CountryFlagMark Grid.Column="0" CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" ToolTip="{Binding CountryLabel}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding CountryLabel}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <ctrl:CountryFlagMark Grid.Column="0" CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" ToolTip="{Binding CountryLabel}" ToolTipService.ShowDuration="4000" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding CountryLabel}" ToolTipService.ShowDuration="4000" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding CountFormatted}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextBrush}"/>

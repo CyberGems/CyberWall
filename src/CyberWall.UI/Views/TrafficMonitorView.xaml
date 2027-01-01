@@ -263,7 +263,7 @@
                         </Button>
 
                         <!-- Scale Ceiling Pill with explicit label and explanatory tooltip -->
-                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" ToolTipService.InitialShowDelay="200">
+                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
                             <TextBlock x:Name="ChartPeakRateText" Text="▲ 0 B/s" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
 
@@ -340,7 +340,7 @@
                                             <!-- App Info -->
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding AppPath}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding AppPath}"/>
+                                                <TextBlock Text="{Binding AppPath}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding AppPath}" ToolTipService.ShowDuration="4000"/>
                                             </StackPanel>
 
                                             <!-- Country Flag / Globe Placeholder -->
@@ -348,6 +348,7 @@
                                                                   CountryCode="{Binding CountryCode}"
                                                                   HasCountry="{Binding HasCountry}"
                                                                   ToolTip="{Binding CountryLabel}"
+                                                                  ToolTipService.ShowDuration="4000"
                                                                   ToolTipService.InitialShowDelay="200"
                                                                   HorizontalAlignment="Center"
                                                                   VerticalAlignment="Center"/>

@@ -1273,7 +1273,7 @@
                                         <Border x:Name="FirewallPeakPill" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                 Margin="0,2,4,0" Padding="6,1" CornerRadius="4"
                                                 Background="{DynamicResource HeaderBgBrush}"
-                                                Panel.ZIndex="2" ToolTipService.InitialShowDelay="200">
+                                                Panel.ZIndex="2" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
                                             <TextBlock x:Name="FirewallPeakRateText" Text="▲ 0 B/s" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                         </Border>
 
@@ -1306,7 +1306,7 @@
                                             Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,6"
                                             HorizontalAlignment="Stretch" VerticalAlignment="Center" Cursor="Hand"
-                                            MouseLeftButtonUp="FirewallThroughputPill_Click" ToolTipService.InitialShowDelay="200">
+                                            MouseLeftButtonUp="FirewallThroughputPill_Click" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -1387,7 +1387,7 @@
                                         <!-- Col 0: Centered search trigger icon in the first column header -->
                                         <Border x:Name="StateHeaderBorder" Grid.Column="0" Margin="0" CornerRadius="7,0,0,7" Cursor="Hand"
                                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                                MouseLeftButtonUp="StateHeaderBorder_Click" MouseRightButtonUp="StateHeaderBorder_RightClick" ToolTip="{Binding [SearchRulesTooltip], Source={x:Static i18n:Loc.Instance}}">
+                                                MouseLeftButtonUp="StateHeaderBorder_Click" MouseRightButtonUp="StateHeaderBorder_RightClick" ToolTip="{Binding [SearchRulesTooltip], Source={x:Static i18n:Loc.Instance}}" ToolTipService.ShowDuration="2500">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Background" Value="Transparent"/>
@@ -1480,7 +1480,7 @@
 
                                         <!-- Col 6: Actividad (Moved to the end) -->
                                         <Border x:Name="ActivityHeaderBorder" Grid.Column="6" Margin="0" CornerRadius="0,7,7,0" Cursor="Hand" Tag="Activity" MouseLeftButtonUp="RulesColumnHeader_Click"
-                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ToolTipService.ShowDuration="2500">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Background" Value="Transparent"/>
@@ -1512,7 +1512,7 @@
                                             <Button x:Name="SearchIconBtn" Grid.Column="0" Background="Transparent" BorderThickness="0"
                                                     Cursor="Hand" Margin="0,0,8,0" VerticalAlignment="Center"
                                                     AutomationProperties.Name="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
-                                                    Click="SearchIconBtn_Click">
+                                                    Click="SearchIconBtn_Click" ToolTipService.ShowDuration="2500">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border x:Name="IconBd" Background="Transparent" CornerRadius="4" Padding="3">
@@ -1557,7 +1557,7 @@
                                             <Button x:Name="CountryFilterChip" Grid.Column="2" Visibility="Collapsed"
                                                     Margin="4,0,2,0" VerticalAlignment="Center" Background="{DynamicResource CardSecondaryBrush}"
                                                     BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
-                                                    Cursor="Hand" Click="CountryFilterChip_Click" ToolTip="{Binding [ClearCountryFilter], Source={x:Static i18n:Loc.Instance}}">
+                                                    Cursor="Hand" Click="CountryFilterChip_Click" ToolTip="{Binding [ClearCountryFilter], Source={x:Static i18n:Loc.Instance}}" ToolTipService.ShowDuration="2500">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border x:Name="ChipBd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="5,1.5">
@@ -1584,7 +1584,7 @@
                                             </Border>
                                             <Button x:Name="SearchClearBtn" Grid.Column="4" Width="20" Height="20"
                                                     Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                    Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}">
+                                                    Click="SearchClearBtn_Click" Margin="4,0,0,0" ToolTip="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}" ToolTipService.ShowDuration="2500" AutomationProperties.Name="{Binding [CloseSearchTooltip], Source={x:Static i18n:Loc.Instance}}">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border x:Name="Bd" Background="Transparent" CornerRadius="10">
@@ -1659,7 +1659,7 @@
                                                                            services:SearchHighlight.SearchTerm="{Binding Tag, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                                            services:TrimmedToolTip.Enable="True"
                                                                            FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                                                           ToolTip="{Binding DisplayName}"/>
+                                                                           ToolTip="{Binding DisplayName}" ToolTipService.ShowDuration="4000"/>
                                                                 <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
                                                                     <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Fill="Transparent" Stretch="Uniform" Width="10" Height="10" Data="M 12 4 L 14 6 L 6 14 L 4 14 L 4 12 L 12 4 Z M 13 3 L 15 5 L 14.5 5.5 L 12.5 3.5 Z"/>
                                                                 </Button>
@@ -1718,7 +1718,7 @@
                                                                        services:TrimmedToolTip.Enable="True"
                                                                        Margin="12,0" VerticalAlignment="Center"
                                                                        Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis"
-                                                                       ToolTip="{Binding AppPath}"/>
+                                                                       ToolTip="{Binding AppPath}" ToolTipService.ShowDuration="4000"/>
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1741,7 +1741,7 @@
                                             <DataGridTemplateColumn x:Name="AllowColCountry" Header="{Binding [Country], Source={x:Static i18n:Loc.Instance}}" Width="68" CanUserSort="True" SortMemberPath="CountryLabel" HeaderStyle="{StaticResource StateColumnHeader}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <ctrl:CountryFlagMark CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" BadgeText="{Binding CountryCountBadge}" IsFilterActive="{Binding IsCountryFilterActive}" ToolTip="{Binding CountryLabel}" Cursor="Hand" MouseLeftButtonUp="CountryFlag_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <ctrl:CountryFlagMark CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" BadgeText="{Binding CountryCountBadge}" IsFilterActive="{Binding IsCountryFilterActive}" ToolTip="{Binding CountryLabel}" ToolTipService.ShowDuration="4000" Cursor="Hand" MouseLeftButtonUp="CountryFlag_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -1750,7 +1750,7 @@
                                             <DataGridTemplateColumn x:Name="AllowColDir" Header="{Binding [Direction], Source={x:Static i18n:Loc.Instance}}" Width="115" CanUserSort="True" SortMemberPath="Direction">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <Border BorderThickness="1" CornerRadius="6" Height="22" Padding="7,2" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="DirectionBadge_Click" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}">
+                                                        <Border BorderThickness="1" CornerRadius="6" Height="22" Padding="7,2" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="DirectionBadge_Click" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" ToolTipService.ShowDuration="4000">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
                                                                     <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
@@ -1898,7 +1898,7 @@
                                                                        services:SearchHighlight.SearchTerm="{Binding Tag, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                                        services:TrimmedToolTip.Enable="True"
                                                                        FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                                                       ToolTip="{Binding DisplayName}"/>
+                                                                       ToolTip="{Binding DisplayName}" ToolTipService.ShowDuration="4000"/>
                                                             <Button x:Name="QuickEditBtn" Grid.Column="2" Style="{StaticResource RowQuickButton}" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" Tag="{Binding}" Click="QuickEdit_Click" Margin="3,0,0,0">
                                                                 <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Fill="Transparent" Stretch="Uniform" Width="10" Height="10" Data="M 12 4 L 14 6 L 6 14 L 4 14 L 4 12 L 12 4 Z M 13 3 L 15 5 L 14.5 5.5 L 12.5 3.5 Z"/>
                                                             </Button>
@@ -1957,7 +1957,7 @@
                                                                    services:TrimmedToolTip.Enable="True"
                                                                    Margin="12,0" VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis"
-                                                                   ToolTip="{Binding AppPath}"/>
+                                                                   ToolTip="{Binding AppPath}" ToolTipService.ShowDuration="4000"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -1980,7 +1980,7 @@
                                             <DataGridTemplateColumn x:Name="BlockColCountry" Header="{Binding [Country], Source={x:Static i18n:Loc.Instance}}" Width="68" CanUserSort="True" SortMemberPath="CountryLabel" HeaderStyle="{StaticResource StateColumnHeader}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <ctrl:CountryFlagMark CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" BadgeText="{Binding CountryCountBadge}" IsFilterActive="{Binding IsCountryFilterActive}" ToolTip="{Binding CountryLabel}" Cursor="Hand" MouseLeftButtonUp="CountryFlag_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <ctrl:CountryFlagMark CountryCode="{Binding CountryCode}" HasCountry="{Binding HasCountry}" BadgeText="{Binding CountryCountBadge}" IsFilterActive="{Binding IsCountryFilterActive}" ToolTip="{Binding CountryLabel}" ToolTipService.ShowDuration="4000" Cursor="Hand" MouseLeftButtonUp="CountryFlag_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -1989,7 +1989,7 @@
                                             <DataGridTemplateColumn x:Name="BlockColDir" Header="{Binding [Direction], Source={x:Static i18n:Loc.Instance}}" Width="115" CanUserSort="True" SortMemberPath="Direction">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <Border BorderThickness="1" CornerRadius="6" Height="22" Padding="7,2" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="DirectionBadge_Click" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}">
+                                                        <Border BorderThickness="1" CornerRadius="6" Height="22" Padding="7,2" Margin="6,0" VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="DirectionBadge_Click" ToolTip="{Binding [EditRule], Source={x:Static i18n:Loc.Instance}}" ToolTipService.ShowDuration="4000">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
                                                                     <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>

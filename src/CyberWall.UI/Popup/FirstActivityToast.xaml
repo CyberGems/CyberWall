@@ -47,7 +47,7 @@
                 <TextBlock x:Name="TimeLbl" Grid.Column="2" Text="{Binding [TimeNow], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
 
                 <!-- Close Button -->
-                <Button x:Name="CloseBtn" Grid.Column="3" Content="✕" Width="22" Height="22" Background="Transparent" Foreground="{DynamicResource SubTextBrush}" BorderThickness="0" Cursor="Hand" Click="Close_Click"/>
+                <Button x:Name="CloseBtn" Grid.Column="3" Content="✕" Width="22" Height="22" Background="Transparent" Foreground="{DynamicResource SubTextBrush}" BorderThickness="0" Cursor="Hand" Click="Close_Click" ToolTipService.ShowDuration="2500"/>
             </Grid>
 
             <!-- Body: App Activity Details Card -->

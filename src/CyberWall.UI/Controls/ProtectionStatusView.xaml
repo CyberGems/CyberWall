@@ -81,7 +81,7 @@
             </Grid.ColumnDefinitions>
             <TextBlock x:Name="MasterLabel" Text="{Binding [ProtectionDisabled], Source={x:Static i18n:Loc.Instance}}"
                        Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" svc:TrimmedToolTip.Enable="True"/>
+                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" ToolTipService.ShowDuration="2500" svc:TrimmedToolTip.Enable="True"/>
             <!-- The LED trails the title so the text keeps the left edge it
                  shares with the status summary below. It is also the details
                  trigger: the 4px margin plus 4px padding keep the dot 8px from
@@ -89,6 +89,7 @@
             <Button x:Name="DetailsButton" Grid.Column="1" Margin="4,0,0,0" Padding="4"
                     Style="{StaticResource ProtectionLedButton}" Click="DetailsButton_Click"
                     ToolTip="{Binding [ProtectionDetailsTitle], Source={x:Static i18n:Loc.Instance}}"
+                    ToolTipService.ShowDuration="2500"
                     AutomationProperties.Name="{Binding [ProtectionDetailsTitle], Source={x:Static i18n:Loc.Instance}}">
                 <Ellipse x:Name="StatusDot" Width="8" Height="8"
                          Fill="{DynamicResource BadgeAllowFgBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -97,7 +98,7 @@
         <TextBlock x:Name="StatusText" Grid.Row="1" Margin="0,2,0,0"
                    Text="{Binding [StatusDisabled], Source={x:Static i18n:Loc.Instance}}"
                    Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" svc:TrimmedToolTip.Enable="True"/>
+                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" ToolTipService.ShowDuration="2500" svc:TrimmedToolTip.Enable="True"/>
         <Popup x:Name="DetailsPopup" PlacementTarget="{Binding ElementName=DetailsButton}" Placement="Bottom"
                StaysOpen="False" AllowsTransparency="True" VerticalOffset="5" Opened="DetailsPopup_Opened">
             <Border Width="340" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}"

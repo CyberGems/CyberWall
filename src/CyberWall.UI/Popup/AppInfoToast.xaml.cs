@@ -278,6 +278,7 @@ public partial class AppInfoToast : Window
         };
         filePillBorder.SetResourceReference(Border.BackgroundProperty, "CardSecondaryBrush");
         filePillBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+        ToolTipService.SetShowDuration(filePillBorder, 4000);
 
         var filePillStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var fileIconPath = new WpfPath
