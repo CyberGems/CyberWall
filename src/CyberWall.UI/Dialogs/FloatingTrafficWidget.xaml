@@ -31,6 +31,7 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="2500"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -63,6 +64,7 @@
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="2500"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -188,9 +190,9 @@
                         <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource BadgeAllowFgBrush}" VerticalAlignment="Center" Margin="0,0,7,0" ToolTipService.ShowDuration="2500"/>
                     <TextBlock x:Name="HeaderText" Grid.Column="1" Text="CyberWall" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" services:TrimmedToolTip.Enable="True"/>
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" services:TrimmedToolTip.Enable="True" ToolTipService.ShowDuration="2500"/>
                 </Grid>
                 <TextBlock x:Name="ProtectionWarningText" Grid.Row="1" Grid.ColumnSpan="2" Margin="16,3,0,0" FontSize="10.5"
                            Text="{Binding [StatusNoRealBlock], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource BadgeWarnFgBrush}" Visibility="Collapsed"/>
@@ -268,7 +270,7 @@
             <Grid x:Name="DownRow" Grid.Row="2"
                   ToolTipService.InitialShowDelay="300"
                   ToolTipService.BetweenShowDelay="0"
-                  ToolTipService.ShowDuration="20000"
+                  ToolTipService.ShowDuration="6000"
                   ToolTipOpening="DownRow_ToolTipOpening">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="88"/>
@@ -304,7 +306,7 @@
             <Grid x:Name="UpRow" Grid.Row="4"
                   ToolTipService.InitialShowDelay="300"
                   ToolTipService.BetweenShowDelay="0"
-                  ToolTipService.ShowDuration="20000"
+                  ToolTipService.ShowDuration="6000"
                   ToolTipOpening="UpRow_ToolTipOpening">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="88"/>
@@ -340,7 +342,7 @@
                     BorderThickness="1" CornerRadius="8" Padding="10,7,10,8"
                     ToolTipService.InitialShowDelay="300"
                     ToolTipService.BetweenShowDelay="0"
-                    ToolTipService.ShowDuration="20000"
+                    ToolTipService.ShowDuration="6000"
                     ToolTipOpening="GraphSection_ToolTipOpening">
                 <Grid>
                     <Grid.RowDefinitions>

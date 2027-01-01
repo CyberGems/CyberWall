@@ -356,6 +356,7 @@
                                             Click="Dismiss_Click"
                                             IsEnabled="{Binding CanDismiss}"
                                             ToolTip="{Binding DismissToolTip}"
+                                            ToolTipService.ShowDuration="2500"
                                             AutomationProperties.Name="{Binding DismissToolTip}"
                                             VerticalAlignment="Top" Margin="8,-2,-4,0"/>
                                 </Grid>

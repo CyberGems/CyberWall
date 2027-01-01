@@ -133,6 +133,7 @@
                             Style="{StaticResource SheetIconButton}"
                             Click="CloseBtn_Click"
                             ToolTip="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"
+                            ToolTipService.ShowDuration="2500"
                             AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}">
                         <Path Data="M 5 5 L 19 19 M 19 5 L 5 19" Width="11" Height="11" Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -170,6 +171,7 @@
                             Width="26" Height="26" Visibility="Collapsed"
                             Click="ClearSearchBtn_Click"
                             ToolTip="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
+                            ToolTipService.ShowDuration="2500"
                             AutomationProperties.Name="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}">
                         <Path Data="M 5 5 L 19 19 M 19 5 L 5 19" Width="9" Height="9" Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
