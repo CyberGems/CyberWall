@@ -113,8 +113,8 @@ public partial class TrayPinTipWindow : Window
         BodyPrefixRun.Text = Strings.T("TrayPinBodyPrefix") + " ";
         BodySuffixRun.Text = Strings.T("TrayPinBodySuffix");
         DontShowAgainCheck.Content = Strings.T("TrayPinDontShow");
-        GotItButton.Content = Strings.T("TrayPinGotIt");
-        OpenSettingsButton.Content = Strings.T("TrayPinOpenSettings");
+        GotItLabel.Text = Strings.T("TrayPinGotIt");
+        OpenSettingsLabel.Text = Strings.T("TrayPinOpenSettings");
         AutomationProperties.SetName(DismissButton, Strings.T("TrayPinClose"));
     }
 
