@@ -1273,8 +1273,7 @@
                                         <Border x:Name="FirewallPeakPill" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                 Margin="0,2,4,0" Padding="6,1" CornerRadius="4"
                                                 Background="{DynamicResource HeaderBgBrush}"
-                                                Panel.ZIndex="2" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
-                                                ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
+                                                Panel.ZIndex="2">
                                             <TextBlock x:Name="FirewallPeakRateText" Text="▲ 0 B/s" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                         </Border>
 
@@ -1307,8 +1306,7 @@
                                             Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,6"
                                             HorizontalAlignment="Stretch" VerticalAlignment="Center" Cursor="Hand"
-                                            MouseLeftButtonUp="FirewallThroughputPill_Click" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
-                                            ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
+                                            MouseLeftButtonUp="FirewallThroughputPill_Click">
                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -1336,18 +1334,18 @@
                                                 HorizontalAlignment="Stretch">
                                             <UniformGrid Rows="1">
                                                 <RadioButton x:Name="FirewallTime1mBtn" Content="{Binding [ChartTime1m], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ChartSegmentRadioStyle}"
-                                                             Padding="6,3" IsChecked="True" Click="FirewallTimeWindow_Click" Tag="60" ToolTipService.InitialShowDelay="200"/>
+                                                             Padding="6,3" IsChecked="True" Click="FirewallTimeWindow_Click" Tag="60"/>
                                                 <RadioButton x:Name="FirewallTime5mBtn" Content="{Binding [ChartTime5m], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ChartSegmentRadioStyle}"
-                                                             Padding="6,3" Click="FirewallTimeWindow_Click" Tag="300" ToolTipService.InitialShowDelay="200"/>
+                                                             Padding="6,3" Click="FirewallTimeWindow_Click" Tag="300"/>
                                                 <RadioButton x:Name="FirewallTime10mBtn" Content="{Binding [ChartTime10m], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ChartSegmentRadioStyle}"
-                                                             Padding="6,3" Click="FirewallTimeWindow_Click" Tag="600" ToolTipService.InitialShowDelay="200"/>
+                                                             Padding="6,3" Click="FirewallTimeWindow_Click" Tag="600"/>
                                             </UniformGrid>
                                         </Border>
 
                                         <!-- Pause / Resume Button -->
                                         <Button x:Name="FirewallPauseChartBtn" Grid.Column="1" Style="{StaticResource ChartPauseButtonStyle}"
-                                                AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
-                                                Click="FirewallPauseChartBtn_Click" ToolTipService.InitialShowDelay="200">
+                                                AutomationProperties.Name="{Binding (ctrl:HoverTip.Text), RelativeSource={RelativeSource Self}}"
+                                                Click="FirewallPauseChartBtn_Click">
                                             <Path x:Name="FirewallPauseBtnIcon" Data="M 6 4 H 8 V 16 H 6 Z M 12 4 H 14 V 16 H 12 Z"
                                                   Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="9" Height="10"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
