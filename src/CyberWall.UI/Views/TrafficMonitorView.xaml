@@ -263,7 +263,8 @@
                         </Button>
 
                         <!-- Scale Ceiling Pill with explicit label and explanatory tooltip -->
-                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
+                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
+                                ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
                             <TextBlock x:Name="ChartPeakRateText" Text="▲ 0 B/s" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
 

@@ -337,6 +337,15 @@
             <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
             <Setter Property="Padding" Value="9,3"/>
             <Setter Property="ToolTipService.ShowDuration" Value="2500"/>
+            <!-- Open below the toggle instead of at the mouse: WPF keeps a
+                 mouse-placed tooltip alive inside the safe-area hull of owner
+                 and tooltip, which pins the previous segment's tooltip while
+                 the user slides across the toggle. Below-placement moves the
+                 hull off the hop path, and BetweenShowDelay makes the next
+                 tooltip open the moment the old one is dismissed. -->
+            <Setter Property="ToolTipService.Placement" Value="Bottom"/>
+            <Setter Property="ToolTipService.VerticalOffset" Value="4"/>
+            <Setter Property="ToolTipService.BetweenShowDelay" Value="5000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -373,6 +382,9 @@
             <Setter Property="Height" Value="26"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="ToolTipService.ShowDuration" Value="2500"/>
+            <Setter Property="ToolTipService.Placement" Value="Bottom"/>
+            <Setter Property="ToolTipService.VerticalOffset" Value="4"/>
+            <Setter Property="ToolTipService.BetweenShowDelay" Value="5000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
