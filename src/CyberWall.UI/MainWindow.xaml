@@ -1273,7 +1273,8 @@
                                         <Border x:Name="FirewallPeakPill" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                 Margin="0,2,4,0" Padding="6,1" CornerRadius="4"
                                                 Background="{DynamicResource HeaderBgBrush}"
-                                                Panel.ZIndex="2" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
+                                                Panel.ZIndex="2" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
+                                                ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
                                             <TextBlock x:Name="FirewallPeakRateText" Text="▲ 0 B/s" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                         </Border>
 
@@ -1306,7 +1307,8 @@
                                             Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,6"
                                             HorizontalAlignment="Stretch" VerticalAlignment="Center" Cursor="Hand"
-                                            MouseLeftButtonUp="FirewallThroughputPill_Click" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500">
+                                            MouseLeftButtonUp="FirewallThroughputPill_Click" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
+                                            ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
