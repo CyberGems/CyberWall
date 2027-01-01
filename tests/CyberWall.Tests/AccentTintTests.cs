@@ -170,6 +170,42 @@ public class AccentTintTests
         }
     }
 
+    /// <summary>
+    /// Filled buttons are the accent's loudest surface: one saturated fill with
+    /// the face's ink on top. Dark faces lift the resting fill toward white
+    /// until the ink clears the 7:1 button bar, and the hover takes one more
+    /// step in the tint's own hue, so no hover paints a foreign colour.
+    /// </summary>
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("gray")]
+    [InlineData("light")]
+    public void ButtonFillAndHoverKeepTheInkReadable(string face)
+    {
+        var theme = Face(face);
+        var floor = face == "light" ? 4.5 : AccentTints.ButtonInkTarget;
+
+        foreach (var tint in AccentTints.All)
+        {
+            var (_, inkHex) = AccentTints.For(theme, tint.Id);
+            var ink = Parse(inkHex);
+            var fill = Parse(AccentTints.ButtonFill(theme, tint.Id));
+            var hover = Parse(AccentTints.ButtonHover(theme, tint.Id));
+
+            var fillRatio = Contrast(ink, fill);
+            Assert.True(fillRatio >= floor,
+                $"{tint.Id} on {face} fills its button at {fillRatio:F2}:1");
+
+            var hoverRatio = Contrast(ink, hover);
+            Assert.True(hoverRatio >= floor,
+                $"{tint.Id} on {face} hovers at {hoverRatio:F2}:1");
+
+            var hoverStep = DeltaE76(fill, hover);
+            Assert.True(hoverStep >= 3.5,
+                $"{tint.Id} on {face} hover is only {hoverStep:F1} apart from the resting fill");
+        }
+    }
+
     [Theory]
     [InlineData("dark")]
     [InlineData("gray")]

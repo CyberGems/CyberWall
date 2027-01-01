@@ -208,6 +208,10 @@ public static class ThemeManager
         var (accent, accentInk) = AccentTints.For(theme, AccentTint);
         Set("AccentBrush", accent);
         Set("AccentFgBrush", accentInk);
+        // Filled buttons rest on a lifted fill whose ink clears the button bar,
+        // and hover one step further in the tint's own hue.
+        Set("AccentFillBrush", AccentTints.ButtonFill(theme, AccentTint));
+        Set("AccentHoverBrush", AccentTints.ButtonHover(theme, AccentTint));
         var (brandAccent, _) = AccentTints.For(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
         FillBrandResources(res, theme, AccentTint);
