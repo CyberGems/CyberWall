@@ -250,21 +250,20 @@
                         <!-- 1m / 5m / 10m Time Window Segmented Toggle -->
                         <Border Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton x:Name="Time1mBtn" Content="{Binding [ChartTime1m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" IsChecked="True" Click="TimeWindow_Click" Tag="60" ToolTipService.InitialShowDelay="200"/>
-                                <RadioButton x:Name="Time5mBtn" Content="{Binding [ChartTime5m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" Click="TimeWindow_Click" Tag="300" ToolTipService.InitialShowDelay="200"/>
-                                <RadioButton x:Name="Time10mBtn" Content="{Binding [ChartTime10m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" Click="TimeWindow_Click" Tag="600" ToolTipService.InitialShowDelay="200"/>
+                                <RadioButton x:Name="Time1mBtn" Content="{Binding [ChartTime1m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" IsChecked="True" Click="TimeWindow_Click" Tag="60"/>
+                                <RadioButton x:Name="Time5mBtn" Content="{Binding [ChartTime5m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" Click="TimeWindow_Click" Tag="300"/>
+                                <RadioButton x:Name="Time10mBtn" Content="{Binding [ChartTime10m], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ChartSegmentRadioStyle}" Click="TimeWindow_Click" Tag="600"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Pause / Resume Button -->
-                        <Button x:Name="PauseChartBtn" Style="{DynamicResource ChartPauseButtonStyle}" Click="PauseChartBtn_Click" Margin="0,0,10,0" ToolTipService.InitialShowDelay="200"
-                                AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                        <Button x:Name="PauseChartBtn" Style="{DynamicResource ChartPauseButtonStyle}" Click="PauseChartBtn_Click" Margin="0,0,10,0"
+                                AutomationProperties.Name="{Binding (ctrl:HoverTip.Text), RelativeSource={RelativeSource Self}}">
                             <Path x:Name="PauseBtnIcon" Data="M 6 4 H 8 V 16 H 6 Z M 12 4 H 14 V 16 H 12 Z" Fill="{DynamicResource SubTextBrush}" Stretch="Uniform" Width="9" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
 
                         <!-- Scale Ceiling Pill with explicit label and explanatory tooltip -->
-                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="2500"
-                                ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="4" ToolTipService.BetweenShowDelay="5000">
+                        <Border x:Name="ChartPeakPill" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,14,0">
                             <TextBlock x:Name="ChartPeakRateText" Text="▲ 0 B/s" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
 

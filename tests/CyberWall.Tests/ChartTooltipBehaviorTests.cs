@@ -3,13 +3,14 @@ using System.Text.RegularExpressions;
 namespace CyberWall.Tests;
 
 /// <summary>
-/// WPF keeps a mouse-placed tooltip open inside the convex-hull safe area of
-/// its owner and the tooltip itself, so sliding from one segment of the chart
-/// time toggle to the next pinned the previous tooltip until the mouse came to
-/// a rest. The fix moves the safe area off the hop path: chart tooltips open
-/// below their control, and the owners keep a between-show window so the next
-/// tooltip opens the moment the old one is dismissed. These tests pin that
-/// configuration.
+/// WPF's ToolTipService keeps the previous tooltip open while the pointer
+/// moves inside the convex-hull safe area of its owner and the tooltip,
+/// restarting a short promotion timer on every move, so sliding from "1min"
+/// to "5min" on the chart toggle kept showing the "1min" tooltip until the
+/// pointer stopped. That heuristic lives in private WPF code with no
+/// opt-out, so the chart cluster drives one shared ToolTip directly through
+/// the HoverTip attached property, which hands over the instant the pointer
+/// lands on a new owner. These tests pin that wiring.
 /// </summary>
 public class ChartTooltipBehaviorTests
 {
@@ -27,20 +28,60 @@ public class ChartTooltipBehaviorTests
     }
 
     [Fact]
-    public void ChartSegmentStylesOpenBelowAndKeepTheQuickSwapWindow()
+    public void TheHoverTipBehaviorDrivesAToolTipFromMouseEnterAndLeave()
+    {
+        var source = Source("src", "CyberWall.UI", "Controls", "HoverTip.cs");
+        Assert.Contains("MouseEnter += OnOwnerEnter", source);
+        Assert.Contains("MouseLeave += OnOwnerLeave", source);
+        Assert.Contains("PlacementMode.Bottom", source);
+        // Leaving an owner hides its tooltip at once, and landing on the next
+        // owner shows that one at once rather than after the initial delay.
+        Assert.Contains("IsOpen = false", source);
+        Assert.Contains("IsOpen = true", source);
+    }
+
+    [Fact]
+    public void ChartSegmentStylesNoLongerConfigureTheWpfTooltipService()
     {
         var app = Source("src", "CyberWall.UI", "App.xaml");
         foreach (var key in new[] { "ChartSegmentRadioStyle", "ChartPauseButtonStyle" })
         {
             var body = StyleBody(app, key);
-            Assert.Contains(@"Property=""ToolTipService.Placement"" Value=""Bottom""", body);
-            Assert.True(Regex.IsMatch(body, @"Property=""ToolTipService\.BetweenShowDelay"" Value=""[1-9]\d*"""),
-                $"The {key} style must keep a between-show window so its tooltip hands over instantly");
+            Assert.DoesNotContain("ToolTipService.", body);
         }
     }
 
     [Fact]
-    public void ChartPillsOpenBelowAndKeepTheQuickSwapWindow()
+    public void ChartOwnersUseHoverTipInsteadOfWpfTooltips()
+    {
+        var owners = new[]
+        {
+            ("MainWindow.xaml.cs", new[]
+            {
+                "FirewallTime1mBtn", "FirewallTime5mBtn", "FirewallTime10mBtn",
+                "FirewallPeakPill", "FirewallPauseChartBtn", "FirewallThroughputPill",
+            }),
+            ("TrafficMonitorView.xaml.cs", new[]
+            {
+                "Time1mBtn", "Time5mBtn", "Time10mBtn", "ChartPeakPill", "PauseChartBtn",
+            }),
+        };
+
+        foreach (var (file, names) in owners)
+        {
+            var source = Source("src", "CyberWall.UI",
+                file == "MainWindow.xaml.cs" ? "MainWindow.xaml.cs" : Path.Combine("Views", file));
+            foreach (var name in names)
+            {
+                Assert.Contains($"HoverTip.SetText({name},", source);
+                Assert.DoesNotContain($"{name}.ToolTip =", source);
+                Assert.DoesNotContain($"{name}.ToolTip=", source);
+            }
+        }
+    }
+
+    [Fact]
+    public void ChartOwnersCarryNoLeftoverToolTipServiceAttributes()
     {
         var mainWindow = Source("src", "CyberWall.UI", "MainWindow.xaml");
         var traffic = Source("src", "CyberWall.UI", "Views", "TrafficMonitorView.xaml");
@@ -49,16 +90,34 @@ public class ChartTooltipBehaviorTests
         {
             (mainWindow, "FirewallPeakPill"),
             (mainWindow, "FirewallThroughputPill"),
+            (mainWindow, "FirewallPauseChartBtn"),
+            (mainWindow, "FirewallTime1mBtn"),
             (traffic, "ChartPeakPill"),
+            (traffic, "PauseChartBtn"),
+            (traffic, "Time1mBtn"),
         })
         {
             var start = xaml.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal);
             Assert.True(start >= 0, $"{name} was not found");
-            var tag = xaml[start..Math.Min(xaml.Length, start + 800)];
+            var end = xaml.IndexOf('>', start);
+            var tag = xaml[start..end];
 
-            Assert.Contains(@"ToolTipService.Placement=""Bottom""", tag);
-            Assert.True(Regex.IsMatch(tag, @"ToolTipService\.BetweenShowDelay=""[1-9]\d*"),
-                $"{name} must keep a between-show window so its tooltip hands over instantly");
+            Assert.DoesNotContain("ToolTipService.", tag);
+            Assert.DoesNotContain("ToolTip=", tag);
+        }
+    }
+
+    [Fact]
+    public void PauseButtonsExposeTheirHoverTipAsTheAccessibleName()
+    {
+        var mainWindow = Source("src", "CyberWall.UI", "MainWindow.xaml");
+        var traffic = Source("src", "CyberWall.UI", "Views", "TrafficMonitorView.xaml");
+
+        foreach (var xaml in new[] { mainWindow, traffic })
+        {
+            Assert.Contains(
+                "AutomationProperties.Name=\"{Binding (ctrl:HoverTip.Text), RelativeSource={RelativeSource Self}}\"",
+                xaml);
         }
     }
 }

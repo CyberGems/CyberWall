@@ -575,14 +575,14 @@ public partial class MainWindow : Window
         };
         FirewallChartTitleText.Text = $"{Strings.T("TrafficTelemetryTitle")} ({rangeLabel})";
         FirewallTime1mBtn.Content = Strings.T("ChartTime1m");
-        FirewallTime1mBtn.ToolTip = Strings.T("ChartTime1mTooltip");
+        HoverTip.SetText(FirewallTime1mBtn, Strings.T("ChartTime1mTooltip"));
         FirewallTime5mBtn.Content = Strings.T("ChartTime5m");
-        FirewallTime5mBtn.ToolTip = Strings.T("ChartTime5mTooltip");
+        HoverTip.SetText(FirewallTime5mBtn, Strings.T("ChartTime5mTooltip"));
         FirewallTime10mBtn.Content = Strings.T("ChartTime10m");
-        FirewallTime10mBtn.ToolTip = Strings.T("ChartTime10mTooltip");
-        FirewallPeakPill.ToolTip = Strings.T("ChartScaleTooltip");
-        FirewallPauseChartBtn.ToolTip = _isFirewallChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
-        FirewallThroughputPill.ToolTip = Strings.T("TopConsumersHeader");
+        HoverTip.SetText(FirewallTime10mBtn, Strings.T("ChartTime10mTooltip"));
+        HoverTip.SetText(FirewallPeakPill, Strings.T("ChartScaleTooltip"));
+        HoverTip.SetText(FirewallPauseChartBtn, _isFirewallChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip"));
+        HoverTip.SetText(FirewallThroughputPill, Strings.T("TopConsumersHeader"));
         FirewallTrafficGraph?.RefreshLanguage();
         UpdateFirewallScaleText();
         TopBandwidthFlyout.RefreshLanguage();
@@ -2122,7 +2122,7 @@ public partial class MainWindow : Window
 
         FirewallPauseBtnIcon.Data = _isFirewallChartPaused ? PlayGeometry : PauseGeometry;
         FirewallPauseBtnIcon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, _isFirewallChartPaused ? "AccentBrush" : "SubTextBrush");
-        FirewallPauseChartBtn.ToolTip = _isFirewallChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
+        HoverTip.SetText(FirewallPauseChartBtn, _isFirewallChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip"));
     }
 
     private void FirewallThroughputPill_Click(object sender, MouseButtonEventArgs e)

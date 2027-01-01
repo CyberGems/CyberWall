@@ -167,13 +167,13 @@ public partial class TrafficMonitorView : UserControl
         LegendUpText.Text = Strings.T("LegendUpload");
 
         Time1mBtn.Content = Strings.T("ChartTime1m");
-        Time1mBtn.ToolTip = Strings.T("ChartTime1mTooltip");
+        HoverTip.SetText(Time1mBtn, Strings.T("ChartTime1mTooltip"));
         Time5mBtn.Content = Strings.T("ChartTime5m");
-        Time5mBtn.ToolTip = Strings.T("ChartTime5mTooltip");
+        HoverTip.SetText(Time5mBtn, Strings.T("ChartTime5mTooltip"));
         Time10mBtn.Content = Strings.T("ChartTime10m");
-        Time10mBtn.ToolTip = Strings.T("ChartTime10mTooltip");
-        ChartPeakPill.ToolTip = Strings.T("ChartScaleTooltip");
-        PauseChartBtn.ToolTip = _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
+        HoverTip.SetText(Time10mBtn, Strings.T("ChartTime10mTooltip"));
+        HoverTip.SetText(ChartPeakPill, Strings.T("ChartScaleTooltip"));
+        HoverTip.SetText(PauseChartBtn, _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip"));
 
         // DownPeakLbl, UpPeakLbl, DownAvgLbl, SessionTitleLbl and AdapterHeaderLbl
         // are bound in XAML to Peak60sLabel, AverageLabel, StatsSessionData and
@@ -315,7 +315,7 @@ public partial class TrafficMonitorView : UserControl
 
         PauseBtnIcon.Data = _isChartPaused ? PlayGeometry : PauseGeometry;
         PauseBtnIcon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, _isChartPaused ? "AccentBrush" : "SubTextBrush");
-        PauseChartBtn.ToolTip = _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip");
+        HoverTip.SetText(PauseChartBtn, _isChartPaused ? Strings.T("ChartResumeTooltip") : Strings.T("ChartPauseTooltip"));
     }
 
     private void TimeWindow_Click(object sender, RoutedEventArgs e)
