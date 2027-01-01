@@ -11,7 +11,7 @@
     <Window.Resources>
         <conv:PathToIconConverter x:Key="PathToIconConverter"/>
         <Style x:Key="UndoButton" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentFillBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1.5"/>
@@ -31,7 +31,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BgBd" Property="Background" Value="#33EEFF"/>
+                                <Setter TargetName="BgBd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                                 <Setter TargetName="StrokeBd" Property="BorderBrush" Value="#E6FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">

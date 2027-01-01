@@ -25,6 +25,8 @@
         <SolidColorBrush x:Key="BrandWordmarkSuffixBrush" Color="#9FE1EE"/>
         <SolidColorBrush x:Key="AccentGlowBrush" Color="#3300E5FF"/>
         <SolidColorBrush x:Key="AccentFgBrush" Color="#0B0E14"/>
+        <SolidColorBrush x:Key="AccentFillBrush" Color="#00E5FF"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#40ECFF"/>
         <SolidColorBrush x:Key="GridAltBrush" Color="#10141C"/>
         <SolidColorBrush x:Key="HeaderBgBrush" Color="#181E2B"/>
         <SolidColorBrush x:Key="BadgeAllowBgBrush" Color="#0D2A22"/>
