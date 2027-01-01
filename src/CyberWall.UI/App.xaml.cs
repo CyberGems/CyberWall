@@ -15,6 +15,10 @@ public partial class App : System.Windows.Application
     {
         AppContext.SetSwitch("Switch.System.Windows.Controls.ToolTip.OptOutOfWCAG21ToolTipBehavior", true);
         DpiAwarenessHelper.Initialize();
+        // Drives every tooltip in the app from hover enter/leave instead of
+        // WPF's ToolTipService, which pins the previous tooltip while the
+        // pointer moves toward the next control.
+        Controls.HoverTip.Install();
     }
 
     public static AppSettings Settings { get; private set; } = null!;

@@ -140,7 +140,11 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Global Premium Themed ToolTip Style -->
+        <!-- Global Premium Themed ToolTip Style. Tooltips are opened by the
+             HoverTip driver (Controls/HoverTip.cs), which retires WPF's own
+             ToolTipService so the previous tooltip never lingers while the
+             pointer moves to the next control. The ToolTipService timing
+             attributes still present on owners are inert leftovers. -->
         <Style TargetType="ToolTip">
             <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

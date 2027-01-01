@@ -46,7 +46,12 @@ public static class TrimmedToolTip
         }
     }
 
-    private static bool IsTextTrimmed(TextBlock tb)
+    /// <summary>
+    /// True when the text does not fit the TextBlock's width. Shared with the
+    /// tooltip driver (HoverTip), which uses it to decide whether a trimmed-text
+    /// tooltip should appear at all.
+    /// </summary>
+    internal static bool IsTextTrimmed(TextBlock tb)
     {
         if (tb.ActualWidth <= 0) return false;
 

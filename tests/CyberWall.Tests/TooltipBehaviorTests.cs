@@ -5,14 +5,13 @@ namespace CyberWall.Tests;
 /// <summary>
 /// WPF's ToolTipService keeps the previous tooltip open while the pointer
 /// moves inside the convex-hull safe area of its owner and the tooltip,
-/// restarting a short promotion timer on every move, so sliding from "1min"
-/// to "5min" on the chart toggle kept showing the "1min" tooltip until the
-/// pointer stopped. That heuristic lives in private WPF code with no
-/// opt-out, so the chart cluster drives one shared ToolTip directly through
-/// the HoverTip attached property, which hands over the instant the pointer
-/// lands on a new owner. These tests pin that wiring.
+/// restarting a short promotion timer on every move, so hopping from one
+/// control to the next kept showing the previous control's tooltip until the
+/// pointer stopped. That heuristic lives in private WPF code with no opt-out,
+/// so HoverTip retires the native tooltips app-wide and drives one shared
+/// ToolTip from mouse enter and leave instead. These tests pin that wiring.
 /// </summary>
-public class ChartTooltipBehaviorTests
+public class TooltipBehaviorTests
 {
     private static string Source(params string[] parts)
     {
@@ -28,16 +27,51 @@ public class ChartTooltipBehaviorTests
     }
 
     [Fact]
-    public void TheHoverTipBehaviorDrivesAToolTipFromMouseEnterAndLeave()
+    public void HoverTipIsInstalledWhenTheApplicationStarts()
+    {
+        var app = Source("src", "CyberWall.UI", "App.xaml.cs");
+        Assert.Contains("HoverTip.Install();", app);
+    }
+
+    [Fact]
+    public void HoverTipRetiresTheNativeTooltipAndDrivesItsOwnPopup()
     {
         var source = Source("src", "CyberWall.UI", "Controls", "HoverTip.cs");
-        Assert.Contains("MouseEnter += OnOwnerEnter", source);
-        Assert.Contains("MouseLeave += OnOwnerLeave", source);
+        // The native service is suppressed by handling ToolTipOpening, which
+        // PopupControlService checks before it opens anything.
+        Assert.Contains("ToolTipService.ToolTipOpeningEvent", source);
+        Assert.Contains("e.Handled = true", source);
+        // Enter and leave are hooked at class level so every element in every
+        // window is covered without per-element wiring.
+        Assert.Contains("Mouse.MouseEnterEvent", source);
+        Assert.Contains("Mouse.MouseLeaveEvent", source);
+        Assert.Contains("RegisterClassHandler", source);
+        // Leaving hides at once; landing on the next owner shows it at once.
         Assert.Contains("PlacementMode.Bottom", source);
-        // Leaving an owner hides its tooltip at once, and landing on the next
-        // owner shows that one at once rather than after the initial delay.
         Assert.Contains("IsOpen = false", source);
         Assert.Contains("IsOpen = true", source);
+    }
+
+    [Fact]
+    public void HoverTipReadsTheStandardToolTipProperty()
+    {
+        var source = Source("src", "CyberWall.UI", "Controls", "HoverTip.cs");
+        // FrameworkElement.ToolTip is the same dependency property as
+        // ToolTipService.ToolTip, so XAML attributes, style setters and code
+        // assignments all feed the engine unchanged.
+        Assert.Contains("element.ToolTip", source);
+        Assert.Contains("GetText(element)", source);
+    }
+
+    [Fact]
+    public void TrimmedTextTooltipsKeepTheirSuppressionRule()
+    {
+        var hover = Source("src", "CyberWall.UI", "Controls", "HoverTip.cs");
+        Assert.Contains("TrimmedToolTip.GetEnable(owner)", hover);
+        Assert.Contains("TrimmedToolTip.IsTextTrimmed(tb)", hover);
+
+        var trimmed = Source("src", "CyberWall.UI", "Services", "TrimmedToolTip.cs");
+        Assert.Contains("internal static bool IsTextTrimmed(TextBlock tb)", trimmed);
     }
 
     [Fact]
