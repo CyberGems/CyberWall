@@ -1,13 +1,13 @@
 {
   "updated": "2026-11-08",
-  "count": 10,
+  "count": 11,
   "apps": [
     {
       "slug": "cyberclock",
       "name": "CyberClock",
       "tagline": {
         "en": "Clock, calendar, timers, soundscapes and an optional talking clock in one lightweight app.",
-        "es": "Reloj, calendario, temporizadores, paisajes sonoros y reloj parlante opcional en una app ligera.",
+        "es": "Reloj, calendario, temporizadores, paisajes sonoros y reloj parlante opcional en una aplicación ligera.",
         "de": "Uhr, Kalender, Timer, Klanglandschaften und eine optionale sprechende Uhr in einer leichten App.",
         "fr": "Horloge, calendrier, minuteurs, paysages sonores et horloge parlante en option dans une application légère.",
         "it": "Orologio, calendario, timer, paesaggi sonori e un orologio parlante opzionale in un’app leggera.",
@@ -66,8 +66,8 @@
       "slug": "cybernotes",
       "name": "CyberNotes",
       "tagline": {
-        "en": "Catch ideas and keep rich, private notes on your PC, with folders, tabs and floating notes.",
-        "es": "Captura ideas y guarda notas ricas y privadas en tu PC, con carpetas, pestañas y notas flotantes.",
+        "en": "Keep private notes with rich text on your PC. Organize them in folders, tabs and floating notes.",
+        "es": "Guarda notas privadas con formato enriquecido en tu PC. Usa carpetas, pestañas y notas flotantes.",
         "de": "Ideen festhalten und reichhaltige, private Notizen auf dem PC: mit Ordnern, Tabs und schwebenden Notizen.",
         "fr": "Capturez des idées et gardez des notes riches et privées sur votre PC, avec dossiers, onglets et notes flottantes.",
         "it": "Cogli le idee e tieni note ricche e private sul tuo PC, con cartelle, schede e note flottanti.",
@@ -93,6 +93,21 @@
       "wiki": "https://github.com/CyberGems/CyberPaste/wiki"
     },
     {
+      "slug": "cyberpdf",
+      "name": "CyberPDF",
+      "tagline": {
+        "en": "A fast, lightweight PDF reader for Windows that stays out of your way.",
+        "es": "Un lector de PDF rápido y ligero para Windows que no estorba mientras lees.",
+        "de": "Ein schneller, schlanker PDF-Reader für Windows, der sich beim Lesen zurückhält.",
+        "fr": "Un lecteur PDF rapide et léger pour Windows qui reste discret pendant la lecture.",
+        "it": "Un lettore PDF veloce e leggero per Windows che non ti intralcia mentre leggi.",
+        "pt": "Um leitor de PDF rápido e leve para Windows que não atrapalha durante a leitura."
+      },
+      "site": "https://cybergems.org/apps/cyberpdf/",
+      "repo": "https://github.com/CyberGems/CyberPDF",
+      "wiki": "https://github.com/CyberGems/CyberPDF/wiki"
+    },
+    {
       "slug": "cybersnap",
       "name": "CyberSnap",
       "tagline": {
@@ -112,7 +127,7 @@
       "name": "CyberTray",
       "tagline": {
         "en": "Keep favorite apps, files and links one gesture away without crowding your taskbar.",
-        "es": "Ten apps, archivos y enlaces favoritos a un gesto sin saturar la barra de tareas.",
+        "es": "Ten aplicaciones, archivos y enlaces favoritos a un gesto sin saturar la barra de tareas.",
         "de": "Lieblings-Apps, Dateien und Links mit einer Geste erreichbar, ohne die Taskleiste zu füllen.",
         "fr": "Gardez vos applications, fichiers et liens préférés à un geste, sans encombrer la barre des tâches.",
         "it": "Tieni app, file e link preferiti a un gesto, senza affollare la barra delle applicazioni.",
@@ -142,7 +157,7 @@
       "name": "CyberWall",
       "tagline": {
         "en": "Choose which apps can connect, review new connections and keep rules you trust.",
-        "es": "Elige qué apps pueden conectarse, revisa las conexiones nuevas y conserva las reglas que te convengan.",
+        "es": "Elige qué aplicaciones pueden conectarse, revisa las conexiones nuevas y conserva las reglas que te convengan.",
         "de": "Wähle, welche Apps verbinden dürfen, prüfe neue Verbindungen und behalte Regeln, denen du vertraust.",
         "fr": "Choisissez quelles applications peuvent se connecter, examinez les nouvelles connexions et gardez des règles fiables.",
         "it": "Scegli quali app possono connettersi, rivedi le nuove connessioni e mantieni le regole di cui ti fidi.",
