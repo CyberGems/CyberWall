@@ -149,8 +149,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
+                    <!-- Two arcs draw the full circle: an arc whose start and end
+                         point are identical is discarded by WPF, leaving only the handle. -->
                     <Path Grid.Column="0" Style="{StaticResource SearchFieldIconStyle}"
-                          Data="M 11 11 A 7 7 0 1 0 11 11 L 16 16"
+                          Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21"
                           Width="14" Height="14" Stretch="Uniform"
                           StrokeThickness="1.5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
