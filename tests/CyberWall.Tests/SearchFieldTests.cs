@@ -75,6 +75,34 @@ public class SearchFieldTests
         Assert.Contains("x:Name=\"SearchBox\"", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("src/CyberWall.UI/MainWindow.xaml")]
+    [InlineData("src/CyberWall.UI/Views/SettingsView.xaml")]
+    [InlineData("src/CyberWall.UI/Views/ConnectionsLogView.xaml")]
+    [InlineData("src/CyberWall.UI/Dialogs/KeyboardShortcutsWindow.xaml")]
+    public void EachSearchSurfaceShowsAMagnifier(string relativePath)
+    {
+        // Every search box carries a magnifier that stays muted at rest and takes the
+        // accent while the field has focus. The Path fields use SearchFieldIconStyle with
+        // two arcs: a single arc whose start and end point are identical is discarded by
+        // WPF, leaving only the handle. The header search draws its icon inside a button.
+        var root = StringsTests.RepositoryRoot();
+        var text = File.ReadAllText(Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        var match = System.Text.RegularExpressions.Regex.Match(
+            text,
+            "<(?:ctrl|controls):SearchField\\b.*?</(?:ctrl|controls):SearchField>",
+            System.Text.RegularExpressions.RegexOptions.Singleline);
+        Assert.True(match.Success, $"SearchField block not found in {relativePath}");
+        var block = match.Value;
+        Assert.True(
+            block.Contains("SearchFieldIconStyle", StringComparison.Ordinal) ||
+            block.Contains("SearchFieldGlyphStyle", StringComparison.Ordinal) ||
+            block.Contains("M6,1.2 C3.4", StringComparison.Ordinal),
+            $"{relativePath} search field has no magnifier icon");
+        if (block.Contains("SearchFieldIconStyle", StringComparison.Ordinal))
+            Assert.Contains("A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2", block, StringComparison.Ordinal);
+    }
+
     private static T? FindAncestor<T>(object? node) where T : DependencyObject
     {
         var current = node as DependencyObject;
