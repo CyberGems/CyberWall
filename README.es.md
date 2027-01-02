@@ -25,7 +25,7 @@
 
 <div align="center">
 
-### Elige qué apps pueden conectarse, revisa las conexiones nuevas y conserva las reglas que te convengan.
+### Elige qué aplicaciones pueden conectarse, revisa las conexiones nuevas y conserva las reglas que te convengan.
 
 </div>
 
